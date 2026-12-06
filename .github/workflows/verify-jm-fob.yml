@@ -1,0 +1,29 @@
+name: Verify JM FOB
+
+on:
+  push:
+    branches: [jm/fob-cp08-integration]
+  pull_request:
+    paths:
+      - 'fob-owner/**'
+      - 'functions/api/fob/**'
+      - 'functions/fob-owner/**'
+      - 'lib/fob/**'
+      - 'tests/fob/**'
+      - '.github/workflows/verify-jm-fob.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: bash tests/fob/check.sh

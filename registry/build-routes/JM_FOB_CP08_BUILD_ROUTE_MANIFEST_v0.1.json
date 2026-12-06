@@ -1,0 +1,356 @@
+{
+  "schema": "jm.build-route-manifest/0.1",
+  "manifest": "JM Build Route Manifest v0.1 \u2014 AUTOMATIC INTAKE",
+  "instantiation_mode": "prospective-live-route",
+  "created_for": {
+    "body": "JM FOB CP08 edge continuation",
+    "body_type": "existing credential and release access system",
+    "intended_destination": "existing Estate Pages project after the no-spend gate",
+    "body_path": "lib/fob"
+  },
+  "authority": {
+    "repository": "JMisJustMe/JM-cading-lab",
+    "work_pr": 816,
+    "head_branch": "jm/fob-cp08-integration",
+    "intake_generated": true,
+    "authority_rule": "This intake records repository evidence; it does not elevate recovery candidates into source/donor authority."
+  },
+  "foundation": {
+    "estate_recovery": {
+      "state": "PASS",
+      "query_terms": [
+        "fob",
+        "cp08",
+        "edge",
+        "continuation",
+        "existing",
+        "credential",
+        "release",
+        "access",
+        "system",
+        "lib"
+      ],
+      "candidate_count": 25,
+      "route_manifest_candidates": [
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_OWNER_VAULT_CP32_PROVIDER_READINESS_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "Existing JM Owner Vault Cloudflare readiness rail; portable bounded classifier",
+          "score": 4,
+          "matched_terms": [
+            "existing",
+            "credential",
+            "system",
+            "lib"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_API_V1_1_RECONCILIATION_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "JM API v1.1 \u2014 guarded contact entrance over independent existing API bodies",
+          "score": 3,
+          "matched_terms": [
+            "existing",
+            "release",
+            "access"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_GAME_ORIGINAL_SOURCE_VAULT_RECOVERY_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "JM GameCore v0.2I-A and JM Drag Aim v0.9.8.2 historical source ancestors",
+          "score": 2,
+          "matched_terms": [
+            "existing",
+            "lib"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_GONG_CP03_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "JM GONG CP03 \u2014 GitHub Change-Scope Advisory Projection",
+          "score": 2,
+          "matched_terms": [
+            "existing",
+            "lib"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_GONG_CP04_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "GONG CP04 \u2014 evidence-scoped retest governance",
+          "score": 2,
+          "matched_terms": [
+            "edge",
+            "lib"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_ANDROID_CODEX_HOST_ADAPTERS_v0.1_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "JM Sovereign Agent Android + Codex Host Adapters v0.1",
+          "score": 1,
+          "matched_terms": [
+            "existing"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_BUILD_LAWS_PREFERENCES_GOVERNANCE_v1.0_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "JM Build Laws \u00b7 Preferences \u00b7 Governance \u2014 Running Standard v1.0",
+          "score": 1,
+          "matched_terms": [
+            "existing"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_CHATGPT_HOST_ADAPTER_v0.1.1_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "JM ChatGPT Host Adapter v0.1.1 \u2014 Recovery-First Graft",
+          "score": 1,
+          "matched_terms": [
+            "existing"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_CODING_BODY_ACTIVATION_TRACE_v0.1_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "JM Coding Body Activation Trace v0.1",
+          "score": 1,
+          "matched_terms": [
+            "existing"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_CODING_ESTATE_CURRENT_64_RUNNING_STANDARD_v1.0_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "JM Coding Estate \u2014 Current 64 Running Standard v1.0",
+          "score": 1,
+          "matched_terms": [
+            "existing"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        }
+      ],
+      "tracked_body_candidates": [
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "visual-systems-lab/releases/v0.3/ANDROID_PACKAGE_PLAN.json",
+          "score": 2,
+          "matched_terms": [
+            "release",
+            "system"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "visual-systems-lab/releases/v0.3/ANDROID_RECEIPT.json",
+          "score": 2,
+          "matched_terms": [
+            "release",
+            "system"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "visual-systems-lab/releases/v0.3/APK_BUILD_CLAIM_BOUNDARY.txt",
+          "score": 2,
+          "matched_terms": [
+            "release",
+            "system"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "visual-systems-lab/releases/v0.3/APK_BUILD_NOTE.md",
+          "score": 2,
+          "matched_terms": [
+            "release",
+            "system"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "visual-systems-lab/releases/v0.3/APK_BUILD_READY.flag",
+          "score": 2,
+          "matched_terms": [
+            "release",
+            "system"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "visual-systems-lab/releases/v0.3/APK_BUILD_START.json",
+          "score": 2,
+          "matched_terms": [
+            "release",
+            "system"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "visual-systems-lab/releases/v0.3/FREEZE_LOCK_ANCHOR_RECEIPT.json",
+          "score": 2,
+          "matched_terms": [
+            "release",
+            "system"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "visual-systems-lab/releases/v0.3/INTERACTION_QA.json",
+          "score": 2,
+          "matched_terms": [
+            "release",
+            "system"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "visual-systems-lab/releases/v0.3/OPEN_FIRST.md",
+          "score": 2,
+          "matched_terms": [
+            "release",
+            "system"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "visual-systems-lab/releases/v0.3/README.md",
+          "score": 2,
+          "matched_terms": [
+            "release",
+            "system"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "visual-systems-lab/releases/v0.3/SHA256.txt",
+          "score": 2,
+          "matched_terms": [
+            "release",
+            "system"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "visual-systems-lab/releases/v0.3/bt-flaz-v1.0/00_OPEN_FIRST.md",
+          "score": 2,
+          "matched_terms": [
+            "release",
+            "system"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "visual-systems-lab/releases/v0.3/bt-flaz-v1.0/BT_FLAZ_RECEIPT_v1_0.json",
+          "score": 2,
+          "matched_terms": [
+            "release",
+            "system"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "visual-systems-lab/releases/v0.3/bt-flaz-v1.0/MANIFEST_SHA256.txt",
+          "score": 2,
+          "matched_terms": [
+            "release",
+            "system"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "apps/jm-agi-lab-runtime-console-v1/CP14_PUBLIC_RELEASE_RECEIPT_2026-11-03.md",
+          "score": 1,
+          "matched_terms": [
+            "release"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        }
+      ],
+      "candidate_rule": "Candidates are evidence for recovery/search only. They are not donor, authority, reuse or crown claims until explicitly resolved."
+    },
+    "recovery_decision": "Continue the four byte-matched CP08 files on the original integration branch. Reuse the existing canonical Pages source and preserve the Owner Vault.",
+    "selected_donors": [
+      "Recovered JM-FOB-CP08 edge handler, admission policy and owner controls",
+      "Existing Estate Pages Functions and deployment workflow"
+    ]
+  },
+  "exact_stack": {
+    "state": "RESOLVED",
+    "declared_stack": [
+      "CP08 admission policy and owner controls",
+      "Web Crypto HMAC/SHA-256 with independent FOB secrets",
+      "Existing Pages Functions adapter, private Standard R2 buckets and private SQLite Durable Object"
+    ],
+    "rule": "Declare actual JM coding bodies, building bodies/apps/tools, runtime/host and relevant surfaces; do not fill for ceremony."
+  },
+  "true_gaps": {
+    "state": "RESOLVED",
+    "remaining_capability_gap": "Authenticate scoped credentials before storage, bound tracked R2 use and prove production isolation under the no-spend requirement. R2 account-wide spending enforcement remains a production hold.",
+    "new_capability_creation_authorized": false,
+    "authorization_rule": "Build execution authorization is separate from new-capability creation authorization. New capability creation must be explicitly requested after the gap survives recovery."
+  },
+  "proof_lanes": {
+    "estate_recovery_scan": {
+      "state": "PASS",
+      "meaning": "Current tracked Estate and Build Route Manifests were searched using the recorded query terms."
+    },
+    "stack_selection": {
+      "state": "PASS"
+    },
+    "gap_test": {
+      "state": "PASS"
+    },
+    "runtime_or_contact": {
+      "state": "NOT_CLAIMED"
+    }
+  },
+  "host_and_surfaces": {
+    "requested_surfaces": [
+      "Existing Estate Pages, dedicated FOB R2 bindings and private quota Worker"
+    ],
+    "state": "RESOLVED"
+  },
+  "escalation": {
+    "manual_user_contact": "Only when native built-ins/evidence are insufficient or target contact itself must be proven.",
+    "failure_route": "FAIL LOCAL -> CONTAIN -> TRACE -> RECOVER -> CORRECT RESPONSIBLE ORGAN FORWARD -> RETEST AFFECTED GATE"
+  },
+  "state": {
+    "route": "AUTHORIZED_TO_BUILD",
+    "build_authorized_by_manifest": true,
+    "runtime": "NOT CLAIMED",
+    "contact": "NOT CLAIMED",
+    "crown": "NOT EARNED"
+  },
+  "next_route": {
+    "step": "Proceed with the declared stack and gap through JM Default Execution Body; native built-ins remain authoritative."
+  },
+  "manifest_proof": {
+    "result": "ROUTE AUTHORIZATION PASS \u2014 Estate recovery evidence was recorded and the stack/gap route was explicitly resolved. This is not runtime/contact/crown proof."
+  }
+}

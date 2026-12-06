@@ -84,6 +84,7 @@ function publicCacheRequest(request){
   const path = url.pathname;
   if(path === '/api' || path.startsWith('/api/')) return false;
   if(path === '/owner' || path.startsWith('/owner/')) return false;
+  if(path === '/fob-owner' || path.startsWith('/fob-owner/')) return false;
   if(path === '/author/authuser.html') return false;
   return true;
 }

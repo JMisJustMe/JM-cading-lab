@@ -63,7 +63,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p _public_site
-          rsync -a --exclude='.git/' --exclude='.github/' --exclude='_public_site/' --exclude='family-gifts/' ./ _public_site/
+          rsync -a --exclude='.git/' --exclude='.github/' --exclude='_public_site/' --exclude='family-gifts/' --exclude='/fob-owner/' --exclude='/tests/fob/' ./ _public_site/
           test ! -e _public_site/family-gifts
           test ! -e _public_site/.github
           python3 governance/estate-integration/verify_pages_stage_cp07.py --self-test

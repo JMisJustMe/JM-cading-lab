@@ -40,6 +40,10 @@ on:
       - "ailatheo-lineage/**"
       - "functions/api/ailatheo.js"
       - "functions/api/owner/vault.js"
+      - "functions/api/fob/**"
+      - "functions/fob-owner/**"
+      - "lib/fob/*.js"
+      - "fob-owner/**"
       - "functions/api/estate-contact.js"
       - "tests/ailatheo-customer-entitlement.mjs"
       - "ai-federation/**"
@@ -123,6 +127,7 @@ jobs:
           node --input-type=module --check < functions/api/owner/vault.js
           node --check estate-owner-vault.js
           node tools/test-owner-vault-v0.1.mjs
+          bash tests/fob/check.sh
           node --check unified-browser/jm-cloud-workspace-client.mjs
           node --check unified-browser/jm-ailatheo-cloud-contact.mjs
           node navigator/mcp-public-v1/test.mjs
@@ -151,7 +156,7 @@ jobs:
             [ ! -f "$file" ] || cp "$file" cloudflare-estate/
           done
 
-          for dir in access api-hub apps author books career coding-estate unified-browser ailatheo ailatheo-lineage ai-federation earn-now estate fresh-app-lab games-beyond lyrics market-lab mmzg-runtime-v0.6 navigator recent recovery shims-reader theory visual-story; do
+          for dir in access api-hub apps author books career fob-owner coding-estate unified-browser ailatheo ailatheo-lineage ai-federation earn-now estate fresh-app-lab games-beyond lyrics market-lab mmzg-runtime-v0.6 navigator recent recovery shims-reader theory visual-story; do
             [ ! -d "$dir" ] || cp -a "$dir" "cloudflare-estate/$dir"
           done
 

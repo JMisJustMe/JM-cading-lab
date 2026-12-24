@@ -66,9 +66,11 @@ async function readJson(bucket, key, fallback) {
   const object = await bucket.get(key);
   if (!object) return fallback;
   try {
-    return JSON.parse(await object.text());
+    const value=JSON.parse(await object.text());
+    if(!value||typeof value!=='object'||Array.isArray(value)||(key===INDEX_KEY&&!Array.isArray(value.bodies))||(key===STATE_KEY&&(!value.state||typeof value.state!=='object'||Array.isArray(value.state))))throw Error('invalid record');
+    return value;
   } catch {
-    return fallback;
+    throw new Error('OWNER_VAULT_EXISTING_RECORD_UNREADABLE');
   }
 }
 
@@ -78,6 +80,31 @@ async function writeJson(bucket, key, value) {
   });
 }
 
+
+// Existing RUKQUSS Cloudflare Access owner identity; optional read-only participation.
+// The legacy owner key remains authoritative for writes and legacy clients.
+let accessKeyCache;
+async function verifyAccessOwnerRead(request,env){
+ if(env.JM_OWNER_VAULT_ACCESS_READ!=='yes'||request.method!=='GET'||request.headers.has('x-jm-owner-key')||request.headers.has('authorization'))return false;
+ const issuer=env.JM_ACCESS_OWNER_ISSUER,aud=env.JM_ACCESS_OWNER_AUDIENCE,email=env.JM_ACCESS_OWNER_EMAIL,subject=env.JM_ACCESS_OWNER_SUBJECT;
+ if(!issuer||!aud||!email)return false;
+ const assertion=request.headers.get('cf-access-jwt-assertion');if(!assertion||assertion.length>8192)return false;
+ const bytes=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));
+ try{
+  const u=new URL(issuer);if(u.protocol!=='https:'||!u.hostname.endsWith('.cloudflareaccess.com')||u.origin!==issuer||u.username||u.password)return false;
+  const parts=assertion.split('.');if(parts.length!==3||parts.some(v=>!v||!/^[A-Za-z0-9_-]+$/.test(v)))return false;
+  const h=JSON.parse(new TextDecoder().decode(bytes(parts[0]))),p=JSON.parse(new TextDecoder().decode(bytes(parts[1]))),now=Math.floor(Date.now()/1000);
+  if(h.alg!=='RS256'||typeof h.kid!=='string'||!h.kid||h.kid.length>128||p.iss!==issuer||!Array.isArray(p.aud)||!p.aud.includes(aud)||p.type!=='app'||typeof p.sub!=='string'||!p.sub||p.sub.length>256||(subject&&p.sub!==subject)||typeof p.email!=='string'||p.email.toLowerCase()!==email.toLowerCase()||!Number.isInteger(p.exp)||p.exp<=now||(p.nbf!==undefined&&(!Number.isInteger(p.nbf)||p.nbf>now))||(p.iat!==undefined&&(!Number.isInteger(p.iat)||p.iat>now+30)))return false;
+  if(!accessKeyCache||accessKeyCache.issuer!==issuer||accessKeyCache.until<=Date.now()){
+   const response=await fetch(issuer+'/cdn-cgi/access/certs',{redirect:'error',signal:AbortSignal.timeout(4000)});
+   if(!response.ok)return false;const data=await response.json();if(!Array.isArray(data.keys))return false;accessKeyCache={issuer,keys:data.keys,until:Date.now()+60000};
+  }
+  const keys=accessKeyCache.keys.filter(k=>k.kid===h.kid&&k.kty==='RSA'&&(!k.alg||k.alg==='RS256')&&(!k.use||k.use==='sig'));if(keys.length!==1)return false;
+  const publicKey=await crypto.subtle.importKey('jwk',keys[0],{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
+  if(publicKey.algorithm.modulusLength<2048)return false;
+  return crypto.subtle.verify('RSASSA-PKCS1-v1_5',publicKey,bytes(parts[2]),new TextEncoder().encode(parts[0]+'.'+parts[1]));
+ }catch{return false;}
+}
 async function requireOwner(request, env) {
   if (!env.JM_OWNER_VAULT || !env.JM_OWNER_VAULT_KEY) {
     return { ok: false, response: json({
@@ -87,6 +114,7 @@ async function requireOwner(request, env) {
     }, 503) };
   }
 
+  if (await verifyAccessOwnerRead(request,env)) return {ok:true,access_scope:'READ_ONLY'};
   const supplied = request.headers.get('x-jm-owner-key') || '';
   if (!(await sameSecret(supplied, env.JM_OWNER_VAULT_KEY))) {
     return { ok: false, response: json({ schema: SCHEMA, error: 'OWNER_AUTH_REQUIRED' }, 401, {
@@ -112,6 +140,8 @@ async function manifest(bucket) {
 }
 
 async function saveState(bucket, payload) {
+  // Never overwrite an existing unreadable record as if it were absent.
+  await readJson(bucket,STATE_KEY,null);
   const now = new Date().toISOString();
   const record = {
     schema: `${SCHEMA}.State`,
@@ -297,7 +327,8 @@ async function downloadBody(bucket, id) {
   return new Response(object.body, { headers });
 }
 
-export async function onRequest(context) {
+export async function onRequest(context) { try {return await handleVaultRequest(context)}catch{return json({schema:SCHEMA,error:'OWNER_VAULT_STORAGE_UNAVAILABLE',message:'Existing private record could not be safely read or stored.'},503)} }
+async function handleVaultRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
   const mode = url.searchParams.get('mode');

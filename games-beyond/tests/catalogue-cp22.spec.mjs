@@ -44,6 +44,7 @@ test('@cp22 Rooms can search the entire Estate without inventing player doors', 
 
 // The original catalogue is the front door for the approved 25 December browser play carriers.
 test('@cp22 published upgrades use the exact approved payloads and preserve earlier doors', async ({page,request})=>{
+  test.setTimeout(90_000); // 33 payload hash checks plus the mobile catalogue and historical links.
   const crypto=await import('node:crypto');
   await page.goto('./all-games.html?updates=1');
   await expect(page.locator('#showing')).toHaveText('19 / 151 shown');

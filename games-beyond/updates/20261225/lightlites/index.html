@@ -1,0 +1,356 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>LightLites RF0.1 — Pulse Relay</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071018;color:#eef8ff;font-family:system-ui,sans-serif;touch-action:manipulation}
+#app{height:100dvh;display:grid;grid-template-rows:auto auto 1fr auto;max-width:620px;margin:auto;background:#09131c}
+header{padding:7px 9px;border-bottom:1px solid #263f52;display:flex;gap:8px;align-items:center}header b{font-size:12px}.sub{font:700 9px system-ui;color:#82a8bb;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:6px 8px;border-bottom:1px solid #21394b}.stat{text-align:center;background:#0e1b25;border:1px solid #284252;border-radius:9px;padding:5px}.stat b{display:block;font-size:12px}.stat span{font:700 7px system-ui;color:#82a8bb}
+#field{position:relative;min-height:0;overflow:hidden;background:radial-gradient(circle at 50% 48%,#142438,#09131c 58%,#071018)}
+#pulse{position:absolute;left:50%;top:48%;width:88px;height:88px;margin:-44px;border:2px solid #b8d5f0;border-radius:50%;background:#13273b;display:grid;place-items:center;font:900 10px system-ui;color:#dff2ff;z-index:3}
+.ring{position:absolute;left:50%;top:48%;border:2px solid #6c91aa55;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}.r1{width:150px;height:150px}.r2{width:230px;height:230px}.r3{width:320px;height:320px}
+#wave{position:absolute;left:50%;top:48%;width:88px;height:88px;border:4px solid #b6a6ee;border-radius:50%;transform:translate(-50%,-50%) scale(.2);opacity:0;pointer-events:none}
+#recovery{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);width:72%;height:48px;border:1px dashed #87bca5;border-radius:99px;display:grid;place-items:center;color:#8ab7a0;font:800 8px system-ui}
+#msg{position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:5px 9px;border:1px solid #ffffff18;border-radius:99px;background:#081019cc;font:800 9px system-ui;white-space:nowrap}
+#controls{padding:7px 8px max(7px,env(safe-area-inset-bottom));border-top:1px solid #263f52;background:#09131c;display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px}
+button{border:1px solid #345368;background:#102331;color:#eaf7ff;border-radius:11px;padding:10px 5px;font:800 9px system-ui}#tap{font-size:13px;border-color:#899fe0}
+</style></head><body><div id="app">
+<header><b>LIGHTLITES</b><span class="sub">RF0.1 PULSE RELAY · BECOME PART OF THE PULSE</span></header>
+<div id="stats"><div class="stat"><b id="sync">0</b><span>SYNC</span></div><div class="stat"><b id="score">0</b><span>SCORE</span></div><div class="stat"><b id="state">READ</b><span>STATE</span></div><div class="stat"><b id="tempo">78</b><span>BPM</span></div></div>
+<div id="field"><div class="ring r3"></div><div class="ring r2"></div><div class="ring r1"></div><div id="wave"></div><button id="pulse">TAP<br>PULSE</button><div id="recovery">RECOVERY ZONE · FIND THE NEXT CLEAN PULSE</div><div id="msg">WATCH → TIME INPUT → SYNC</div></div>
+<div id="controls"><button id="tap">JOIN PULSE</button><button id="reset">RESET</button><button id="self">SELF TEST</button></div>
+</div><script>
+(()=>{'use strict';
+const $=s=>document.querySelector(s),TRACE=[],trace=(t,d={})=>{TRACE.push({at:Math.round(performance.now()),t,...d});if(TRACE.length>64)TRACE.shift()};
+let bpm=78,period=60000/bpm,next=performance.now()+period,sync=0,score=0,state='READ',streak=0,misses=0,waveStart=0,cycle=0,msgUntil=0;
+const win=()=>Math.max(105,period*.18), recoveryWin=()=>Math.max(170,period*.29);
+function msg(s,ms=750){$('#msg').textContent=s;msgUntil=performance.now()+ms}
+function setTempo(v){bpm=Math.max(68,Math.min(112,v));period=60000/bpm}
+function driftRule(){cycle++;if(cycle%8===0){const delta=(cycle/8)%2?6:-4;setTempo(bpm+delta);state='DRIFT';msg('DRIFT · READ THE NEW CADENCE',1000);trace('DRIFT',{bpm})}}
+function pulse(){waveStart=performance.now();next=waveStart+period;driftRule();trace('PULSE',{bpm})}
+function tap(){
+ const now=performance.now(),prev=next-period,err=Math.min(Math.abs(now-prev),Math.abs(next-now)),w=state==='RECOVER'?recoveryWin():win();
+ if(err<=w){
+   const quality=err<w*.35?'CLEAN':'SYNC';streak++;misses=0;sync=Math.min(100,sync+(quality==='CLEAN'?14:9));score+=quality==='CLEAN'?3:2;
+   state=state==='RECOVER'?'RECONNECTED':'SYNCED';msg(state==='RECONNECTED'?'RECOVERED → RECONNECTED':quality+' · STAY WITH IT');trace('SYNC',{quality,err:Math.round(err),sync});
+ }else{
+   misses++;streak=0;sync=Math.max(0,sync-16);state='DRIFT';msg('DRIFT · DON’T CHASE IT');trace('MISS',{err:Math.round(err),sync});
+   if(misses>=2){state='RECOVER';msg('RECOVERY WINDOW · WAIT FOR CLEAN PULSE',1000);trace('RECOVERY_OPEN')}
+ }
+}
+function reset(){bpm=78;period=60000/bpm;next=performance.now()+period;sync=score=streak=misses=cycle=0;state='READ';waveStart=0;trace('RESET');msg('WATCH → TIME INPUT → SYNC')}
+function update(t){
+ if(t>=next)pulse();
+ const age=t-waveStart,phase=waveStart?Math.min(1,age/period):0,w=$('#wave');
+ if(waveStart&&age<period){w.style.opacity=String(Math.max(0,.9-phase));w.style.transform=`translate(-50%,-50%) scale(${.2+phase*4.0})`}else w.style.opacity='0';
+ const prev=next-period,delta=Math.abs(t-prev),scale=1+(delta<120?(120-delta)/120*.12:0);$('#pulse').style.transform=`scale(${scale})`;
+ $('#sync').textContent=Math.round(sync);$('#score').textContent=score;$('#state').textContent=state;$('#tempo').textContent=Math.round(bpm);
+ if(msgUntil&&t>msgUntil){$('#msg').textContent=state==='RECOVER'?'WAIT → CLEAN PULSE → TAP':'FEEL → SYNC → DRIFT → RECOVER'}
+ requestAnimationFrame(update)
+}
+requestAnimationFrame(update);
+$('#tap').onclick=tap;$('#pulse').onclick=tap;$('#reset').onclick=reset;
+function selfTest(){
+ const checks=[
+  ['ONE_PULSE_SOURCE',!!$('#pulse')],
+  ['ONE_PRIMARY_INPUT',typeof tap==='function'],
+  ['SYNC_WINDOW',typeof win==='function'],
+  ['VISIBLE_FEEDBACK',!!$('#wave')],
+  ['DRIFT_RULE',typeof driftRule==='function'],
+  ['RECOVERY_RULE',typeof recoveryWin==='function'],
+  ['SCORING',typeof score==='number'],
+  ['BOUNDED_TRACE',TRACE.length<=64]
+ ];
+ const pass=checks.filter(x=>x[1]).length,r={schema:'jm.lightlites.rf0.1/1',status:pass===checks.length?'PASS':'FAIL',pass,total:checks.length,checks:checks.map(([name,ok])=>({name,status:ok?'PASS':'FAIL'})),boundary:'Structural Pulse Relay self-test only; audible/visual feel, recovery readability and owner-device contact remain open.'};
+ trace('SELF_TEST',{status:r.status});msg('SELF TEST '+pass+'/'+checks.length,1300);console.log('LIGHTLITES_SELF_TEST',r);return r
+}
+$('#self').onclick=selfTest;
+window.__LIGHTLITES_RF01__={version:'RF0.1',state:()=>({bpm,sync,score,state,streak,misses}),trace:()=>TRACE.slice(),selfTest,reset};
+})();
+</script>
+<!-- JM LightLites RF0.1 CP02R2: optional pulse coach. Original rhythm engine unchanged. -->
+<style id="jm-ll-cp02-pulse-coach">
+#controls {grid-template-columns:2fr 1fr 1fr 1fr;}
+#controls button {min-height:48px;touch-action:manipulation;}
+#jm-ll-coach-toggle{font-size:10px;background:#164354;border-color:#7ce2d5;color:#d9fbf5;}
+#jm-ll-coach-toggle[aria-pressed="false"]{background:#102331;color:#a8becd;border-color:#345368;}
+#jm-ll-coach{position:absolute;top:9px;right:9px;width:min(49%,224px);z-index:5;
+ border:1px solid #68cfc27d;border-radius:13px;padding:9px 10px;background:#0a1b27df;
+ box-shadow:0 6px 30px #0008;pointer-events:none;color:#e1f9f3;line-height:1.3;}
+#jm-ll-coach[hidden]{display:none!important;}
+#jm-ll-coach-title{font:900 10px system-ui;letter-spacing:.07em;color:#aff6e0;}
+#jm-ll-coach-prompt{font:750 10px/1.3 system-ui;min-height:26px;margin:5px 0 7px;color:#d6e8ea;}
+#jm-ll-next{font:800 11px system-ui;color:#ffe09b;}
+#jm-ll-progress{height:5px;border-radius:99px;background:#193a45;margin-top:5px;overflow:hidden;}
+#jm-ll-progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#76b4ed,#f9d2f1,#85efc9);transition:width .09s linear;}
+#jm-ll-best{font:800 9px system-ui;color:#a4bbcf;margin-top:5px;}
+#jm-ll-announcer{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+@media(max-width:380px){#controls{gap:4px;padding-inline:5px;}#controls button{font-size:8px;padding-inline:2px}#tap{font-size:12px!important;}#jm-ll-coach{width:min(52%,200px);padding:7px 8px;}#jm-ll-coach-prompt{font-size:9px}}
+@media(max-height:390px){#jm-ll-coach{top:5px;padding:6px 8px;}#jm-ll-coach-prompt{min-height:0;margin:2px 0;font-size:9px;}#jm-ll-best{display:none}}
+</style>
+<div id="jm-ll-coach" role="group" aria-label="Optional timing and recovery guide">
+ <div id="jm-ll-coach-title">PULSE COACH · CP02</div>
+ <div id="jm-ll-coach-prompt">Wait for the first pulse, then join.</div>
+ <div id="jm-ll-next">LISTEN FOR THE WAVE</div>
+ <div id="jm-ll-progress"><div id="jm-ll-progress-fill"></div></div>
+ <div id="jm-ll-best">PERSONAL BEST · 0</div>
+</div>
+<div id="jm-ll-announcer" aria-live="polite" aria-atomic="true"></div>
+<script id="jm-ll-cp02-pulse-coach-script">
+(() => {
+  'use strict';
+  const original=window.__LIGHTLITES_RF01__;
+  if(!original || !document.getElementById('controls')) return;
+  const $=id=>document.getElementById(id);
+  const toggle=document.createElement('button');
+  toggle.id='jm-ll-coach-toggle';
+  toggle.type='button';
+  toggle.setAttribute('aria-controls','jm-ll-coach');
+  toggle.setAttribute('aria-pressed','true');
+  toggle.textContent='COACH ON';
+  $('controls').appendChild(toggle);
+  // Only supplement the original buttons' semantics. Their click handlers are untouched.
+  $('pulse').setAttribute('aria-label','Tap with the live heartbeat');
+  $('tap').setAttribute('aria-label','Join the pulse');
+  $('reset').setAttribute('aria-label','Reset this relay');
+  $('self').setAttribute('aria-label','Run the eight original structural self-tests');
+  const panel=$('jm-ll-coach');
+  $('field').appendChild(panel); // Fix positioning: panel belongs to the original playable field.
+  toggle.addEventListener('click',()=>{
+    panel.hidden=!panel.hidden;
+    toggle.setAttribute('aria-pressed',String(!panel.hidden));
+    toggle.textContent=panel.hidden?'COACH OFF':'COACH ON';
+  });
+  // Optional keyboard entrance delegates directly to the original JOIN PULSE button.
+  // Prevent interference with editable elements and focused buttons.
+  document.addEventListener('keydown',event=>{
+    if(event.defaultPrevented||event.repeat||event.altKey||event.ctrlKey||event.metaKey||event.isComposing)return;
+    const active=document.activeElement;
+    if(active&&(active.isContentEditable||/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(active.tagName)))return;
+    if(event.code==='Space'){
+      event.preventDefault();$('tap').click();
+    }else if(event.code==='KeyC'){
+      event.preventDefault();toggle.click();
+    }
+  });
+  const storageKey='jm.lightlites.rf01.cp02.bestScore';
+  function storedBest(){try{return Math.max(0,Number(localStorage.getItem(storageKey))||0)}catch{return 0}}
+  function writeBest(v){try{localStorage.setItem(storageKey,String(v))}catch{}}
+  let best=storedBest(),lastState='',lastRenderedKey='',lastPulseAt=null;
+  const instructions={
+    READ:'Watch the first wave. Join when it arrives.',
+    SYNCED:'You found the rhythm. Follow the next wave.',
+    DRIFT:'The timing shifted. Observe; don\'t chase.',
+    RECOVER:'Missed twice. Wait; tap close to the next wave.',
+    RECONNECTED:'You recovered! Build your next clean streak.',
+  };
+  function update(){
+    const current=original.state(),trace=original.trace();
+    if(current.score>best){best=current.score;writeBest(best)}
+    const lastReset=[...trace].reverse().find(x=>x.t==='RESET');
+    const recentPulse=[...trace].reverse().find(x=>x.t==='PULSE' && (!lastReset||x.at>lastReset.at));
+    if(recentPulse)lastPulseAt=recentPulse.at;
+    else lastPulseAt=null;
+    const period=60000/current.bpm;
+    const span=lastPulseAt==null?null:Math.max(0,lastPulseAt+period-performance.now());
+    const timing=span===null?'LISTEN FOR THE WAVE':span<125?'PULSE WINDOW · JOIN NOW':`NEXT PULSE · ${(span/1000).toFixed(1)}s`;
+    const stateKey=current.state+':'+current.misses;
+    if(stateKey!==lastState){
+      $('jm-ll-announcer').textContent=instructions[current.state]||current.state;
+      lastState=stateKey;
+    }
+    const text=instructions[current.state]||'Feel the rhythm and respond.';
+    if(lastRenderedKey!==text){$('jm-ll-coach-prompt').textContent=text;lastRenderedKey=text}
+    $('jm-ll-next').textContent=timing;
+    $('jm-ll-progress-fill').style.width=span===null?'0%':(100-Math.round(span/period*100))+'%';
+    $('jm-ll-best').textContent='PERSONAL BEST · '+best+'   |   STREAK · '+current.streak;
+  }
+  update();
+  const pulseCoachInterval=setInterval(update,100);
+  window.__LIGHTLITES_CP02__=Object.freeze({
+    version:'CP02R2',originalVersion:original.version,
+    state:()=>({...original.state(),best,coachVisible:!panel.hidden}),
+    nextPulseEstimate:()=>$('jm-ll-next').textContent,
+    toggle:()=>toggle.click(),
+    close:()=>{clearInterval(pulseCoachInterval);delete window.__LIGHTLITES_CP02__}
+  });
+  document.title='LightLites RF0.1 · Pulse Coach CP02R2';
+})();
+</script>
+
+<!-- JM LightLites CP03: recover chosen Coach visibility; visual clarity without mechanics changes -->
+<style id="jm-ll-cp03-style">
+#jm-ll-coach-toggle:focus-visible,#controls button:focus-visible{
+  outline:3px solid #fff19f !important;outline-offset:3px;
+}
+#jm-ll-next.jm-ll-cp03-join-now{
+  color:#13232e !important;background:#fff0a9;border-radius:6px;
+  padding:3px 6px;box-shadow:0 0 0 2px #fff0a9;
+}
+@media(prefers-contrast:more){
+ #jm-ll-coach{border:2px solid #fff;}
+ #jm-ll-next{color:#fff;}
+ #jm-ll-next.jm-ll-cp03-join-now{color:#000!important;background:#fff;box-shadow:0 0 0 2px #fff;}
+}
+@media(prefers-reduced-motion:reduce){
+ #jm-ll-progress-fill{transition:none!important;}
+}
+</style>
+<script id="jm-ll-cp03-script">
+(() => {
+  'use strict';
+  const original=window.__LIGHTLITES_RF01__;
+  const coach=window.__LIGHTLITES_CP02__;
+  const toggle=document.getElementById('jm-ll-coach-toggle');
+  const panel=document.getElementById('jm-ll-coach');
+  const timing=document.getElementById('jm-ll-next');
+  if(!original||!coach||!toggle||!panel||!timing)return;
+  const key='jm.lightlites.rf01.cp03.coachVisible';
+  const read=()=>{try{return localStorage.getItem(key)}catch{return null}};
+  const save=v=>{try{localStorage.setItem(key,v)}catch{}};
+  if(read()==='false'&&!panel.hidden)toggle.click();
+  toggle.addEventListener('click',()=>save(String(!panel.hidden)));
+  let joinNow=false;
+  const reflect=()=>{
+    const next=timing.textContent.includes('PULSE WINDOW');
+    if(next===joinNow)return;
+    joinNow=next;
+    timing.classList.toggle('jm-ll-cp03-join-now',next);
+  };
+  const observer=new MutationObserver(reflect);
+  observer.observe(timing,{subtree:true,childList:true,characterData:true});
+  reflect();
+  window.__LIGHTLITES_CP03__=Object.freeze({
+    version:'CP03',engineVersion:original.version,
+    state:()=>({coachVisible:!panel.hidden,joinNow,originalState:original.state().state}),
+    preferenceKey:key,
+    stopViewObserver:()=>observer.disconnect()
+  });
+})();
+</script>
+
+<!-- JM LIGHTLITES CP04 · opt-in local pulse tick · original RF0.1 timing/scoring untouched -->
+<style id="jm-ll-cp04-sound-style">
+#controls {grid-template-columns:minmax(72px,1.7fr) repeat(4,minmax(44px,1fr));}
+#jm-ll-cp04-sound {min-height:48px;min-width:44px;font:800 9px system-ui;
+  border-color:#65b8ad;color:#d4f8ef;background:#173644;white-space:nowrap;
+  touch-action:manipulation;}
+#jm-ll-cp04-sound[aria-pressed="true"]{background:#244c3a;border-color:#a1edca;}
+#jm-ll-cp04-sound:focus-visible{outline:3px solid #fff19f;outline-offset:3px;}
+@media(max-width:380px){#controls {grid-template-columns:minmax(69px,1.5fr) repeat(4,minmax(44px,1fr));gap:4px;padding-inline:5px;}
+ #jm-ll-cp04-sound{font-size:8px;padding-inline:2px;}}
+</style>
+<script id="jm-ll-cp04-sound-script">
+(() => {
+ 'use strict';
+ const original=window.__LIGHTLITES_RF01__,control=document.getElementById('controls');
+ if(!original||!control||document.getElementById('jm-ll-cp04-sound'))return;
+ const button=document.createElement('button');
+ button.type='button';button.id='jm-ll-cp04-sound';
+ button.setAttribute('aria-label','Enable or disable local pulse sound');
+ button.setAttribute('aria-pressed','false');button.textContent='SOUND OFF';
+ control.append(button);
+ let enabled=false,context=null,played=0,lastPulseAt=null,disposed=false;
+ const latestPulse=()=>{
+   const items=original.trace();
+   for(let i=items.length-1;i>=0;i--)if(items[i].t==='PULSE')return items[i];
+   return null;
+ };
+ const setButton=()=>{button.setAttribute('aria-pressed',String(enabled));
+   button.textContent=enabled?'SOUND ON':'SOUND OFF';};
+ function tick(){
+   if(!enabled||!context||context.state!=='running')return;
+   try{
+     const now=context.currentTime;
+     const oscillator=context.createOscillator();
+     const envelope=context.createGain();
+     oscillator.type='triangle';
+     oscillator.frequency.setValueAtTime(760,now);
+     oscillator.frequency.exponentialRampToValueAtTime(240,now+.055);
+     envelope.gain.setValueAtTime(.0001,now);
+     envelope.gain.exponentialRampToValueAtTime(.07,now+.005);
+     envelope.gain.exponentialRampToValueAtTime(.0001,now+.065);
+     oscillator.connect(envelope);envelope.connect(context.destination);
+     oscillator.start(now);oscillator.stop(now+.069);
+     played++;
+   }catch(e){enabled=false;setButton();}
+ }
+ button.addEventListener('click',async()=>{
+   if(disposed)return;
+   if(enabled){
+     enabled=false;setButton();
+     try{await context?.suspend?.()}catch(e){}
+     return;
+   }
+   // Sound requires a direct user's button press; never start on page load or reload.
+   const Ctx=window.AudioContext||window.webkitAudioContext;
+   if(!Ctx){button.textContent='NO AUDIO';button.disabled=true;return;}
+   try{
+     if(!context)context=new Ctx();
+     if(context.state==='suspended')await context.resume();
+     enabled=context.state==='running';
+     lastPulseAt=latestPulse()?.at??null;setButton();
+   }catch(e){enabled=false;setButton();}
+ });
+ const interval=setInterval(()=>{
+   if(disposed||!enabled)return;
+   const p=latestPulse();if(!p)return;
+   if(document.visibilityState==='hidden'){lastPulseAt=p.at;return;}
+   if(p.at!==lastPulseAt){lastPulseAt=p.at;tick();}
+ },20);
+ window.__LIGHTLITES_CP04__=Object.freeze({
+   version:'CP04',source:'RF0.1 PULSE trace',state:()=>({
+     enabled,played,lastPulseAt,supported:!!(window.AudioContext||window.webkitAudioContext)}),
+   stop:()=>{disposed=true;enabled=false;clearInterval(interval);setButton();
+     try{context?.close?.()}catch(e){}}
+ });
+})();
+</script>
+<style id="lightlites-cp05">
+#app{max-width:1080px;width:100%;grid-template-rows:auto auto 1fr auto;background:#06141d}
+header{min-height:46px;padding:8px clamp(10px,3vw,28px);background:#081821;color:#aaffec}header b{font-size:clamp(14px,3vw,23px);letter-spacing:.13em}.sub{font-size:10px}
+#stats{padding:6px clamp(9px,3vw,26px);gap:6px}.stat{background:linear-gradient(150deg,#102730,#09161f);border-color:#245062}.stat b{font-size:clamp(14px,2.4vw,24px)}.stat span{font-size:9px;letter-spacing:.11em}
+#field{isolation:isolate;background:radial-gradient(ellipse at 50% 51%,#1c4050,#0b2130 38%,#06131e 72%)}#field::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 39px,#87afb015 40px),repeating-linear-gradient(0deg,transparent 0 39px,#87afb015 40px);mask-image:radial-gradient(ellipse,#000,transparent 73%);pointer-events:none}
+#pulse{height:clamp(74px,18vmin,128px);width:clamp(74px,18vmin,128px);margin:0;translate:-50% -50%;top:51%;background:radial-gradient(circle at 50% 32%,#356874,#0e3544 48%,#091923 86%);box-shadow:0 0 0 7px #55a3ac35,0 0 42px #66ebc64d,inset 0 0 22px #77ccbc4d;border-color:#9df8d7;font-size:clamp(11px,2.6vmin,18px);letter-spacing:.07em}
+.ring,#wave{top:51%}.ring{border-color:#90f8e74d;aspect-ratio:1;height:auto}.r1{width:min(30vmin,210px)}.r2{width:min(45vmin,320px)}.r3{width:min(61vmin,430px);border-style:dashed}#wave{border-color:#b1ffd8;box-shadow:0 0 18px #8affd8}
+#field[data-signal="miss"] #pulse{border-color:#ffc78b}#field[data-signal="recover"] #pulse{border-color:#ffd7a1;box-shadow:0 0 32px #f1b2537a}#field[data-signal="sync"] #pulse{border-color:#95ffdd}
+#msg{top:10px;font-size:clamp(8px,2vw,12px);max-width:95%;text-overflow:ellipsis;overflow:hidden;text-align:center}
+#recovery{height:25px;bottom:48px;max-width:330px;font-size:8px}
+#controls{padding-inline:max(8px,env(safe-area-inset-left));gap:5px;grid-template-columns:minmax(64px,1.55fr) repeat(4,minmax(44px,1fr))}
+#controls button{font-size:clamp(8px,1.8vw,13px);background:linear-gradient(#193743,#10232e);letter-spacing:.04em}#controls #tap{background:#184f55;color:#e0ffef;border-color:#85e7c3}
+#relay{position:absolute;bottom:8px;left:50%;translate:-50% 0;width:min(83%,420px);display:grid;gap:4px;z-index:4;pointer-events:none}
+#relay strong{text-align:center;font:750 9px ui-monospace,monospace;color:#c1f4e9;letter-spacing:.08em}#relay-pips{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+#relay-pips i{height:5px;background:#27495a;border-radius:4px}#relay-pips i.on{background:#8cf6c5;box-shadow:0 0 6px #8cf6c5a0}#relay-pips i.edge{background:#f5c082}
+@media(max-height:410px){#recovery{display:none}header{min-height:30px;padding-block:4px}#stats{padding-block:3px}.stat{padding:2px}#msg{top:5px}#relay{bottom:6px}#jm-ll-coach{width:min(30%,180px)}#pulse,.ring,#wave{top:54%}}
+@media(max-width:450px){#jm-ll-coach{top:41px;right:8px;width:min(56%,220px)}}
+@media(max-width:450px){#app{grid-template-columns:minmax(0,1fr)}#controls{grid-template-columns:1.32fr repeat(4,minmax(44px,1fr));min-width:0;width:100%;}#controls button{min-width:0;padding-inline:2px;} .stat{min-width:0;overflow:hidden;}}
+</style>
+<script id="lightlites-cp05-runtime">
+(()=>{
+ const $=id=>document.getElementById(id),field=$('field'),o=window.__LIGHTLITES_RF01__;
+ field.insertAdjacentHTML('beforeend','<div id="relay" role="group" aria-label="Eight-beat phrases"><strong id="relay-read">PHRASE 1 · READY</strong><div id="relay-pips" aria-hidden="true">'+Array.from({length:8},()=>'<i></i>').join('')+'</div></div>');
+ const pips=[...$('relay-pips').children];
+ let beats=0,drifts=0,lastBeat=-1,lastDrift=-1,lastReset=-1,lastSignal='';
+ const observe=()=>{
+  let trace=o.trace(),recent=t=>[...trace].reverse().find(x=>x.t===t)?.at??-1;
+  const reset=recent('RESET');
+  if(reset!==-1&&reset!==lastReset){beats=drifts=0;lastBeat=lastDrift=lastReset=reset;}
+  const pulse=recent('PULSE'),drift=recent('DRIFT');
+  if(pulse>lastBeat&&pulse>lastReset){beats++;lastBeat=pulse;}
+  if(drift>lastDrift&&drift>lastReset){drifts++;lastDrift=drift;}
+  const state=o.state(),active=beats===0?0:((beats-1)%8)+1;
+  const signal=state.state==='RECOVER'?'recover':state.state==='DRIFT'?'miss':state.state==='SYNCED'||state.state==='RECONNECTED'?'sync':'ready';
+  const phrase=Math.max(1,Math.ceil(beats/8));
+  const now=phrase+':'+active+':'+signal;
+  if(now!==lastSignal){
+   $('relay-read').textContent='PHRASE '+phrase+' · '+(active?active+'/8':'READY')+(active===8?' · TEMPO SHIFT':'');
+   pips.forEach((p,i)=>p.className=i<active?(i===7?'edge':'on'):'');
+   field.dataset.signal=signal;lastSignal=now;
+  }
+ };
+ const tick=()=>{observe();requestAnimationFrame(tick);};
+ requestAnimationFrame(tick);
+ window.__LIGHTLITES_CP05__=Object.freeze({state:()=>({beats,drifts,base:o.state()})});
+})();
+</script>
+</body></html>

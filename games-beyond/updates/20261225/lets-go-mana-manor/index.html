@@ -1,0 +1,241 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#06151d"><title>LG — LET'S GO · Mana Manor Timeline Chamber · Source-Aligned Playable</title><style>
+*{box-sizing:border-box}html,body{margin:0;padding:0;width:100%;height:100%;background:#04121a;color:#e8fafb;font:500 13px system-ui,Segoe UI,Arial,sans-serif}body{overflow:hidden}button{cursor:pointer;touch-action:manipulation;color:inherit;font:inherit}#app{height:100dvh;display:flex;flex-direction:column;background:linear-gradient(180deg,#0c2e36,#04131b);overflow:hidden}header{height:58px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:7px 14px;gap:10px;border-bottom:1px solid #6fbebf43;background:#071e29f0}#title{font:1000 clamp(17px,2.5vw,26px) system-ui;line-height:1;letter-spacing:-.05em}#title span{color:#f7d18e}#title small{font:850 9px ui-monospace,monospace;letter-spacing:.12em;color:#83c7c4;display:block;margin-top:5px}.meters{text-align:right;font:850 10px ui-monospace,monospace;color:#bdd9dc;line-height:1.7}.meters b{color:#ffd990}.stage{position:relative;flex:1 1 48%;min-height:100px;overflow:hidden}#scene{width:100%;height:100%;display:block}.vignette{pointer-events:none;position:absolute;inset:0;background:linear-gradient(90deg,#00101833,transparent 32%,#00121f33),linear-gradient(transparent 65%,#0517209a)}#narrative{position:absolute;bottom:10px;left:13px;right:13px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px;text-shadow:0 1px 6px #000}#cue{background:#082b36cc;border-left:3px solid #efd69b;padding:8px 12px;max-width:min(550px,83%);line-height:1.3;font-size:11px}#cue b{color:#ffd993}#phase{font:950 14px ui-monospace,monospace;color:#ffdb90;text-align:right}#chamber{background:linear-gradient(#071e28,#061821);border-top:1px solid #6bc2d74d;padding:10px 12px max(11px,env(safe-area-inset-bottom));flex-shrink:0;display:flex;flex-direction:column;gap:9px;max-height:55vh;overflow-y:auto}#head{display:flex;justify-content:space-between;align-items:center;gap:10px}#head strong{font:900 12px ui-monospace,monospace;color:#ffe1aa}#head span{font:750 10px ui-monospace,monospace;color:#a2cecc}#agents{display:flex;gap:7px;align-items:stretch;justify-content:space-between}#agents button{flex:1;border:1px solid #376c76;border-radius:12px;padding:7px 5px;min-height:58px;background:#0b2c36;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:950;font-size:12px}#agents button.on{border-color:#fce0a0;box-shadow:inset 0 0 0 1px #eecb8177;background:#24505a}#agents small{font:700 9px ui-monospace,monospace;display:block;color:#b6d8d9;padding-top:4px}.agenticon{font-size:26px;line-height:1;color:#fce3aa}#routes{display:flex;gap:6px}#routes button{flex:1;border:1px solid #386873;background:#071e28;border-radius:9px;padding:8px 4px;min-height:35px;font-size:10px;font-weight:950;letter-spacing:.02em}#routes button.on{color:#08181a;background:#b4eee8;border-color:#aff7e4}#moments{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}#moments button{border:1px solid #417381;min-height:69px;border-radius:10px;background:linear-gradient(145deg,#0a2e3b,#0b1c2a);display:flex;flex-direction:column;align-items:center;justify-content:space-around;padding:3px;gap:3px;position:relative}#moments button.set{border-color:#e4bc79;background:#163842}#moments button.live{border:2px solid #c2fdeb;box-shadow:0 0 20px #6afde651}#moments button>small{font:800 9px ui-monospace,monospace;color:#9ed0d1}#moments button strong{font-size:clamp(9px,1.8vw,13px)}#moments button em{font-style:normal;font:700 9px ui-monospace,monospace;color:#f6ce98}#controls{display:flex;gap:8px}#controls button{border:1px solid #6dc9c5;border-radius:10px;min-height:45px;font-weight:1000;font-size:12px;background:#082936;padding:8px 14px}#controls #commit{flex:2;background:linear-gradient(90deg,#e9c88d,#9ef2e7);border:none;color:#042026}#controls #clear{flex:1}#controls #return{flex:1}#veil{position:fixed;inset:0;background:#021018de;z-index:10;display:grid;place-items:center;padding:16px;backdrop-filter:blur(12px)}#veil.off{display:none}#dialog{border:1px solid #c2aa7e88;border-radius:23px;background:radial-gradient(circle at 90% 10%,#31585b55,transparent 45%),#091f2b;padding:clamp(20px,4vw,37px);width:min(650px,100%);max-height:95vh;overflow:auto;box-shadow:0 15px 90px #000}#dialog .eyebrow{font:900 11px ui-monospace,monospace;letter-spacing:.21em;color:#99e4de}h1{font-size:clamp(36px,6vw,65px);line-height:.91;letter-spacing:-.06em;margin:17px 0}h1 em{font-style:normal;color:#f7c889}#dialog p{line-height:1.6;color:#c2d7d8;font-size:13px}.callout{margin:14px 0;border-left:3px solid #fbd695;padding:8px 12px;background:#1a394155;color:#ffdfa2;font-weight:900}.go{border:0;border-radius:12px;background:linear-gradient(95deg,#ffe0a9,#abf1e7);color:#0c2531;width:100%;padding:16px;font-weight:1000;min-height:50px;letter-spacing:.12em}.post{font:750 11px ui-monospace,monospace;color:#b8d2cf;white-space:pre-wrap;max-height:160px;overflow:auto;border-left:2px solid #62c8c1;padding-left:10px}@media(max-width:620px){header{height:52px}#chamber{padding:6px 7px max(7px,env(safe-area-inset-bottom));gap:6px;max-height:65vh}#agents button{gap:4px;padding:4px 2px;min-height:48px;font-size:10px}#agents small{font-size:8px}.agenticon{font-size:18px}#moments{grid-template-columns:repeat(9,minmax(0,1fr));gap:2px}#moments button{min-height:62px;padding:2px 0}#moments button strong{font-size:8px}#moments button em{font-size:7px}#moments button>small{font-size:7px}#head span{font-size:8px}#head strong{font-size:10px}#controls button{font-size:10px;min-height:40px;padding:6px}#routes button{font-size:9px;padding:5px 0}#cue{font-size:10px;padding:6px}}
+</style><style id='lg-cp02-layout'>#lg02Toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:7px;border:1px solid #386b70;border-radius:10px;background:linear-gradient(135deg,#15353c,#081e29);flex:none}
+#lg02RangeSummary{grid-column:1/-1;color:#b9e6df;display:flex;justify-content:space-between;align-items:center;gap:7px;font-size:11px}
+#lg02RangeSummary strong{color:#ffe2a1;font-size:10px;white-space:nowrap}#lg02Toolbar button,#lg02ResumeDraft,#lg02DiscardDraft,#lg02ModalClose{min-height:44px;background:#163b43;border:1px solid #739d97;border-radius:9px;font-size:11px;font-weight:900;color:#d2f3e7;touch-action:manipulation}
+#lg02Toolbar button[hidden],#lg02Draft[hidden],#lg02Modal[hidden],#lg02ResumeDraft[hidden]{display:none!important}#lg02Toolbar button:disabled{opacity:.45}#lg02Forecast{color:#ffe3a7!important;border-color:#bca772!important}
+#lg02Status{grid-column:1/-1;font-size:10px;color:#a6dacd}#lg02Status:empty{display:none}
+#lg02Modal{position:fixed;inset:0;z-index:26;background:#00111ce8;padding:10px;display:grid;place-items:center;backdrop-filter:blur(8px)}#lg02ModalCard{width:min(96vw,600px);max-height:94dvh;overflow:auto;border:1px solid #d1c78b;border-radius:17px;padding:15px;background:linear-gradient(145deg,#102e3b,#061922)}#lg02ModalCard h2{color:#ffe1a7;margin:0 0 7px;font-size:22px}#lg02ModalCard p{font-size:12px;line-height:1.4;color:#b9dcd6}#lg02Totals{border:1px solid #8ba98b;border-radius:10px;padding:9px;color:#e8eeb3;font-size:13px;font-weight:850}#lg02Rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}#lg02Rows article{border:1px solid #39656d;background:#0b2b34;padding:7px;border-radius:9px;font-size:10px}#lg02Rows article strong,#lg02Rows article span,#lg02Rows article small{display:block;line-height:1.4;margin:3px 0}#lg02Rows article strong{color:#d5e6b3}#lg02Rows article small{color:#f1cc90}#lg02ModalClose{width:100%;min-height:48px}
+#lg02Draft{border:1px solid #70989b;border-radius:12px;margin-top:9px;padding:8px;background:#0a2632;display:grid;grid-template-columns:1fr 1fr;gap:6px}#lg02Draft p{grid-column:1/-1;margin:0;color:#bdebe0}
+#controls{position:sticky;bottom:0;background:#071c25;z-index:3;padding-bottom:3px}#controls button,#routes button,#agents button{min-height:44px}
+@media (orientation:landscape) and (min-width:650px){#app{display:grid;grid-template-columns:minmax(0,1fr) minmax(315px,47%);grid-template-rows:58px minmax(0,1fr)}header{grid-column:1/-1} .stage{grid-column:1;grid-row:2;height:100%;min-height:0}#chamber{grid-row:2;grid-column:2;max-height:none;min-height:0;overflow:auto;gap:6px;padding:8px}#moments{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}#moments button{min-height:50px}#lg02Toolbar{grid-template-columns:repeat(4,minmax(0,1fr))}#lg02Forecast{grid-column:span 2}#lg02RangeSummary{grid-column:1/-1}#lg02Save{grid-column:span 2}#lg02Undo,#lg02Redo{grid-column:span 1}#lg02Status{grid-column:1/-1}}
+@media (max-width:620px) and (orientation:portrait){#chamber{max-height:69dvh;gap:6px;padding:7px 8px}#lg02Toolbar{grid-template-columns:repeat(4,minmax(0,1fr));padding:5px}#lg02Forecast{grid-column:span 2}#lg02Save{grid-column:span 4}#lg02Toolbar button{font-size:10px}#lg02Rows{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#lg02InputHelp{grid-column:1/-1;font-size:9px;color:#a5c4c5;line-height:1.35}#moments button.lg02Focused{outline:2px solid #fff0a5;outline-offset:-2px}
+@media(max-width:620px) and (orientation:portrait){#lg02InputHelp{display:none}}
+
+@media(orientation:landscape) and (min-width:650px){
+ body.lg02Wide .stage #lg02Toolbar{position:absolute;z-index:4;inset:8px 8px auto;grid-template-columns:repeat(4,minmax(0,1fr));background:#102c36ed}
+ body.lg02Wide .stage #lg02Toolbar #lgCp01ReviewButton{grid-column:span 2;width:100%;font-size:10px}
+ body.lg02Wide #chamber{gap:4px;padding:5px 7px;justify-content:flex-start}
+ body.lg02Wide #head{min-height:0;font-size:10px;gap:6px}
+ body.lg02Wide #head strong{font-size:10px}body.lg02Wide #head span{font-size:9px}
+ body.lg02Wide #agents button{min-height:44px;padding:3px 4px;font-size:10px}body.lg02Wide .agenticon{font-size:20px}
+ body.lg02Wide #routes button{height:44px;min-height:44px;padding:4px}
+ body.lg02Wide #moments button{min-height:44px;height:44px;padding:2px;gap:1px}
+ body.lg02Wide #controls{position:static;margin-top:auto;padding-bottom:0}
+ body.lg02Wide #controls button{height:44px;min-height:44px;padding:4px;font-size:10px}
+ body.lg02Wide #lg02InputHelp{display:none}
+ body.lg02Wide #lg02Status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+
+@media(orientation:landscape) and (min-width:650px) and (min-height:500px){
+ body.lg02Wide #chamber{gap:8px;padding:10px}
+ body.lg02Wide #head strong{font-size:12px}body.lg02Wide #head span{font-size:11px}
+ body.lg02Wide #agents button{min-height:58px;font-size:12px}
+ body.lg02Wide #routes button{height:49px;min-height:49px;font-size:11px}
+ body.lg02Wide #moments{gap:7px}
+ body.lg02Wide #moments button{height:clamp(59px,calc((100dvh - 350px)/3),116px);min-height:59px;padding:5px}
+ body.lg02Wide #moments button>small{font-size:11px}body.lg02Wide #moments button strong{font-size:20px}body.lg02Wide #moments button em{font-size:11px}
+ body.lg02Wide #controls button{height:50px;min-height:50px;font-size:12px}
+ body.lg02Wide #lg02InputHelp{display:block}
+}
+</style></head><body><div id="app"><header><div id="title">LG <span>LET’S GO</span><small>ELDGE · MANA MANOR / TIMELINE CHAMBER</small></div><div class="meters">PRESENCE <b id="presence">0 : 0</b><br>MANA <b id="mana">9</b> · MOMENTUM <b id="momentum">0</b> · <span id="round">RUN 1</span></div></header><div class="stage"><canvas id="scene" aria-label="Living Mana Manor orchestration city"></canvas><div class="vignette"></div><div id="narrative"><div id="cue"><b>THE FUTURE IS UNWRITTEN.</b> Choose an architect and a civic route, then place the decision in one of nine future Moments.</div><div id="phase">PLANNING</div></div></div><section id="chamber"><div id="head"><strong>NINE MOMENTS · HIDDEN COMMIT</strong><span id="tell">SCOUTING RIVAL ROUTES…</span></div><div id="agents"><button data-agent="0" class="on"><span class="agenticon">⌁</span><span>SEER<small>Prediction</small></span></button><button data-agent="1"><span class="agenticon">⟁</span><span>WARDEN<small>Hold space</small></span></button><button data-agent="2"><span class="agenticon">≫</span><span>RUNNER<small>Quick pressure</small></span></button></div><div id="routes"><button data-route="0" class="on">DRAWBRIDGE</button><button data-route="1">COURTYARD</button><button data-route="2">CONDUIT</button></div><div id="moments" aria-label="Nine future Moment slots"></div><div id="controls"><button id="clear">CLEAR</button><button id="commit">COMMIT THE FUTURE →</button><button id="return">HOW TO PLAY</button></div></section></div><div id="veil"><div id="dialog"><div class="eyebrow">JM FOUNDING GAME · MAY 2026 SOURCE BODY</div><h1 id="bigTitle">BECOME<br><em>THE ARCHITECT.</em></h1><div class="callout" id="claim">Define the future before it arrives.</div><p id="body">Mana Manor is not a menu. It's a living strategic civilisation. Choose the Seer, Warden or Runner; assign where each will act across nine Moments. The opponent commits hidden routes too; three scouted tells reveal selected rival routes. When you reveal, your decisions unfold through drawbridge, courtyard and conduit—the reasons for each outcome stay visible.</p><p id="record">BEST RUN 0 · MANOR REPS 0</p><pre class="post" id="log" style="display:none"></pre><button class="go" id="begin">ENTER TIMELINE CHAMBER →</button><p style="font-size:10px">Source-aligned independent playable implementation of the 27 May 2026 LG design. Original sources and all other games remain unchanged. Offline and locally saved where permitted.</p></div></div><script>
+(()=>{'use strict';const $=s=>document.getElementById(s),canvas=$('scene'),ctx=canvas.getContext('2d',{alpha:false}),people=[{name:'SEER',glyph:'⌁',color:'#e5d9ff'},{name:'WARDEN',glyph:'⟁',color:'#91faf0'},{name:'RUNNER',glyph:'≫',color:'#ffd38d'}],paths=['DRAWBRIDGE','COURTYARD','CONDUIT'];let selected=0,route=0,plan=Array(9).fill(null),rival=Array(9).fill(null),tick=0,phase='menu',presence=[0,0],momentum=0,mana=9,run=1,replayTimer=0,reveal=[],record={best:0,reps:0},time=0,last=performance.now();try{Object.assign(record,JSON.parse(localStorage.getItem('jm-lg-manor-v01')||'{}'))}catch{};const save=()=>{try{localStorage.setItem('jm-lg-manor-v01',JSON.stringify(record))}catch{}};let cityScale=1;const rng=(n,s)=>((Math.sin(n*9301+s*833)*4312.67)%1+1)%1;
+function redrawPlan(){for(let i=0;i<9;i++){let b=$('moments').children[i],o=plan[i];b.classList.toggle('set',!!o);b.classList.toggle('live',phase==='reveal'&&tick===i);b.innerHTML=`<small>M${i+1}</small><strong>${o?people[o.person].glyph:'+'}</strong><em>${o?['BRIDGE','COURT','CONDUIT'][o.path]:'SET'}</em>`} $('mana').textContent=mana;$('momentum').textContent=momentum;$('presence').textContent=presence.join(' : ');$('round').textContent='RUN '+run;lg02Render();}
+for(let i=0;i<9;i++){let b=document.createElement('button');b.setAttribute('aria-label','Moment '+(i+1));b.onclick=()=>{if(phase!=='plan')return; if(plan[i]&&plan[i].person===selected&&plan[i].path===route){plan[i]=null;mana++;}else {if(!plan[i]&&mana<1)return; if(!plan[i])mana--;plan[i]={person:selected,path:route}}redrawPlan();$('cue').innerHTML='<b>FUTURE ASSIGNED.</b> Your intentions remain hidden until all nine Moments resolve.'};$('moments').append(b)}
+for(const b of document.querySelectorAll('[data-agent]'))b.onclick=()=>{selected=+b.dataset.agent;document.querySelectorAll('[data-agent]').forEach(x=>x.classList.toggle('on',x===b));};for(const b of document.querySelectorAll('[data-route]'))b.onclick=()=>{route=+b.dataset.route;document.querySelectorAll('[data-route]').forEach(x=>x.classList.toggle('on',x===b));};
+$('clear').onclick=()=>{if(phase!=='plan')return;plan=Array(9).fill(null);mana=9;redrawPlan()};
+function start(){lg02Paused=false;phase='plan';plan=Array(9).fill(null);rival=Array.from({length:9},(_,i)=>({person:Math.floor(rng(i,run+17)*3),path:Math.floor(rng(i+9,run*11+1)*3)}));$('tell').textContent='RIVAL TELLS: '+[2,5,8].map(i=>'M'+(i+1)+' '+paths[rival[i].path]).join(' · ');mana=9;presence=[0,0];momentum=0;tick=0;selected=0;route=0;$('veil').classList.add('off');$('phase').textContent='PLANNING';$('cue').innerHTML='<b>THE FUTURE IS UNWRITTEN.</b> Set nine Moments; consecutive routes and roles influence outcomes.';document.querySelectorAll('[data-agent]').forEach(x=>x.classList.toggle('on',x.dataset.agent==='0'));document.querySelectorAll('[data-route]').forEach(x=>x.classList.toggle('on',x.dataset.route==='0'));redrawPlan();}
+$('begin').onclick=()=>start();$('return').onclick=()=>{if(phase==='reveal')lg02Paused=true;$('bigTitle').innerHTML='THE <em>MANOR</em> THINKS.';$('claim').textContent='That happened because this was set up earlier.';$('body').textContent='Seer forecasts opposing routes and can redirect a losing Moment; Warden defends territory; Runner claims Momentum after aligned actions. Assign nine Moments across three civic lanes before hidden plans are revealed. Matching a rival route produces a contested Moment. Consecutive movement through the same route adds +1 Momentum, while switching roles in sequence adds collaboration. A blank Moment allows the rival to take Presence without resistance. Repeating the same route three times is telegraphed to the opponent, granting it +5 Presence. The three publicly scouted rival Moments reward deliberate anticipation.';$('record').textContent='Tap an architect → tap a civic route → tap a Moment. Tap the same assignment again to clear it.';$('log').style.display='none';$('begin').textContent='RETURN TO MANOR →';$('begin').onclick=()=>{$('veil').classList.add('off')};$('veil').classList.remove('off');};
+function commit(){if(phase!=='plan')return;let chosen=plan.filter(Boolean).length;if(chosen<4){$('cue').innerHTML='<b>THE MANOR NEEDS DIRECTION.</b> Commit at least four planned Moments.';return;}phase='reveal';lg02Paused=false;lg02ClearDraft();tick=0;replayTimer=.9;reveal=[];$('phase').textContent='REVEAL / 1 OF 9';$('cue').innerHTML='<b>HIDDEN PLANS UNSEALED.</b> Watch each Moment change the Manor.';redrawPlan()}
+$('commit').onclick=commit;
+function scoreMoment(p,e,prev,prev2,momentum){let own=0,opp=2,note='';
+if(!p){own=0;opp=5;note='Empty moment ceded Presence to the rival.'}
+else{
+  own=2;let same=p.path===e.path;
+  if(same){own+=(p.person===0?2:p.person===1?3:1);opp+=(e.person===1?3:2);note=people[p.person].name+' contested '+paths[p.path]+'.';}
+  else{own+=(p.person===2?2:1);opp+=2;note=people[p.person].name+' crossed '+paths[p.path]+' without matching the rival.';}
+  if(prev&&prev.path===p.path){own+=1;momentum+=1;note+=' Continuity +1.';}
+  if(prev&&prev.person!==p.person){own+=1;note+=' Linked roles +1.';}
+  if(p.person===0&&p.path!==e.path){own+=2;note+=' Seer foresight +2.';}
+  if(p.person===1&&same){opp=Math.max(0,opp-2);note+=' Warden denied 2 rival Presence.';}
+  if(p.person===2&&momentum>=2){own+=2;note+=' Runner converts Momentum +2.';}
+  // Excessively repeated routes become predictable. Meaningful variation matters.
+  if(prev&&prev2&&prev.path===p.path&&prev2.path===p.path){opp+=5;note+=' Repeated route EXPOSED +5 rival.';}
+  if(prev&&prev2&&prev.person===p.person&&prev2.person===p.person){opp+=2;note+=' Rigid role detected +2 rival.';}
+}
+return {own,opp,note,momentum};}
+function moment(){
+let i=tick,p=plan[i],e=rival[i],prev=i>0?plan[i-1]:null,prev2=i>1?plan[i-2]:null;const scored=scoreMoment(p,e,prev,prev2,momentum);let {own,opp,note}=scored;momentum=scored.momentum;
+presence[0]+=own;presence[1]+=opp;reveal.push(`M${i+1} ${p?people[p.person].name+'/'+paths[p.path]:'NO ORDER'} vs ${people[e.person].name+'/'+paths[e.path]} → ${own}:${opp}. ${note}`);$('cue').innerHTML='<b>MOMENT '+(i+1)+'</b> · '+note+' <b>+'+own+' PRESENCE</b>';$('phase').textContent='REVEAL / '+(i+1)+' OF 9';redrawPlan();tick++;if(tick>=9){record.reps++;let won=presence[0]>presence[1];if(won)record.best=Math.max(record.best,run);save();setTimeout(()=>result(won),550)}}
+
+function result(won){lg02Paused=false;phase='result';$('bigTitle').innerHTML=won?'FUTURE <em>SHAPED.</em>':'FUTURE <em>CONTESTED.</em>';$('claim').textContent=won?'You defined the outcome before it arrived.':'The opponent predicted your architecture.';$('body').textContent=won?'Your strategic routes, Moment sequence and collaboration earned this round. Three successful runs complete the first Mana Manor chamber.':'Your nine decisions left an opening. Read the resolution, adapt your routes and attempt the chamber again.';$('record').textContent=`PRESENCE ${presence.join(' : ')} · BEST ${record.best}/3 · MANOR REPS ${record.reps}`;$('log').textContent=reveal.join('\n');$('log').style.display='block';$('begin').textContent=won?(run===3?'RESTART MANOR CHALLENGE':'ENTER NEXT MANOR RUN →'):'REPLAN THIS MANOR RUN →';$('begin').onclick=()=>{run=won?run%3+1:run;start()};$('veil').classList.remove('off')}
+// CP02 native score ranges: only the scout routes already displayed in the original UI are inputs.
+// Enumerate all legal rival role/route possibilities, never read hidden rival roles or routes.
+let lg02Paused=false,lg02LastUi='',lg02DraftKey='jm-lg-manor-cp02-planning-draft-v1',lg02Status='',lg02Undo=[],lg02Redo=[],lg02Applying=false,lg02LastPlan='',lg02PrevPlan=null;
+const lg02Source='dba634ef867c5f4ab1db5462df5ab2d4d75bc31aaa05915355ff26707c22526a';
+const lg02Clone=p=>p.map(x=>x?{person:x.person,path:x.path}:null);
+function lg02PublicScouts(){const text=$('tell').textContent||'',result={};for(const m of text.matchAll(/M(3|6|9) (DRAWBRIDGE|COURTYARD|CONDUIT)/g)){result[Number(m[1])-1]=paths.indexOf(m[2])}return result}
+function lg02RangeFor(p,scouts){
+ let mom=0,rows=[],total={ownMin:0,ownMax:0,rivalMin:0,rivalMax:0,marginMin:0,marginMax:0};
+ for(let i=0;i<9;i++){const own=p[i],prev=p[i-1]||null,prev2=p[i-2]||null,known=Object.prototype.hasOwnProperty.call(scouts,i),routes=known?[scouts[i]]:[0,1,2],r=[];
+ for(const path of routes)for(let person=0;person<3;person++)r.push(scoreMoment(own,{person,path},prev,prev2,mom));
+ const pick=f=>r.map(f);const row={moment:i+1,scouted:known,route:known?paths[scouts[i]]:null,ownMin:Math.min(...pick(v=>v.own)),ownMax:Math.max(...pick(v=>v.own)),rivalMin:Math.min(...pick(v=>v.opp)),rivalMax:Math.max(...pick(v=>v.opp)),marginMin:Math.min(...pick(v=>v.own-v.opp)),marginMax:Math.max(...pick(v=>v.own-v.opp)),combos:r.length,routeExposed:!!(own&&prev&&prev2&&own.path===prev.path&&own.path===prev2.path),roleExposed:!!(own&&prev&&prev2&&own.person===prev.person&&own.person===prev2.person),assigned:!!own};
+ mom=r[0].momentum;row.momentum=mom;rows.push(row);for(const k of Object.keys(total))total[k]+=row[k];
+ }return {mom,rows,total,assigned:p.filter(Boolean).length,scoutCount:Object.keys(scouts).length};
+}
+let lg02FocusIndex=0,lg02PadId=null,lg02PadPrev=[],lg02PadNav=0;
+const lg02Toolbar=document.createElement('section');lg02Toolbar.id='lg02Toolbar';
+lg02Toolbar.innerHTML='<div id="lg02RangeSummary"><strong>FUTURE RANGE</strong><span id="lg02RangeText">Set Moments to test possibilities</span></div><button type="button" id="lg02Forecast">EXPLORE OUTCOMES</button><button type="button" id="lg02Undo">UNDO</button><button type="button" id="lg02Redo">REDO</button><button type="button" id="lg02Save">SAVE PLAN</button><button type="button" id="lg02Pause" hidden>PAUSE REVEAL</button><button type="button" id="lg02Step" hidden>NEXT MOMENT</button><small id="lg02Status"></small><small id="lg02InputHelp">Keys: Q/W/E role · A/S/D route · 1–9 assign · Enter commit. Controller: D-pad Moments · shoulders role · triggers route · A assign · Start commit.</small>';
+$('chamber').insertBefore(lg02Toolbar,$('moments'));
+const lg02Modal=document.createElement('section');lg02Modal.id='lg02Modal';lg02Modal.hidden=true;
+lg02Modal.innerHTML='<div id="lg02ModalCard" role="dialog" aria-modal="true" aria-labelledby="lg02ModalTitle"><h2 id="lg02ModalTitle">POSSIBLE FUTURES</h2><p>Bounds use only the three scouted routes and every still-unknown rival role/route. Not a prediction of the hidden plan or a promise of victory.</p><div id="lg02Totals"></div><div id="lg02Rows"></div><button id="lg02ModalClose" type="button">RETURN TO PLANNING</button></div>';document.body.appendChild(lg02Modal);
+let lg02Focus=null;
+function lg02Open(){if(phase!=='plan')return;lg02Focus=document.activeElement;const f=lg02RangeFor(plan,lg02PublicScouts());$('lg02Totals').textContent='YOUR PRESENCE '+f.total.ownMin+'–'+f.total.ownMax+' · RIVAL '+f.total.rivalMin+'–'+f.total.rivalMax+' · MARGIN '+f.total.marginMin+' to '+f.total.marginMax;const rows=$('lg02Rows');rows.replaceChildren();
+ for(const r of f.rows){const el=document.createElement('article'),h=document.createElement('strong'),p=document.createElement('span'),risk=document.createElement('small');h.textContent='M'+r.moment+' · '+(r.scouted?r.route+' SCOUTED':'RIVAL UNKNOWN');p.textContent='YOU '+r.ownMin+'–'+r.ownMax+' / RIVAL '+r.rivalMin+'–'+r.rivalMax+' · MARGIN '+r.marginMin+' to '+r.marginMax;risk.textContent=!r.assigned?'UNASSIGNED · rival receives 5':(r.routeExposed?'ROUTE EXPOSED +5 · ':'')+(r.roleExposed?'ROLE EXPOSED +2 · ':'')+'MOMENTUM '+r.momentum;el.append(h,p,risk);rows.append(el)}lg02Modal.hidden=false;$('lg02ModalClose').focus()}
+function lg02Close(){lg02Modal.hidden=true;lg02Focus?.focus()}
+$('lg02Forecast').onclick=lg02Open;$('lg02ModalClose').onclick=lg02Close;lg02Modal.addEventListener('click',e=>{if(e.target===lg02Modal)lg02Close()});
+document.addEventListener('keydown',e=>{if(!lg02Modal.hidden&&e.key==='Escape'){e.preventDefault();lg02Close()}});
+function lg02RecordChange(){const sig=JSON.stringify(plan);if(phase!=='plan'){lg02LastPlan='';lg02PrevPlan=null;lg02Undo=[];lg02Redo=[];return}
+ if(!lg02LastPlan){lg02LastPlan=sig;lg02PrevPlan=lg02Clone(plan);return}
+ if(sig===lg02LastPlan)return;
+ if(!lg02Applying){lg02Undo.push(lg02PrevPlan);if(lg02Undo.length>30)lg02Undo.shift();lg02Redo=[]}
+ lg02LastPlan=sig;lg02PrevPlan=lg02Clone(plan)}
+function lg02Apply(p){lg02Applying=true;plan=lg02Clone(p);mana=9-plan.filter(Boolean).length;redrawPlan();lg02Applying=false}
+$('lg02Undo').onclick=()=>{if(phase!=='plan'||!lg02Undo.length)return;lg02Redo.push(lg02Clone(plan));lg02Apply(lg02Undo.pop())};$('lg02Redo').onclick=()=>{if(phase!=='plan'||!lg02Redo.length)return;lg02Undo.push(lg02Clone(plan));lg02Apply(lg02Redo.pop())};
+function lg02DraftRead(){try{const raw=localStorage.getItem(lg02DraftKey);if(!raw)return {status:'empty'};if(raw.length>2000)throw Error('too large');const d=JSON.parse(raw);if(d.source!==lg02Source||!Number.isInteger(d.run)||d.run<1||d.run>3||d.run>Math.max(1,Number(record.best||0)+1)||!Array.isArray(d.plan)||d.plan.length!==9||!d.plan.every(o=>o===null||o&&Number.isInteger(o.person)&&o.person>=0&&o.person<=2&&Number.isInteger(o.path)&&o.path>=0&&o.path<=2))throw Error('invalid draft');return {status:'ready',data:d}}catch{return {status:'held'}}}
+function lg02ClearDraft(){try{localStorage.removeItem(lg02DraftKey)}catch{}lg02Status=''}
+$('lg02Save').onclick=()=>{if(phase!=='plan')return;try{const d={source:lg02Source,run,plan:lg02Clone(plan)};localStorage.setItem(lg02DraftKey,JSON.stringify(d));if(lg02DraftRead().status!=='ready')throw Error('save failed');lg02Status='Plan saved locally · Run '+run}catch{lg02Status='Draft could not be saved'}lg02Render()};
+const lg02Draft=document.createElement('div');lg02Draft.id='lg02Draft';lg02Draft.hidden=true;lg02Draft.innerHTML='<p id="lg02DraftInfo"></p><button type="button" id="lg02ResumeDraft">RESUME SAVED PLAN</button><button type="button" id="lg02DiscardDraft">DISCARD DRAFT</button>';$('begin').after(lg02Draft);
+$('lg02ResumeDraft').onclick=()=>{if(phase!=='menu')return;const a=lg02DraftRead();if(a.status!=='ready')return;run=a.data.run;start();lg02Apply(a.data.plan);lg02Status='Saved plan recovered · Run '+run;lg02Render()};
+$('lg02DiscardDraft').onclick=()=>{if(confirm('Discard only the saved planning draft? Your chamber record remains.')){lg02ClearDraft();lg02Render()}};
+$('lg02Pause').onclick=()=>{if(phase==='reveal'){lg02Paused=!lg02Paused;lg02Render()}};
+$('lg02Step').onclick=()=>{if(phase==='reveal'&&tick<9){lg02Paused=true;moment();replayTimer=.8;lg02Render()}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='reveal'){lg02Paused=true;lg02Render()}});
+
+function lg02CanInput(){return phase==='plan'&&lg02Modal.hidden&&document.getElementById('lgCp01Panel')?.hidden!==false&&$('veil').classList.contains('off')}
+function lg02ChooseMoment(i){lg02FocusIndex=(i+9)%9;const b=$('moments').children[lg02FocusIndex];for(const m of $('moments').children)m.classList.toggle('lg02Focused',m===b);return b}
+document.addEventListener('keydown',e=>{if(!lg02CanInput()||e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.repeat||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName))return;
+ const k=e.key.toLowerCase();if('qwe'.includes(k)&&k.length===1)document.querySelector('[data-agent="'+('qwe'.indexOf(k))+'"]').click();
+ else if('asd'.includes(k)&&k.length===1)document.querySelector('[data-route="'+('asd'.indexOf(k))+'"]').click();
+ else if(/^[1-9]$/.test(k))lg02ChooseMoment(Number(k)-1).click();
+ else if(k==='enter'&&document.activeElement?.tagName!=='BUTTON')$('commit').click();
+ else return;e.preventDefault()
+},true);
+function lg02Pad(dt){let p;try{p=Array.from(navigator.getGamepads?.()||[]).find(p=>p?.connected)}catch{}if(!p){lg02PadId=null;lg02PadPrev=[];return}const pressed=(p.buttons||[]).map(b=>!!b.pressed),id=p.index+':'+p.id;if(lg02PadId!==id){lg02PadId=id;lg02PadPrev=pressed;return}const edge=i=>pressed[i]&&!lg02PadPrev[i];if(!lg02CanInput()){lg02PadPrev=pressed;return}
+ if(edge(14))lg02ChooseMoment(lg02FocusIndex-1);if(edge(15))lg02ChooseMoment(lg02FocusIndex+1);if(edge(12))lg02ChooseMoment(lg02FocusIndex-3);if(edge(13))lg02ChooseMoment(lg02FocusIndex+3);
+ if(edge(4))document.querySelector('[data-agent="'+((selected+2)%3)+'"]').click();if(edge(5))document.querySelector('[data-agent="'+((selected+1)%3)+'"]').click();
+ if(edge(6))document.querySelector('[data-route="'+((route+2)%3)+'"]').click();if(edge(7))document.querySelector('[data-route="'+((route+1)%3)+'"]').click();
+ if(edge(0))lg02ChooseMoment(lg02FocusIndex).click();if(edge(9))$('commit').click();lg02PadPrev=pressed;
+}
+function lg02Render(){
+ lg02RecordChange();const planning=phase==='plan',revealing=phase==='reveal',draft=phase==='menu'?lg02DraftRead():{status:'empty'},sig=[phase,tick,mana,run,lg02Paused,lg02LastPlan,lg02Undo.length,lg02Redo.length,lg02Status,draft.status].join('|');
+ if(sig===lg02LastUi)return;lg02LastUi=sig;
+ const forecast=planning?lg02RangeFor(plan,lg02PublicScouts()):null;
+ $('lg02RangeText').textContent=forecast?forecast.assigned+'/9 planned · margin '+forecast.total.marginMin+' to '+forecast.total.marginMax:revealing?(lg02Paused?'PAUSED · ':'')+'REVEAL '+Math.min(tick,9)+'/9':'Plan the next future';
+ for(const id of ['lg02Forecast','lg02Undo','lg02Redo','lg02Save'])$(id).hidden=!planning;
+ $('lg02Undo').disabled=!lg02Undo.length;$('lg02Redo').disabled=!lg02Redo.length;$('lg02Pause').hidden=!revealing;$('lg02Pause').textContent=lg02Paused?'RESUME REVEAL':'PAUSE REVEAL';$('lg02Step').hidden=!revealing;$('lg02Step').disabled=tick>=9;
+ $('lg02Status').textContent=lg02Status;lg02Draft.hidden=draft.status==='empty'||phase!=='menu';
+ $('lg02ResumeDraft').hidden=draft.status!=='ready';$('lg02DraftInfo').textContent=draft.status==='ready'?'Saved Run '+draft.data.run+' · '+draft.data.plan.filter(Boolean).length+'/9 planned Moments':draft.status==='held'?'Saved draft held · no progress changed':'';
+ if(!planning&&!lg02Modal.hidden)lg02Close();
+}
+// Wide screens use the original stage's otherwise-empty sky for planning controls.
+// The nine Moments and their native role/route controls stay together and touch-sized.
+function lg02Layout(){
+ const stage=document.querySelector('.stage'),chamber=$('chamber'),review=$('lgCp01ReviewButton');
+ const wide=matchMedia('(orientation:landscape) and (min-width:650px)').matches;
+ if(wide){if(lg02Toolbar.parentElement!==stage)stage.prepend(lg02Toolbar);if(review&&review.parentElement!==lg02Toolbar)lg02Toolbar.insertBefore(review,$('lg02Status'))}
+ else{if(lg02Toolbar.parentElement!==chamber)chamber.insertBefore(lg02Toolbar,$('moments'));if(review&&review.parentElement!==chamber)chamber.insertBefore(review,$('moments'))}
+ document.body.classList.toggle('lg02Wide',wide);
+}
+window.addEventListener('resize',lg02Layout);setTimeout(lg02Layout,0);
+window.__JM_LG_CP02__=Object.freeze({read:()=>({phase,run,tick,mana,momentum,presence:[...presence],plan:lg02Clone(plan),paused:lg02Paused,record:{...record},range:phase==='plan'?lg02RangeFor(plan,lg02PublicScouts()):null,undo:lg02Undo.length,redo:lg02Redo.length,draft:lg02DraftRead().status,revealCount:reveal.length}),score:(p,e,prev,prev2,m)=>scoreMoment(p,e,prev,prev2,m)});
+function resize(){let r=canvas.getBoundingClientRect();canvas.width=Math.round(r.width*devicePixelRatio);canvas.height=Math.round(r.height*devicePixelRatio);cityScale=Math.min(canvas.width/1100,canvas.height/520)}addEventListener('resize',resize);resize();
+function scene(dt){time+=dt;resizeIfNeeded();let w=canvas.width,h=canvas.height;ctx.setTransform(1,0,0,1,0,0);let bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#112e3a');bg.addColorStop(.55,'#164651');bg.addColorStop(1,'#0c2d39');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);let sc=cityScale,ox=(w-1100*sc)/2,oy=h-520*sc;ctx.setTransform(sc,0,0,sc,ox,oy);let mist=ctx.createLinearGradient(0,85,0,450);mist.addColorStop(0,'#55a6a644');mist.addColorStop(1,'#d3ebd211');ctx.fillStyle=mist;ctx.fillRect(0,80,1100,400);
+// Luminous Mana Manor towers (civic architecture, not a wizard's castle).
+for(let i=0;i<17;i++){let x=i*67-30,top=130+Math.sin(i*2.17)*40,hh=400-top;ctx.fillStyle=i%3?'#112f39':'#19424a';ctx.fillRect(x,top,46,hh);ctx.fillStyle='#78d3cf44';for(let y=top+20;y<400;y+=21)for(let xx=x+8;xx<x+39;xx+=15)ctx.fillRect(xx,y,5,2)}
+const blocks=[{x:200,y:200,h:168},{x:558,y:135,h:242},{x:890,y:180,h:190}];for(let i=0;i<3;i++){let b=blocks[i];ctx.fillStyle='#09313f';ctx.beginPath();ctx.moveTo(b.x-69,b.y);ctx.lineTo(b.x,b.y-43);ctx.lineTo(b.x+70,b.y);ctx.lineTo(b.x+70,465);ctx.lineTo(b.x-69,465);ctx.fill();ctx.strokeStyle='#94e5e7';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#d8c08c';for(let y=b.y+21;y<440;y+=41)ctx.fillRect(b.x-14,y,28,5);ctx.fillStyle='#87e5da';ctx.textAlign='center';ctx.font='900 14px ui-monospace,monospace';ctx.fillText(paths[i],b.x,b.y-51)}
+// Architecture reacts to the player's planned future rather than animating at random.
+let intensity=plan.filter(Boolean).length;ctx.strokeStyle='#adf8ef77';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(0,454);ctx.bezierCurveTo(190,480,310,415,540,451);ctx.bezierCurveTo(760,485,940,408,1100,451);ctx.stroke();ctx.strokeStyle='#fff0bd';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(0,454);ctx.bezierCurveTo(190,480,310,415,540,451);ctx.bezierCurveTo(760,485,940,408,1100,451);ctx.stroke();ctx.shadowBlur=22;ctx.shadowColor='#e2c88c';for(let i=0;i<9;i++){let a=plan[i],x=130+i*105,y=455+Math.sin(time*2+i)*5,active=phase==='reveal'&&tick>=i;ctx.globalAlpha=a?1:.22;ctx.fillStyle=a?people[a.person].color:'#afdfd5';ctx.beginPath();ctx.arc(x,y,a?7+(active?3:0):4,0,7);ctx.fill();if(a&&active){ctx.beginPath();ctx.arc(x,y,18+Math.sin(time*4+i)*2,0,7);ctx.strokeStyle=people[a.person].color;ctx.lineWidth=2;ctx.stroke()}}ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.fillStyle='#b8e6df';ctx.textAlign='center';ctx.font='900 16px system-ui';ctx.fillText('MANA MANOR · THE CITY RESPONDS TO ITS NINE FUTURE MOMENTS',550,510)}function resizeIfNeeded(){let r=canvas.getBoundingClientRect();if(Math.abs(canvas.width-r.width*devicePixelRatio)>3||Math.abs(canvas.height-r.height*devicePixelRatio)>3)resize()}
+function frame(now){let dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;if(phase==='reveal'&&!lg02Paused){replayTimer-=dt;if(replayTimer<=0&&tick<9){moment();replayTimer=.8}}scene(dt);lg02Pad(dt);lg02Render();requestAnimationFrame(frame)}requestAnimationFrame(frame);$('record').textContent=`BEST RUN ${record.best}/3 · MANOR REPS ${record.reps}`;
+})();
+</script>
+<!-- JM LG CP01: readable future-route review; all nine original mechanics remain authoritative. -->
+<style id="jm-lg-cp01-sequence-readback">
+@media (max-width:620px) and (orientation:portrait) {
+  #moments {grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:5px !important}
+  #moments button {min-height:51px !important;font-size:12px}
+  #controls button, #routes button {min-height:44px !important}
+}
+#lgCp01ReviewButton {min-height:44px;flex:none;width:100%;border:1px solid #c9d8ac;border-radius:10px;background:#18383b;color:#ffe3a7;touch-action:manipulation;font:900 12px system-ui;letter-spacing:.04em}
+#lgCp01ReviewButton[disabled] {opacity:.45}
+#lgCp01Panel[hidden] {display:none!important}
+#lgCp01Panel {position:fixed;inset:0;z-index:25;background:#001015de;display:flex;align-items:center;justify-content:center;padding:12px;backdrop-filter:blur(9px)}
+#lgCp01Dialog {background:#0b2630;border:1px solid #d1ba82;border-radius:18px;width:min(550px,100%);max-height:min(92dvh,750px);overflow:auto;padding:16px 18px;box-shadow:0 12px 70px #000b}
+#lgCp01Dialog h2 {font-size:24px;line-height:1.1;margin:0 0 8px;color:#ffe3a7}
+#lgCp01Dialog p {font-size:12px;line-height:1.48;color:#d3e8e5;margin:8px 0}
+#lgCp01Slots {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:13px 0}
+.lgCp01Slot {border:1px solid #538288;border-radius:9px;padding:8px;min-height:56px;background:#0f3440;color:#daf4ee;font-size:11px;line-height:1.5}
+.lgCp01Slot strong {display:block;color:#f8d39a}
+#lgCp01Warnings {padding:7px 11px;border-left:3px solid #eccb91;background:#2c323a;color:#fae3b0}
+#lgCp01Close {display:block;width:100%;min-height:48px;border-radius:10px;background:#b6eee5;color:#082a2d;font-weight:1000;touch-action:manipulation}
+</style>
+<script id="jm-lg-cp01-sequence-readback">
+(() => {
+ 'use strict';
+ const $ = id => document.getElementById(id);
+ const chamber=$('chamber'), moments=$('moments'), phase=$('phase');
+ if(!chamber||!moments||!phase||chamber.querySelector('#lgCp01ReviewButton'))return;
+ const btn=document.createElement('button');
+ btn.type='button';btn.id='lgCp01ReviewButton';btn.textContent='REVIEW MY NINE MOMENTS';
+ btn.setAttribute('aria-haspopup','dialog');
+ chamber.insertBefore(btn,moments);
+ const panel=document.createElement('div');panel.id='lgCp01Panel';panel.hidden=true;
+ panel.innerHTML='<div id="lgCp01Dialog" role="dialog" aria-modal="true" aria-labelledby="lgCp01Heading" tabindex="-1"><h2 id="lgCp01Heading">FUTURE ROUTE REVIEW</h2><p id="lgCp01Summary"></p><div id="lgCp01Slots"></div><p id="lgCp01Warnings"></p><p id="lgCp01Scouts"></p><button type="button" id="lgCp01Close">RETURN TO PLANNING</button></div>';
+ document.body.append(panel);
+ const roleByGlyph={'⌁':'SEER','⟁':'WARDEN','≫':'RUNNER'};
+ let lastFocus=null;
+ function readPlan(){
+  return Array.from(moments.querySelectorAll('button')).map((item,index)=>{
+   const role=roleByGlyph[item.querySelector('strong')?.textContent?.trim()]||null;
+   const route=item.querySelector('em')?.textContent?.trim()||'SET';
+   const assigned=item.classList.contains('set')&&role&&route!=='SET';
+   return {index:index+1,role:assigned?role:null,route:assigned?route:null};
+  });
+ }
+ function review(){
+  const data=readPlan(),count=data.filter(x=>x.role).length;
+  $('lgCp01Summary').textContent=count+'/9 future Moments assigned · '+$('mana').textContent+' Mana remaining · '+(count>=4?'You may commit when ready.':'At least 4 assigned Moments required to commit.');
+  const slots=$('lgCp01Slots');slots.replaceChildren();
+  for(const entry of data){
+   const el=document.createElement('div');el.className='lgCp01Slot';
+   const head=document.createElement('strong');head.textContent='M'+entry.index;
+   el.append(head,document.createTextNode(entry.role?entry.role+' / '+entry.route:'UNASSIGNED'));
+   slots.append(el);
+  }
+  const warnings=[];
+  const blank=data.filter(x=>!x.role).map(x=>'M'+x.index);
+  if(blank.length)warnings.push('Blank Moments ('+blank.join(', ')+') concede rival Presence.');
+  for(let i=2;i<data.length;i++){
+   const a=data[i-2],b=data[i-1],c=data[i];
+   if(!a.role||!b.role||!c.role)continue;
+   if(a.route===b.route&&b.route===c.route)warnings.push('M'+(i+1)+': three consecutive '+c.route+' orders reveal your route (+5 rival Presence).');
+   if(a.role===b.role&&b.role===c.role)warnings.push('M'+(i+1)+': three consecutive '+c.role+' orders reveal your role (+2 rival Presence).');
+  }
+  $('lgCp01Warnings').textContent=warnings.join(' ')||'No three-in-a-row route or role exposure in the current plan.';
+  $('lgCp01Scouts').textContent=$('tell').textContent+' · Only the three already scouted rival slots are visible; the rest remain hidden.';
+ }
+ function open(){if(phase.textContent!=='PLANNING')return;lastFocus=document.activeElement;review();panel.hidden=false;$('lgCp01Dialog').focus();}
+ function close(){if(panel.hidden)return;panel.hidden=true;if(lastFocus?.isConnected)lastFocus.focus();}
+ btn.addEventListener('click',open);
+ $('lgCp01Close').addEventListener('click',close);
+ panel.addEventListener('click',ev=>{if(ev.target===panel)close()});
+ document.addEventListener('keydown',ev=>{if(!panel.hidden&&ev.key==='Escape'){ev.preventDefault();close()}});
+ const obs=new MutationObserver(()=>{const planning=phase.textContent==='PLANNING';btn.disabled=!planning;if(!planning)close()});
+ obs.observe(phase,{childList:true,characterData:true,subtree:true});
+ btn.disabled=phase.textContent!=='PLANNING';
+ window.JM_LG_CP01=Object.freeze({readPlan,reviewStatus:()=>({open:!panel.hidden,slots:readPlan().length})});
+})();
+</script>
+</body></html>

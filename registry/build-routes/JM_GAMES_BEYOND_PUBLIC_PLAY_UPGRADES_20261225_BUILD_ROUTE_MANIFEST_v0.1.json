@@ -420,6 +420,10 @@
     "public_runtime": {
       "state": "OPEN",
       "meaning": "PR 819 not yet merged/deployed; verify public routes on normal publication pipeline."
+    },
+    "mobile_catalogue_contact": {
+      "state": "PASS",
+      "meaning": "CI mobile filter intercept diagnosed: narrow visual viewport overflow from max-content play links and sticky filter/header. Corrected only catalogue layout to wrap and fit; actual filter All/Updates switch and search passed on 360x840, 390x844, 752x653, 844x390 and 1120x800 Chrome emulation. Game payload bytes unchanged."
     }
   },
   "host_and_surfaces": {

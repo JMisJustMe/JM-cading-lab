@@ -1,0 +1,448 @@
+{
+  "schema": "jm.build-route-manifest/0.1",
+  "manifest": "JM Build Route Manifest v0.1 \u2014 AUTOMATIC INTAKE",
+  "instantiation_mode": "prospective-live-route",
+  "created_for": {
+    "body": "Games & Beyond \u2014 19 December 25 public browser-play carriers",
+    "body_type": "Same-body publication and existing catalogue link update; no new game or engine",
+    "intended_destination": "Existing Games & Beyond GitHub Pages and canonical RUKQUSS public web surfaces, no APK deployment",
+    "body_path": "games-beyond/updates/20261225"
+  },
+  "authority": {
+    "repository": "JMisJustMe/JM-cading-lab",
+    "work_pr": 819,
+    "head_branch": "jm-games-beyond-public-play-upgrades-20261225",
+    "intake_generated": true,
+    "authority_rule": "This intake records repository evidence; it does not elevate recovery candidates into source/donor authority."
+  },
+  "foundation": {
+    "estate_recovery": {
+      "state": "PASS",
+      "query_terms": [
+        "games",
+        "beyond",
+        "december",
+        "public",
+        "browser",
+        "play",
+        "carriers",
+        "same",
+        "publication",
+        "existing",
+        "catalogue",
+        "link",
+        "update",
+        "game",
+        "engine",
+        "updates",
+        "candidate",
+        "playable"
+      ],
+      "candidate_count": 25,
+      "route_manifest_candidates": [
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_CREWBOUND_321_CP01_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "JM CREWBOUND 3+2+1 CP01 Living Orders",
+          "score": 9,
+          "matched_terms": [
+            "games",
+            "beyond",
+            "public",
+            "browser",
+            "play",
+            "existing",
+            "game",
+            "candidate",
+            "playable"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_HISTORICAL_5_DELIVERY_COMPANIONS_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "JM GameCore v0.2I-A, JM3232 Unified Browser v1.0, JM AI Lab v2.0",
+          "score": 9,
+          "matched_terms": [
+            "games",
+            "beyond",
+            "public",
+            "browser",
+            "play",
+            "publication",
+            "existing",
+            "game",
+            "engine"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_GAME_ORIGINAL_SOURCE_VAULT_RECOVERY_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "JM GameCore v0.2I-A and JM Drag Aim v0.9.8.2 historical source ancestors",
+          "score": 8,
+          "matched_terms": [
+            "games",
+            "beyond",
+            "browser",
+            "existing",
+            "link",
+            "game",
+            "engine",
+            "candidate"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_MMZG_V0_6_STATIC_DELIVERY_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "JM MorseMinus ZeroGrip Runtime v0.6",
+          "score": 7,
+          "matched_terms": [
+            "public",
+            "browser",
+            "carriers",
+            "same",
+            "existing",
+            "link",
+            "engine"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_CHATGPT_HOST_ADAPTER_v0.1.1_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "JM ChatGPT Host Adapter v0.1.1 \u2014 Recovery-First Graft",
+          "score": 5,
+          "matched_terms": [
+            "play",
+            "existing",
+            "game",
+            "engine",
+            "playable"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_API_V1_1_RECONCILIATION_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "JM API v1.1 \u2014 guarded contact entrance over independent existing API bodies",
+          "score": 4,
+          "matched_terms": [
+            "public",
+            "same",
+            "existing",
+            "candidate"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_ESTATE_LIVE_REGISTRY_APP_v0.2_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "JM Estate Live Registry App v0.2 \u2014 Native Circulation",
+          "score": 4,
+          "matched_terms": [
+            "browser",
+            "carriers",
+            "existing",
+            "game"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_GONG_CP04_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "GONG CP04 \u2014 evidence-scoped retest governance",
+          "score": 4,
+          "matched_terms": [
+            "public",
+            "browser",
+            "play",
+            "link"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_GONG_CP03_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "JM GONG CP03 \u2014 GitHub Change-Scope Advisory Projection",
+          "score": 3,
+          "matched_terms": [
+            "public",
+            "existing",
+            "link"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_ANDROID_CODEX_HOST_ADAPTERS_v0.1_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "JM Sovereign Agent Android + Codex Host Adapters v0.1",
+          "score": 2,
+          "matched_terms": [
+            "carriers",
+            "existing"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        }
+      ],
+      "tracked_body_candidates": [
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/downloads/JM_ADVANCED_GAME_GENERATOR_PLAYABLE_PROOF_PACK_v0_2.run.json",
+          "score": 5,
+          "matched_terms": [
+            "games",
+            "beyond",
+            "play",
+            "game",
+            "playable"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/downloads/JM_ADVANCED_GAME_GENERATOR_PLAYABLE_PROOF_PACK_v0_2.sha256",
+          "score": 5,
+          "matched_terms": [
+            "games",
+            "beyond",
+            "play",
+            "game",
+            "playable"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/downloads/JM_ADVANCED_GAME_GENERATOR_PLAYABLE_PROOF_PACK_v0_2.zip",
+          "score": 5,
+          "matched_terms": [
+            "games",
+            "beyond",
+            "play",
+            "game",
+            "playable"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/generation-packs/JM_ADVANCED_GENERATOR_PLAYABLE_SOURCE_RECEIPT_v0_2.md",
+          "score": 5,
+          "matched_terms": [
+            "games",
+            "beyond",
+            "play",
+            "game",
+            "playable"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/receipts/JM_GAMES_BEYOND_CP14_PUBLIC_CATALOGUE_RECONCILIATION_2026-11-04.md",
+          "score": 5,
+          "matched_terms": [
+            "games",
+            "beyond",
+            "public",
+            "catalogue",
+            "game"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/CURRENT_BEST_PUBLIC_REFRESH_2026-09-13.md",
+          "score": 4,
+          "matched_terms": [
+            "games",
+            "beyond",
+            "public",
+            "game"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/bodies/loopit-glyphplay-gameforge-boundary-rejoin-node.html",
+          "score": 4,
+          "matched_terms": [
+            "games",
+            "beyond",
+            "play",
+            "game"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/bodies/playform-v0-1.html",
+          "score": 4,
+          "matched_terms": [
+            "games",
+            "beyond",
+            "play",
+            "game"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/catalogue-v0-6-core-data-1.js",
+          "score": 4,
+          "matched_terms": [
+            "games",
+            "beyond",
+            "catalogue",
+            "game"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/catalogue-v0-6-core-data-2.js",
+          "score": 4,
+          "matched_terms": [
+            "games",
+            "beyond",
+            "catalogue",
+            "game"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/catalogue-v0-6-core-loader.js",
+          "score": 4,
+          "matched_terms": [
+            "games",
+            "beyond",
+            "catalogue",
+            "game"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/catalogue-v0-6-data-1.js",
+          "score": 4,
+          "matched_terms": [
+            "games",
+            "beyond",
+            "catalogue",
+            "game"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/catalogue-v0-6-data-2a.js",
+          "score": 4,
+          "matched_terms": [
+            "games",
+            "beyond",
+            "catalogue",
+            "game"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/catalogue-v0-6-data-2b.js",
+          "score": 4,
+          "matched_terms": [
+            "games",
+            "beyond",
+            "catalogue",
+            "game"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/catalogue-v0-6-data-3a.js",
+          "score": 4,
+          "matched_terms": [
+            "games",
+            "beyond",
+            "catalogue",
+            "game"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        }
+      ],
+      "candidate_rule": "Candidates are evidence for recovery/search only. They are not donor, authority, reuse or crown claims until explicitly resolved."
+    },
+    "recovery_decision": "Use the 19 recovered, exact private browser-tested public-play candidates; allow only the 33 versioned payload files and a public SHA manifest, suppress private Figma authoring pointer in COMBOUND copy; preserve previous room and independent branches; no new capability creation",
+    "selected_donors": [
+      "19 exact owner-custodied browser-tested descendants enumerated in games-beyond/updates/20261225/PUBLIC_MANIFEST.json; original game identities and source records retained",
+      "Existing main games-beyond/all-games.html and app.js; no new launcher"
+    ]
+  },
+  "exact_stack": {
+    "state": "RESOLVED",
+    "declared_stack": [
+      "Existing Games & Beyond HTML/JavaScript catalogue, original 22-room payload, normal GitHub Pages and canonical Estate deployment",
+      "Original candidate HTML/JS and Dice MIT-licensed Three.js plus authored GLB assets"
+    ],
+    "rule": "Declare actual JM coding bodies, building bodies/apps/tools, runtime/host and relevant surfaces; do not fill for ceremony."
+  },
+  "true_gaps": {
+    "state": "RESOLVED",
+    "remaining_capability_gap": "Current 143-record public catalogue still exposed older versions or no play door; owner explicitly approved publication of eligible upgrades. Need 19 matching direct play links and 8 previously unlisted identity rows; preserve all originals and owner-only custody. Public deployment and physical owner tests remain separate gates.",
+    "new_capability_creation_authorized": false,
+    "authorization_rule": "Build execution authorization is separate from new-capability creation authorization. New capability creation must be explicitly requested after the gap survives recovery."
+  },
+  "proof_lanes": {
+    "estate_recovery_scan": {
+      "state": "PASS",
+      "meaning": "Current tracked Estate and Build Route Manifests were searched using the recorded query terms."
+    },
+    "stack_selection": {
+      "state": "PASS"
+    },
+    "gap_test": {
+      "state": "PASS"
+    },
+    "runtime_or_contact": {
+      "state": "NOT_CLAIMED"
+    },
+    "release_preflight": {
+      "state": "PARTIAL",
+      "meaning": "94/95 exact branch HTTP/browser checks on GroundZeroJM; 18/19 launch, Dice missing arena-mesh.json in publication allowlist. Exact inherited arena-mesh.json recovered from verified CP31 package and added, fresh retest required."
+    },
+    "candidate_browser_scope": {
+      "state": "PASS",
+      "meaning": "19 recovered browser-tested game candidates. Individual private proof and owner acceptance remain separately scoped."
+    },
+    "public_runtime": {
+      "state": "OPEN",
+      "meaning": "PR 819 not yet merged/deployed; verify public routes on normal publication pipeline."
+    }
+  },
+  "host_and_surfaces": {
+    "requested_surfaces": [
+      "Existing Games & Beyond catalogue and mounted-room latest play link"
+    ],
+    "state": "RESOLVED"
+  },
+  "escalation": {
+    "manual_user_contact": "Only when native built-ins/evidence are insufficient or target contact itself must be proven.",
+    "failure_route": "FAIL LOCAL -> CONTAIN -> TRACE -> RECOVER -> CORRECT RESPONSIBLE ORGAN FORWARD -> RETEST AFFECTED GATE"
+  },
+  "state": {
+    "route": "AUTHORIZED_TO_BUILD",
+    "build_authorized_by_manifest": true,
+    "runtime": "NOT CLAIMED",
+    "contact": "NOT CLAIMED",
+    "crown": "NOT EARNED"
+  },
+  "next_route": {
+    "step": "Proceed with the declared stack and gap through JM Default Execution Body; native built-ins remain authoritative."
+  },
+  "manifest_proof": {
+    "result": "ROUTE AUTHORIZATION PASS \u2014 Estate recovery evidence was recorded and the stack/gap route was explicitly resolved. This is not runtime/contact/crown proof."
+  }
+}

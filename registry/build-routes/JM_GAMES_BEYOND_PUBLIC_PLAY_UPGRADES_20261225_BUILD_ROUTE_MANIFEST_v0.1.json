@@ -410,8 +410,8 @@
       "state": "NOT_CLAIMED"
     },
     "release_preflight": {
-      "state": "PARTIAL",
-      "meaning": "94/95 exact branch HTTP/browser checks on GroundZeroJM; 18/19 launch, Dice missing arena-mesh.json in publication allowlist. Exact inherited arena-mesh.json recovered from verified CP31 package and added, fresh retest required."
+      "state": "PASS",
+      "meaning": "96/96 exact branch HTTP/browser route checks on GroundZeroJM at dcbaa71: all 33 public payload hashes exact, 19/19 actual HTTP browser launches including starting Dice Stage 1, both catalogue ratios, previous five entrances. Physical GPU/device, public deployment and owner acceptance not claimed."
     },
     "candidate_browser_scope": {
       "state": "PASS",

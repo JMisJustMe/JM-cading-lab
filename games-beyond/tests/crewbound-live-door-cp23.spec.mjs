@@ -4,9 +4,9 @@ import { test, expect } from '@playwright/test';
 // The authentic original game and later playable 3+2+1 public descendant both remain untouched.
 test('@cp23 preserves historic CREWBOUND House door and adds one independently playable descendant', async ({ page }) => {
   await page.goto('./all-games.html');
-  await expect(page.locator('#statAll')).toHaveText('143');
-  await expect(page.locator('#statDoors')).toHaveText('24');
-  await expect(page.locator('#statNoDoors')).toHaveText('119');
+  await expect(page.locator('#statAll')).toHaveText('151');
+  await expect(page.locator('#statDoors')).toHaveText('38');
+  await expect(page.locator('#statNoDoors')).toHaveText('113');
 
   await page.locator('#search').fill('CREWBOUND Arena');
   const card = page.locator('#grid article').filter({has:page.locator('h3', {hasText:'CREWBOUND Arena'})});

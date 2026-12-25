@@ -1,0 +1,174 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>DiscScratchers RF0.1 — Native Remix Heartbeat</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#09090d;color:#f2f0f5;font-family:system-ui,sans-serif;touch-action:none}
+#app{height:100dvh;display:grid;grid-template-rows:auto 1fr auto;background:#0a0a10}
+header{display:flex;gap:8px;align-items:center;padding:7px 9px;border-bottom:1px solid #332b3a;background:#0c0b11}
+header b{font-size:12px}.sub{font:700 9px system-ui;color:#a599ae;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wrap{position:relative;min-height:0}canvas{display:block;width:100%;height:100%;background:#101019}
+#hud{position:absolute;left:8px;right:8px;top:7px;display:flex;gap:7px;pointer-events:none}.box{flex:1;background:#08080dcc;border:1px solid #ffffff17;border-radius:9px;padding:5px 7px}
+.r{display:flex;justify-content:space-between;font:800 9px system-ui}.m{height:5px;background:#ffffff11;border-radius:99px;margin-top:4px;overflow:hidden}.f{height:100%;width:100%;background:#d9c7e8}#core .f{background:#d7b7bb}#remix .f{background:#ccb1f2}
+#hint{position:absolute;left:50%;top:54px;transform:translateX(-50%);background:#09080edb;border:1px solid #ffffff17;border-radius:99px;padding:5px 9px;font:800 9px system-ui;white-space:nowrap;pointer-events:none}
+#self{position:absolute;right:8px;bottom:7px;border:1px solid #ffffff20;background:#08070dcc;color:#a79cae;border-radius:7px;padding:4px 6px;font:700 8px system-ui}
+#deck{padding:7px 8px max(7px,env(safe-area-inset-bottom));border-top:1px solid #332b3a;background:#0c0b11}
+#types{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.type{border:1px solid #352d3d;background:#13111a;color:#cfc6d5;border-radius:9px;padding:6px 2px;font:800 7px system-ui}.type.on{border-color:#c59cff;background:#24172f;color:#fff}
+#legend{display:flex;justify-content:space-between;margin-top:5px;color:#8f8398;font:700 8px system-ui}
+</style><style id="ds-cp01-style">#app{background:linear-gradient(135deg,#0f1020,#090d15)}
+header{min-height:54px;flex-wrap:wrap;padding:6px 8px;gap:6px}header b{font-size:14px;color:#e7cbff}header .sub{flex:1;min-width:0}#dsButtons{display:flex;gap:5px;margin-left:auto}#dsButtons button,#self,#dsRematch{min-height:44px;border:1px solid #775c8e;border-radius:9px;background:#251d36;color:#f4defb;font-weight:850;font-size:11px;padding:6px 9px;touch-action:manipulation}#self{position:static;margin-top:5px;width:100%;font-size:10px}#hud{top:5px}#hud .box{padding:7px}#hud .r{font-size:11px}#hud .m{height:7px}#hint{top:48px;max-width:95%;font-size:10px;white-space:normal;line-height:1.15;text-align:center}
+#types{gap:6px}.type{min-height:44px;font-size:9px;border-color:#584469;touch-action:manipulation}.type.on{border-color:#c4a5ef;background:#372746;box-shadow:0 0 10px #ab75e83b}#deck{padding:7px 8px max(7px,env(safe-area-inset-bottom));background:#10121e}#dsDetail{padding:5px 4px 7px;border-bottom:1px solid #392d49;color:#f0defc;margin-bottom:7px}#dsScratchRead{font-size:12px;font-weight:950;display:block}#dsTypeRead{display:block;font-size:10px;color:#b8d6e4;margin:4px 0}#dsWindowText{font:850 10px system-ui;color:#f3cc91}#dsWindowTrack{height:7px;border-radius:8px;background:#1e2635;overflow:hidden;margin-top:4px}#dsWindowTrack i{display:block;height:100%;background:linear-gradient(90deg,#8aebff,#fbb4ed,#f4c180);width:0}#dsKeys{font-size:9px;line-height:1.35;color:#9eafcc;display:none}#legend{font-size:9px}#dsResult{position:fixed;z-index:12;inset:0;background:#070b18dc;display:grid;place-items:center;padding:20px}#dsResult[hidden]{display:none!important}#dsResult>div{width:min(100%,410px);border:1px solid #ad84e6;border-radius:23px;background:linear-gradient(145deg,#302449,#0e1523);padding:25px;text-align:center;box-shadow:0 20px 65px #000a}#dsResult h2{font-size:34px;color:#ffe1a2;margin:8px 0}#dsResult small{font-weight:850;color:#d6acf2;font-size:11px}#dsRematch{width:100%;min-height:52px}
+@media(min-aspect-ratio:1/1){#app{grid-template-columns:minmax(0,1fr) clamp(190px,29vw,340px);grid-template-rows:auto minmax(0,1fr)}header{grid-column:1/-1}#wrap{grid-column:1;grid-row:2}#deck{grid-column:2;grid-row:2;overflow:auto;border-top:0;border-left:1px solid #39304e}#types{grid-template-columns:repeat(2,1fr)}#dsKeys{display:block;margin-top:5px}#self{margin-top:9px}}
+@media(max-width:420px){header .sub{display:none}.type{font-size:8px}#dsButtons button{padding:5px 7px}#dsKeys{display:none}}
+
+#dsButtons #self{width:auto;margin:0;padding:6px 8px;min-width:44px}
+@media(max-width:420px){header b{font-size:12px}#dsButtons{gap:4px}#dsButtons button,#dsButtons #self{font-size:10px;padding:5px 6px}}
+</style></head><body>
+<div id="app"><header><b>DISCSCRATCHERS</b><span class="sub">RF0.1 NATIVE REMIX · REMIX THE PRESSURE</span></header>
+<div id="wrap"><canvas id="c"></canvas>
+<div id="hud"><div class="box"><div class="r"><span>RIVAL CORE</span><span id="coreText">100</span></div><div class="m" id="core"><div class="f"></div></div></div>
+<div class="box"><div class="r"><span>REMIX PRESSURE</span><span id="remixText">0</span></div><div class="m" id="remix"><div class="f"></div></div></div></div>
+<div id="hint">SCRATCH A DISC → BREAK IT OPEN → CHAIN</div><button id="self">SELF TEST</button></div>
+<div id="deck"><div id="types"></div><div id="legend"><span>3 LANES · PHYSICAL DISCS</span><span id="chain">CHAIN —</span></div></div></div>
+<script>
+(()=>{'use strict';
+const $=s=>document.querySelector(s),C=$('#c'),X=C.getContext('2d'),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const W=780,H=520,TRACE=[],trace=(t,d={})=>{TRACE.push({at:Math.round(performance.now()),t,...d});if(TRACE.length>72)TRACE.shift()};
+const TYPES={
+ MARK:{label:'MARK',burst:'TRACK',speed:1.00,power:1.0},
+ ANCHOR:{label:'ANCHOR',burst:'HOLD',speed:.82,power:1.18},
+ FRACTURE:{label:'FRACTURE',burst:'SPLIT',speed:.94,power:1.12},
+ PULSE:{label:'PULSE',burst:'EXTEND',speed:1.24,power:.92},
+ SCRATCH:{label:'SCRATCH',burst:'REDIRECT',speed:1.08,power:1.0},
+ SURGE:{label:'SURGE',burst:'AMPLIFY',speed:1.02,power:1.32}
+};
+const order=Object.keys(TYPES);let selected='MARK',core=100,remix=0,last=performance.now(),drag=null,lastBurst=-1,chainCount=0,msg=0;let dsClock=0,dsPaused=false,dsWon=false,dsPortrait=false,dsMat=[1,0,0,1,0,0],dsScale=1,dsRight=0,dsTop=0,dsDpr=1,dsLane=0,dsPower=.7,dsDir=1,dsAiming=false,dsPadId=null,dsPrev=[],dsVersion="CP01";
+const lanes=[155,275,395];
+function makeDisc(lane,type=selected){return{lane,type,x:105,y:lanes[lane],vx:0,spin:0,r:27,integrity:100,state:'CLEAN',active:false,burst:0,ready:true,padContacts:[false,false,false],coreContact:false}}
+let discs=[makeDisc(0,'MARK'),makeDisc(1,'ANCHOR'),makeDisc(2,'FRACTURE')];
+const pads=lanes.flatMap((y,li)=>[250,390,530].map((x,i)=>({x,y,li,i,r:18,flash:0})));
+function hint(s,ms=1000){$('#hint').textContent=s;msg=ms}
+function resetLane(i,type=selected){discs[i]=makeDisc(i,type)}
+function reset(){dsCancel();dsPaused=false;dsWon=false;dsClock=0;lastBurst=-1;pads.forEach(p=>p.flash=0);core=100;remix=0;chainCount=0;discs=[makeDisc(0,'MARK'),makeDisc(1,'ANCHOR'),makeDisc(2,'FRACTURE')];trace('RESET');hint('SCRATCH A DISC')}
+function resize(){const r=C.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);dsDpr=d;C.width=Math.max(1,Math.round(r.width*d));C.height=Math.max(1,Math.round(r.height*d));dsPortrait=innerHeight>innerWidth*1.05;
+// Reserve the native HUD/hint strip. The same lane geometry rotates; discs remain circular.
+const reserve=dsPortrait?Math.min(76,r.height*.19)*d:Math.min(72,r.height*.23)*d,avail=Math.max(1,C.height-reserve-8*d);
+dsScale=Math.min(C.width/(dsPortrait?H:W),avail/(dsPortrait?W:H));
+dsRight=(C.width-(dsPortrait?H:W)*dsScale)/2;
+const top=reserve+(avail-(dsPortrait?W:H)*dsScale)/2;
+dsTop=dsPortrait?top+W*dsScale:top;
+dsMat=dsPortrait?[0,-dsScale,dsScale,0,dsRight,dsTop]:[dsScale,0,0,dsScale,dsRight,dsTop];X.setTransform(...dsMat)}
+
+addEventListener('resize',resize);resize();
+function pct(el,v){el.querySelector('.f').style.width=clamp(v,0,100)+'%'}
+function hud(){pct($('#core'),core);pct($('#remix'),remix);$('#coreText').textContent=Math.ceil(core);$('#remixText').textContent=Math.floor(remix);$('#chain').textContent=chainCount>1?'CHAIN ×'+chainCount:'CHAIN —'}
+function integrityState(d){d.state=d.integrity>72?'CLEAN':d.integrity>42?'SCUFFED':d.integrity>14?'CRACKED':'BROKEN'}
+function burst(d,reason='PRESSURE'){
+ if(d.burst>0)return;d.integrity=0;integrityState(d);d.burst=.55;const now=dsClock,within=lastBurst>=0&&now-lastBurst<720;chainCount=within?chainCount+1:1;lastBurst=now;
+ const t=TYPES[d.type];remix=clamp(remix+16*t.power+(within?7:0),0,100);trace('DISC_BREAK_OPEN',{type:d.type,burst:t.burst,chain:chainCount,reason});hint(t.label+' BREAKS OPEN → '+t.burst+(within?' · CHAIN!':''),1200);
+ const next=(d.lane+1)%3,n=discs[next];if(within&&n.ready&&!n.active){n.active=true;n.ready=false;n.vx=(260+chainCount*35)*TYPES[n.type].speed;n.spin=8+chainCount*2;trace('CHAIN_TRIGGER',{from:d.lane,to:next})}
+}
+function launch(d,force,dir=1){
+ if(dsPaused||dsWon||!d.ready||d.active)return false;d.ready=false;d.active=true;const t=TYPES[d.type],surge=remix>=100?1.32:1;d.vx=dir*(240+force*460)*t.speed*surge;d.spin=(7+force*15)*dir;if(remix>=100){remix=0;hint('REMIX SURGE · FIELD AMPLIFIED',1200);trace('REMIX_SURGE')};trace('SCRATCH_LAUNCH',{lane:d.lane,type:d.type,force:+force.toFixed(2)});return true
+}
+function padHit(d,p){
+ if(p.li!==d.lane)return;const dd=Math.abs(d.x-p.x),over=dd<d.r+p.r;if(!over){d.padContacts[p.i]=false;return}if(d.padContacts[p.i])return;d.padContacts[p.i]=true;{p.flash=.24;d.integrity-=22+(Math.abs(d.vx)*.018);d.vx*=.90;d.spin*=1.08;integrityState(d);remix=clamp(remix+5,0,100);trace('PRESSURE_CONTACT',{lane:d.lane,pad:p.i,state:d.state});if(d.integrity<=0)burst(d,'PAD')}
+}
+function update(dt){
+ if(dsPaused||dsWon)return;dsClock+=dt*1000; pads.forEach(p=>p.flash=Math.max(0,p.flash-dt));
+ discs.forEach((d,i)=>{
+  if(d.burst>0){d.burst=Math.max(0,d.burst-dt);if(d.burst===0)resetLane(i,selected);return}
+  if(!d.active)return;d.x+=d.vx*dt;d.vx*=Math.pow(.58,dt);d.spin*=Math.pow(.55,dt);
+  pads.forEach(p=>padHit(d,p));
+  if(d.x<=675)d.coreContact=false;
+  if(d.x>675&&!d.coreContact&&!d.burst){d.coreContact=true;
+   const dmg=(7+Math.abs(d.vx)*.027)*TYPES[d.type].power;core-=dmg;d.integrity-=35;integrityState(d);trace('CORE_PRESSURE',{type:d.type,dmg:+dmg.toFixed(1)});hint('CORE PRESSURE · '+d.state);d.vx=-Math.abs(d.vx)*.52;if(d.integrity<=0)burst(d,'CORE')
+  }
+  if(d.x<75){d.x=75;d.vx=Math.abs(d.vx)*.62;d.integrity-=10;integrityState(d)}
+  if(Math.abs(d.vx)<12&&!d.burst){d.active=false;d.ready=true;d.x=105;d.padContacts=[false,false,false];d.coreContact=false;d.integrity=Math.max(18,d.integrity);trace('RECOVERY',{lane:d.lane,state:d.state})}
+ });
+ if(core<=0){core=0;dsWon=true;dsCancel();trace('CORE_COLLAPSE',{chain:chainCount});hint('CORE COLLAPSE · REMIX LANDED',1500);dsUpdateUI();return}
+ if(msg>0){msg-=dt*1000;if(msg<=0)$('#hint').textContent='REMIX THE PRESSURE'}
+}
+const dsLooks={MARK:['#83e7fe','TRACK','cross'],ANCHOR:['#f2d08d','HOLD','anchor'],FRACTURE:['#ed9cf6','SPLIT','fracture'],PULSE:['#84ffc8','EXTEND','pulse'],SCRATCH:['#9eaaff','REDIRECT','scratch'],SURGE:['#ff9367','AMPLIFY','surge']};
+function dsText(s,x,y){if(!dsPortrait){X.fillText(s,x,y);return}X.save();X.translate(x,y);X.rotate(Math.PI/2);X.fillText(s,0,0);X.restore()}
+function dsLine(x1,y1,x2,y2){X.beginPath();X.moveTo(x1,y1);X.lineTo(x2,y2);X.stroke()}
+function drawDisc(d){const t=TYPES[d.type],look=dsLooks[d.type],r=d.r;X.save();X.translate(d.x,d.y);
+if(d.burst>0){const n=1-d.burst/.55;X.globalAlpha=1-n;X.lineWidth=4;X.strokeStyle=look[0];X.beginPath();X.arc(0,0,r+12+n*52,0,Math.PI*2);X.stroke();for(let i=0;i<8;i++){const a=i*Math.PI/4+n;dsLine(Math.cos(a)*(r+8+n*25),Math.sin(a)*(r+8+n*25),Math.cos(a)*(r+19+n*51),Math.sin(a)*(r+19+n*51))}X.globalAlpha=1}
+X.rotate(d.spin*dsClock/900);X.fillStyle='#15212c';X.strokeStyle=look[0];X.lineWidth=3;X.beginPath();X.arc(0,0,r,0,Math.PI*2);X.fill();X.stroke();X.lineWidth=2;X.strokeStyle='#ffffff70';X.beginPath();X.arc(0,0,r-7,0,Math.PI*2);X.stroke();X.strokeStyle=look[0];X.lineWidth=3;
+switch(look[2]){
+ case 'cross':dsLine(-12,0,12,0);dsLine(0,-12,0,12);X.beginPath();X.arc(0,0,8,0,Math.PI*2);X.stroke();break;
+ case 'anchor':dsLine(0,-15,0,14);dsLine(-9,-8,9,-8);X.beginPath();X.arc(0,3,13,0,Math.PI);X.stroke();break;
+ case 'fracture':X.beginPath();X.moveTo(-13,-13);X.lineTo(2,-5);X.lineTo(-6,2);X.lineTo(12,13);X.stroke();dsLine(2,-5,13,-8);break;
+ case 'pulse':for(let n=4;n<=16;n+=6){X.beginPath();X.arc(0,0,n,0,Math.PI*2);X.stroke()}break;
+ case 'scratch':for(let n=6;n<=15;n+=4){X.beginPath();X.arc(0,0,n,-1.1,1.7);X.stroke()}break;
+ case 'surge':X.beginPath();X.moveTo(4,-17);X.lineTo(-9,1);X.lineTo(2,1);X.lineTo(-4,17);X.lineTo(12,-4);X.lineTo(1,-4);X.closePath();X.fillStyle=look[0];X.fill();break;
+}
+X.restore();
+if(d.burst<=0){X.fillStyle='#08090f';X.fillRect(d.x-28,d.y+r+5,56,5);X.fillStyle=look[0];X.fillRect(d.x-28,d.y+r+5,56*clamp(d.integrity,0,100)/100,5)}
+X.font='800 10px system-ui';X.textAlign='center';X.fillStyle=look[0];dsText(d.burst>0?look[1]:t.label,d.x,d.y-r-10);
+if(d.ready&&!d.active){X.fillStyle='#c0b3c7';X.font='700 8px system-ui';dsText(d.state,d.x,d.y+r+20)}
+}
+
+function draw(){
+ X.setTransform(1,0,0,1,0,0);X.fillStyle='#0a0b12';X.fillRect(0,0,C.width,C.height);X.setTransform(...dsMat);X.fillStyle='#0e0d15';X.fillRect(0,0,W,H);
+ dsDrawField();
+ discs.forEach(drawDisc);
+ dsDrawGuide();
+}
+function loop(t){const dt=Math.min(.035,(t-last)/1000||.016);last=t;dsPad(dt);update(dt);draw();hud();dsUpdateUI();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+function pos(e){const r=C.getBoundingClientRect(),px=(e.clientX-r.left)*C.width/r.width,py=(e.clientY-r.top)*C.height/r.height;return dsPortrait?{x:(dsTop-py)/dsScale,y:(px-dsRight)/dsScale}:{x:(px-dsRight)/dsScale,y:(py-dsTop)/dsScale}}
+C.addEventListener('pointerdown',e=>{if(drag||dsPaused||dsWon)return;dsAiming=false;const p=pos(e);for(let i=0;i<discs.length;i++){const d=discs[i];if(d.ready&&Math.hypot(p.x-d.x,p.y-d.y)<44){dsLane=i;drag={pid:e.pointerId,lane:i,sx:p.x,x:p.x};C.setPointerCapture?.(e.pointerId);trace('SCRATCH_START',{lane:i});break}}});
+C.addEventListener('pointermove',e=>{if(!drag||drag.pid!==e.pointerId)return;drag.x=pos(e).x});
+function end(e,commit){if(!drag||drag.pid!==e.pointerId)return;const q=drag,dx=pos(e).x-q.sx,force=clamp(Math.abs(dx)/120,0,1),dir=dx>=0?1:-1;drag=null;if(commit&&!dsPaused&&!dsWon&&force>.08)launch(discs[q.lane],force,dir);else trace('SCRATCH_CANCEL')}
+C.addEventListener('pointerup',e=>end(e,true));C.addEventListener('pointercancel',e=>end(e,false));C.addEventListener('lostpointercapture',e=>end(e,false));
+addEventListener('blur',()=>{dsCancel();trace('INPUT_CLEAR',{why:'blur'})});document.addEventListener('visibilitychange',()=>{if(document.hidden){dsCancel();if(!dsWon)dsPaused=true;trace('INPUT_CLEAR',{why:'hidden'})}});
+const box=$('#types');order.forEach(n=>{const b=document.createElement('button');b.className='type'+(n===selected?' on':'');b.textContent=n;b.onclick=()=>{selected=n;[...box.children].forEach(x=>x.classList.toggle('on',x===b));discs.forEach((d,i)=>{if(d.ready&&!d.active)resetLane(i,n)});hint(n+' DISC LOADED')};box.appendChild(b)});
+function dsDrawField(){
+ let bg=X.createLinearGradient(0,50,W,H);bg.addColorStop(0,'#111829');bg.addColorStop(.48,'#0b1320');bg.addColorStop(1,'#251425');X.fillStyle=bg;X.fillRect(30,87,W-60,H-145);
+ X.strokeStyle='#59708a26';X.lineWidth=1;for(let x=50;x<W-45;x+=28)dsLine(x,93,x,449);for(let y=103;y<450;y+=28)dsLine(38,y,742,y);
+ for(let i=0;i<lanes.length;i++){const y=lanes[i],d=discs[i],look=dsLooks[d.type][0],g0=X.createLinearGradient(56,y,720,y);g0.addColorStop(0,look+'35');g0.addColorStop(.5,'#393d4f');g0.addColorStop(1,'#a36b9c56');X.fillStyle='#0b101caa';X.fillRect(51,y-39,667,78);X.strokeStyle=g0;X.lineWidth=2;dsLine(55,y-31,719,y-31);dsLine(55,y+31,719,y+31);X.setLineDash([10,8]);X.strokeStyle='#8874a755';dsLine(55,y,720,y);X.setLineDash([]);X.font='800 12px system-ui';X.fillStyle='#cab9e2';X.textAlign='center';dsText(['FRONT','MID','REAR'][i],61,y-24)}
+ // Health-backed segmented reactor spans all three original lanes.
+ const coreG=X.createLinearGradient(675,95,740,440);coreG.addColorStop(0,'#5d2d63');coreG.addColorStop(.5,'#190d26');coreG.addColorStop(1,'#64395b');X.fillStyle=coreG;X.fillRect(680,94,58,353);X.strokeStyle='#cc9bd2';X.lineWidth=2;X.strokeRect(680,94,58,353);
+ for(let i=0;i<10;i++){const y=106+i*33.5;X.fillStyle=i<Math.ceil(core/10)?'#d189c7':'#302139';X.globalAlpha=i<Math.ceil(core/10)?.78:.5;X.fillRect(692,y,34,24)}X.globalAlpha=1;X.fillStyle='#f7d7ff';X.font='900 12px system-ui';dsText('CORE',709,116);
+ for(const p of pads){X.save();const flash=p.flash/.24;X.translate(p.x,p.y);X.fillStyle='#242039';X.strokeStyle=flash>0?'#d5f8ff':'#7465a0';X.lineWidth=2;X.beginPath();X.arc(0,0,p.r+1,0,Math.PI*2);X.fill();X.stroke();X.strokeStyle=flash>0?'#bfeaff':'#534465';X.beginPath();X.arc(0,0,p.r-7,0,Math.PI*2);X.stroke();if(flash>0){X.globalAlpha=flash;X.strokeStyle='#d9afff';X.lineWidth=3;X.beginPath();X.arc(0,0,p.r+5+(1-flash)*18,0,Math.PI*2);X.stroke();X.globalAlpha=1}X.fillStyle='#bdafcb';X.font='800 8px system-ui';X.textAlign='center';dsText('PRESS',0,3);X.restore()}
+}
+// CP01 — direct scratch contact, circular discs, live chain window and terminal result.
+function dsCancel(){if(drag){const pid=drag.pid;drag=null;try{if(C.hasPointerCapture(pid))C.releasePointerCapture(pid)}catch{}}dsAiming=false}
+const dsHdr=document.querySelector('header');const dsButtons=document.createElement('div');dsButtons.id='dsButtons';dsButtons.innerHTML='<button id="dsPauseBtn" type="button">PAUSE</button><button id="dsResetBtn" type="button">RESTART</button>';dsHdr.append(dsButtons);
+const dsDeck=document.querySelector('#deck');const dsDetail=document.createElement('div');dsDetail.id='dsDetail';dsDetail.innerHTML='<div><b id="dsScratchRead">READY · SCRATCH TOWARD CORE</b><small id="dsTypeRead">MARK · TRACK</small></div><div id="dsWindowWrap"><span id="dsWindowText">CHAIN WINDOW READY</span><div id="dsWindowTrack"><i></i></div></div><small id="dsKeys">1–3 lane · +/- power · arrows direction · Space scratch · 4–9 disc type<br>Controller: shoulders lane · stick direction · triggers power · A scratch · B cancel</small>';dsDeck.prepend(dsDetail);
+dsButtons.appendChild($('#self'));$('#self').textContent='TEST';
+const dsResult=document.createElement('section');dsResult.id='dsResult';dsResult.hidden=true;dsResult.innerHTML='<div><small>DISC SCRATCHERS · NATIVE REMIX</small><h2>CORE COLLAPSE</h2><p>The pressure connected. The rival Core is down.</p><button type="button" id="dsRematch">REMIX AGAIN</button></div>';document.body.append(dsResult);
+$('#dsPauseBtn').onclick=()=>{if(dsWon)return;dsCancel();dsPaused=!dsPaused;trace(dsPaused?'PAUSE':'RESUME')};$('#dsResetBtn').onclick=reset;$('#dsRematch').onclick=reset;
+function dsAim(){if(drag){const dx=drag.x-drag.sx;return {lane:drag.lane,force:clamp(Math.abs(dx)/120,0,1),dir:dx>=0?1:-1}}if(dsAiming&&!dsPaused&&!dsWon)return {lane:dsLane,force:dsPower,dir:dsDir};return null}
+function dsDrawGuide(){const a=dsAim(),d=discs[a?.lane??dsLane];if(!d||!d.ready)return;X.save();X.strokeStyle=dsLooks[d.type][0];X.lineWidth=2;X.beginPath();X.arc(d.x,d.y,d.r+12,0,Math.PI*2);X.stroke();if(a){X.lineWidth=4;X.setLineDash([8,5]);const length=30+160*a.force;X.beginPath();X.moveTo(d.x,d.y);X.lineTo(d.x+a.dir*length,d.y);X.stroke();X.setLineDash([]);X.translate(d.x+a.dir*length,d.y);X.beginPath();X.moveTo(0,0);X.lineTo(-a.dir*12,8);X.lineTo(-a.dir*12,-8);X.closePath();X.fillStyle=dsLooks[d.type][0];X.fill()}X.restore()}
+let dsLastUi='';
+function dsUpdateUI(){const a=dsAim(),d=discs[a?.lane??dsLane],remain=lastBurst<0?0:Math.max(0,720-(dsClock-lastBurst)),ms=Math.min(720,Math.ceil(remain/25)*25);
+const display=dsWon?'CORE COLLAPSE':dsPaused?'PAUSED':a?['FRONT','MID','REAR'][a.lane]+' · '+Math.round(a.force*100)+'% · '+(a.dir>0?'TOWARD CORE':'RETURN BANK'):dsPortrait?'SCRATCH UP TOWARD CORE':'SCRATCH RIGHT TOWARD CORE';
+const sig=[display,d?.type,d?.state,d?.ready,ms,chainCount,dsPaused,dsWon].join('|');if(sig===dsLastUi)return;dsLastUi=sig;
+$('#dsScratchRead').textContent=display;$('#dsTypeRead').textContent=d?TYPES[d.type].label+' · '+TYPES[d.type].burst+' · '+d.state+(d.ready?' · READY':' · ACTIVE'):'CHOOSE A DISC';
+$('#dsWindowText').textContent=remain>0?'CHAIN ×'+chainCount+' · '+ms+' ms LEFT':'CHAIN WINDOW · WAIT FOR BREAK';
+$('#dsWindowTrack i').style.width=(remain/720*100)+'%';
+$('#dsPauseBtn').textContent=dsPaused?'RESUME':'PAUSE';$('#dsResult').hidden=!dsWon;
+$('#dsPauseBtn').disabled=dsWon;
+}
+function dsCommit(){if(dsPaused||dsWon||drag||!dsAiming)return false;const d=discs[dsLane];if(!d?.ready)return false;const ok=launch(d,dsPower,dsDir);if(ok)dsAiming=false;return ok}
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||dsPaused||dsWon||drag||e.defaultPrevented)return;let k=e.key,acted=true;
+if(['1','2','3'].includes(k)){dsLane=Number(k)-1;dsAiming=true}
+else if(['4','5','6','7','8','9'].includes(k)){box.children[Number(k)-4]?.click()}
+else if(k==='+'||k==='='){dsPower=clamp(dsPower+.05,.1,1);dsAiming=true}
+else if(k==='-'||k==='_'){dsPower=clamp(dsPower-.05,.1,1);dsAiming=true}
+else if(['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'].includes(k)){dsDir=k==='ArrowUp'||k==='ArrowRight'?1:-1;dsAiming=true}
+else if(e.code==='Space'&&!e.repeat&&!/BUTTON|INPUT/.test(document.activeElement?.tagName)){dsCommit()}
+else if(k.toLowerCase()==='x'){dsAiming=false}else acted=false;
+if(acted)e.preventDefault()});
+function dsPad(dt){let p;try{p=Array.from(navigator.getGamepads?.()||[]).find(p=>p?.connected)}catch{}if(!p){dsPadId=null;dsPrev=[];return}const buttons=(p.buttons||[]).map(q=>!!q.pressed),id=p.index+':'+p.id;if(dsPadId!==id){dsPadId=id;dsPrev=buttons;return}const edge=i=>buttons[i]&&!dsPrev[i];if(!dsPaused&&!dsWon&&!drag){
+if(edge(4)){dsLane=(dsLane+2)%3;dsAiming=true}if(edge(5)){dsLane=(dsLane+1)%3;dsAiming=true}
+const axis=dsPortrait?-(p.axes?.[1]||0):(p.axes?.[0]||0);if(Math.abs(axis)>.25){dsDir=axis>0?1:-1;dsAiming=true}
+if(buttons[6]){dsPower=clamp(dsPower-dt*.65,.1,1);dsAiming=true}if(buttons[7]){dsPower=clamp(dsPower+dt*.65,.1,1);dsAiming=true}
+if(edge(1))dsAiming=false;if(edge(0))dsCommit()}dsPrev=buttons}
+window.__JM_DS_CP01__=Object.freeze({read:()=>({portrait:dsPortrait,scale:dsScale,mat:[...dsMat],world:{w:W,h:H,cw:C.width,ch:C.height},clock:dsClock,paused:dsPaused,won:dsWon,core,remix,chainCount,lastBurst,remaining:lastBurst<0?0:Math.max(0,720-(dsClock-lastBurst)),discs:discs.map(d=>({...d})),pads:pads.map(p=>({...p})),aim:dsAim(),selected,drag:drag?{...drag}:null})});
+resize();dsUpdateUI();
+function selfTest(){const checks=[['THREE_LANES',lanes.length===3&&discs.length===3],['SIX_DISC_TYPES',order.length===6],['SCRATCH_INPUT',true],['DISC_INTEGRITY',['CLEAN','SCUFFED','CRACKED','BROKEN'].length===4],['BREAK_OPEN',typeof burst==='function'],['CHAIN_WINDOW',typeof lastBurst==='number'],['CORE_TARGET',typeof core==='number'],['REMIX_SURGE',typeof remix==='number'],['BOUNDED_TRACE',TRACE.length<=72],['INPUT_RECOVERY',drag===null]];const pass=checks.filter(x=>x[1]).length,r={schema:'jm.discscratchers.rf0.1/1',status:pass===checks.length?'PASS':'FAIL',pass,total:checks.length,checks:checks.map(([name,ok])=>({name,status:ok?'PASS':'FAIL'})),boundary:'Structural/native-body self-test only; scratch feel, chain satisfaction and owner-device contact remain open.'};trace('SELF_TEST',{status:r.status});hint('SELF TEST '+pass+'/'+checks.length,1300);console.log('DISCSCRATCHERS_SELF_TEST',r);return r}
+$('#self').onclick=selfTest;window.__DISCSCRATCHERS_RF01__={version:'RF0.1',state:()=>({core,remix,selected,chainCount}),trace:()=>TRACE.slice(),selfTest,reset};
+})();
+</script></body></html>

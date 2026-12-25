@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="theme-color" content="#0b1020" />
+<title>cardBORED CP28 — Native House Board Contact</title>
+<style>
+:root{
+  --bg:#0a0d18;--ink:#090a10;--paper:#f8f4e7;--text:#f7f7fb;--muted:#9aa7bc;
+  --cyan:#54e7ff;--blue:#3778ff;--pink:#ff4f91;--orange:#ff9f37;--yellow:#ffe55e;
+  --green:#5be59a;--red:#ff5d65;--violet:#925cff;--line:#27324a;--panel:#121a2c;
+  --shadow:0 8px 0 rgba(0,0,0,.42);--radius:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{overscroll-behavior:none;touch-action:manipulation;background:
+  radial-gradient(circle at 20% -10%,rgba(84,231,255,.14),transparent 35%),
+  radial-gradient(circle at 90% 25%,rgba(255,79,145,.12),transparent 32%),var(--bg)}
+button{font:inherit;color:inherit}
+button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+button:disabled{opacity:.45;filter:saturate(.4);cursor:not-allowed}
+.app{width:min(100%,760px);height:100dvh;min-height:0;margin:auto;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto auto;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom);overflow:hidden}
+.topbar{height:45px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:4px 4px 3px}
+.brand{min-width:0;display:flex;align-items:baseline;gap:7px;white-space:nowrap;overflow:hidden}
+.brand h1{margin:0;font-size:clamp(22px,6.4vw,34px);line-height:.86;letter-spacing:-1.8px;font-weight:1000;font-style:italic;text-shadow:3px 3px 0 #000}
+.brand h1 span{color:var(--orange)}
+.version{font-size:9px;font-weight:900;color:var(--muted);text-overflow:ellipsis;overflow:hidden}
+.top-actions{display:flex;gap:5px}
+.iconbtn{width:37px;height:37px;border:2px solid #05070d;border-radius:11px;background:#19233a;box-shadow:0 3px 0 #05070d;display:grid;place-items:center;font-weight:1000;cursor:pointer;padding:0}
+.iconbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #05070d}
+.hud{height:47px;display:grid;grid-template-columns:1fr minmax(92px,1.05fr) 1fr;gap:6px;align-items:stretch;padding:2px 4px 4px}
+.core,.roundbox{border:2px solid #05070d;border-radius:12px;box-shadow:0 4px 0 #05070d;min-width:0;overflow:hidden}
+.core{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px;padding:4px 7px;background:linear-gradient(135deg,#142c55,#10182b)}
+.core.cpu{grid-template-columns:1fr auto;text-align:right;background:linear-gradient(225deg,#56203e,#221528)}
+.core .orb{width:29px;height:29px;border:3px solid #05070d;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:1000;background:var(--cyan);color:#081018;box-shadow:inset -4px -4px 0 rgba(0,0,0,.24)}
+.core.cpu .orb{background:var(--pink);color:#170812}
+.core small,.roundbox small{font-size:8px;line-height:1;letter-spacing:.7px;color:#d8deed;font-weight:1000}
+.core strong{display:block;max-width:100%;font-size:11px;line-height:1;font-weight:1000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.roundbox{display:grid;grid-template-rows:auto auto;align-content:center;justify-items:stretch;text-align:center;padding:3px;background:linear-gradient(180deg,#ffe767,#ff9f37);color:#150d08}
+.roundbox>div:first-child{min-width:0;line-height:1}.roundbox small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.roundbox strong{display:block;font-size:11px;line-height:1;font-weight:1000;margin-top:2px}
+.roundbox .meters{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:3px}
+.mini-meter{height:7px;border:2px solid #160f0b;border-radius:99px;background:#fff7d1;overflow:hidden}
+.mini-meter i{display:block;height:100%;background:var(--violet);transition:width .28s ease}
+.mini-meter.drive i{background:var(--blue)}
+.arena{min-height:0;margin:0 4px;border:3px solid #05070d;border-radius:18px;box-shadow:var(--shadow);position:relative;overflow:hidden;background:
+  linear-gradient(180deg,rgba(255,79,145,.18),transparent 34%),
+  linear-gradient(0deg,rgba(84,231,255,.18),transparent 34%),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 28px),
+  radial-gradient(circle at center,#26345a 0,#17233e 43%,#101628 100%)}
+.arena:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 32.5%,rgba(255,255,255,.08) 33%,transparent 33.5%,transparent 66%,rgba(255,255,255,.08) 66.5%,transparent 67%)}
+.crowd{position:absolute;left:0;right:0;height:17%;opacity:.68;background:
+  radial-gradient(circle,#ffcf4e 0 2px,transparent 3px) 0 0/18px 13px,
+  radial-gradient(circle,#58dcff 0 2px,transparent 3px) 8px 5px/21px 14px,
+  linear-gradient(#1b2340,#10162b)}
+.crowd.top{top:0;transform:scaleY(-1)}.crowd.bottom{bottom:0}
+.formation{position:absolute;inset:8% 7px;display:grid;grid-template-rows:1fr 34px 1fr;gap:4px;z-index:2;min-height:0}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:stretch;min-height:0}
+.row.cpu{align-items:end}.row.player{align-items:start}
+.contact-band{position:relative;display:flex;align-items:center;justify-content:center;min-height:0}
+.contact-band:before{content:"";position:absolute;left:2%;right:2%;height:8px;border:3px solid #05070d;border-radius:99px;background:repeating-linear-gradient(90deg,var(--yellow) 0 18px,var(--orange) 18px 36px);box-shadow:0 3px 0 rgba(0,0,0,.4)}
+.contact-band strong{z-index:1;padding:3px 10px;border:3px solid #05070d;border-radius:99px;background:#fff;color:#111;font-size:9px;letter-spacing:.9px;font-weight:1000;transform:rotate(-1deg);box-shadow:0 3px 0 #05070d}
+.slot{position:relative;min-width:0;height:100%;min-height:76px;border:2px dashed rgba(255,255,255,.25);border-radius:13px;background:rgba(4,7,14,.28);cursor:pointer;overflow:visible;transition:transform .16s ease,border-color .16s,background .16s}
+.slot:active{transform:scale(.97)}
+.slot.legal{border-style:solid;border-color:var(--yellow);background:rgba(255,229,94,.13);box-shadow:0 0 0 2px rgba(255,229,94,.12)}
+.slot.selected{border-style:solid;border-color:#fff;box-shadow:0 0 0 3px var(--blue),0 6px 0 #05070d;background:rgba(55,120,255,.16)}
+.slot.front{border-color:rgba(255,229,94,.5)}
+.pos-label{position:absolute;z-index:5;top:3px;left:5px;font-size:7px;font-weight:1000;letter-spacing:.8px;color:rgba(255,255,255,.72)}
+.cpu .pos-label{top:auto;bottom:3px}
+.empty-mark{position:absolute;inset:0;display:grid;place-items:center;font-size:18px;font-weight:1000;color:rgba(255,255,255,.12)}
+.unit{position:absolute;inset:3px;border:3px solid #05070d;border-radius:11px;background:linear-gradient(160deg,#f7f2e5,#d8e5ff);color:#090b13;box-shadow:0 5px 0 #05070d;display:grid;grid-template-rows:minmax(0,1fr) auto auto;overflow:hidden;transform-origin:center;transition:transform .28s cubic-bezier(.2,.9,.2,1),opacity .28s,filter .2s}
+.cpu .unit{background:linear-gradient(160deg,#ffe6ed,#ffb7c9)}
+.unit .art{min-height:0;padding:1px 4px;overflow:hidden}.unit .art svg{width:100%;height:100%;display:block}
+.unit .name{font-size:9px;line-height:1;font-weight:1000;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:3px}
+.stat{border:2px solid #05070d;border-radius:7px;font-size:9px;line-height:14px;font-weight:1000;text-align:center;background:var(--orange)}
+.stat.hp{background:var(--green)}
+.gear-pips{position:absolute;right:3px;top:3px;display:flex;gap:2px;z-index:4}.gear-pips i{width:9px;height:9px;border:2px solid #05070d;border-radius:50%;background:var(--yellow)}
+.shield:after{content:"SHIELD";position:absolute;right:-3px;top:17px;padding:2px 4px;border:2px solid #05070d;background:var(--cyan);font-size:6px;font-weight:1000;transform:rotate(6deg);z-index:4}
+.anchored:after{content:"ANCHOR";position:absolute;right:-3px;top:17px;padding:2px 4px;border:2px solid #05070d;background:var(--yellow);font-size:6px;font-weight:1000;transform:rotate(6deg);z-index:4}
+.unit.entering{animation:dropIn .38s cubic-bezier(.2,1.5,.4,1)}
+.unit.attacking{animation:lunge .38s ease}
+.cpu .unit.attacking{animation-name:lungeCpu}
+.unit.hit{animation:hit .32s ease}
+.unit.defeated{animation:defeat .45s ease forwards}
+.unit.shifted{animation:shift .42s ease}
+@keyframes dropIn{0%{transform:translateY(35px) scale(.5) rotate(-12deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes lunge{50%{transform:translateY(-25px) scale(1.08) rotate(-2deg)}}
+@keyframes lungeCpu{50%{transform:translateY(25px) scale(1.08) rotate(2deg)}}
+@keyframes hit{25%{transform:translateX(-7px) rotate(-4deg);filter:brightness(1.6)}75%{transform:translateX(7px) rotate(4deg)}}
+@keyframes defeat{55%{transform:scale(1.25) rotate(8deg);filter:brightness(2)}100%{transform:scale(.15) rotate(25deg);opacity:0}}
+@keyframes shift{0%{transform:translateX(30px) scale(.85);opacity:.3}100%{transform:none;opacity:1}}
+.ticker{height:34px;margin:5px 4px 0;border:2px solid #05070d;border-radius:11px;background:#eef3ff;color:#0d1425;box-shadow:0 3px 0 #05070d;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:7px;padding:4px 8px;min-width:0;cursor:pointer}
+.ticker b{font-size:8px;line-height:1;padding:4px 6px;border:2px solid #05070d;border-radius:7px;background:var(--yellow);white-space:nowrap}
+.ticker span{font-size:9px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hand-wrap{height:143px;min-height:0;padding:5px 4px 3px;display:grid;grid-template-rows:17px minmax(0,1fr)}
+.hand-head{display:flex;align-items:center;justify-content:space-between;font-size:8px;font-weight:1000;letter-spacing:.8px;color:#d6dfef;padding:0 3px}
+.energy{color:var(--yellow)}
+.hand{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding:2px 1px 7px;scrollbar-width:none;min-height:0}
+.hand::-webkit-scrollbar{display:none}
+.card{position:relative;flex:0 0 91px;scroll-snap-align:start;border:3px solid #05070d;border-radius:12px;background:linear-gradient(165deg,#fff9e8,#cfe8ff);color:#090b12;box-shadow:0 5px 0 #05070d;display:grid;grid-template-rows:50px auto auto auto;gap:1px;padding:4px;cursor:pointer;text-align:left;overflow:hidden;transition:transform .15s,filter .15s,box-shadow .15s}
+.card.goer{background:linear-gradient(165deg,#e6fbff,#b9d7ff)}.card.gear{background:linear-gradient(165deg,#fff7bf,#ffc27d)}.card.move{background:linear-gradient(165deg,#ffe7f1,#d6c0ff)}
+.card:active{transform:translateY(3px);box-shadow:0 2px 0 #05070d}.card.selected{transform:translateY(-3px) rotate(-1deg);box-shadow:0 8px 0 #05070d,0 0 0 3px var(--yellow)}
+.card.unaffordable{opacity:.42;filter:grayscale(.45)}
+.card .cost{position:absolute;top:3px;left:3px;z-index:3;width:21px;height:21px;border:2px solid #05070d;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff;font-size:10px;font-weight:1000}
+.card .art{min-height:0}.card .art svg{width:100%;height:100%;display:block}
+.card .type{font-size:6px;font-weight:1000;letter-spacing:.7px;color:#31405a}.card h3{font-size:10px;line-height:1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card .code{font-size:6px;line-height:1.15;font-weight:900;color:#374159;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card .numbers{font-size:8px;font-weight:1000;margin-top:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.controls{height:52px;padding:3px 4px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:stretch}
+.prompt{min-width:0;border:2px solid var(--line);border-radius:11px;background:#111a2c;padding:5px 8px;display:flex;align-items:center}
+.prompt span{font-size:9px;font-weight:800;color:#d7deea;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.action{min-width:112px;border:3px solid #05070d;border-radius:12px;background:linear-gradient(#ffe768,#ff9e36);color:#140c08;box-shadow:0 5px 0 #05070d;font-weight:1000;font-size:13px;cursor:pointer;padding:0 12px}
+.action:active{transform:translateY(3px);box-shadow:0 2px 0 #05070d}.action.correction{background:linear-gradient(#61edff,#3d77ff);color:#071023}.action.keep{background:#fff;color:#111}
+.secondary-action{display:none;min-width:78px;border:3px solid #05070d;border-radius:12px;background:#fff;color:#111;box-shadow:0 5px 0 #05070d;font-weight:1000;font-size:10px;cursor:pointer;padding:0 8px}
+.controls.correction{grid-template-columns:minmax(0,1fr) auto auto}.controls.correction .secondary-action{display:block}
+.flash{position:fixed;left:50%;top:43%;z-index:50;transform:translate(-50%,-50%) scale(.3) rotate(-8deg);opacity:0;pointer-events:none;text-align:center;filter:drop-shadow(7px 8px 0 rgba(0,0,0,.65))}
+.flash.show{animation:flash .72s ease forwards}.flash strong{display:block;font-size:clamp(38px,14vw,78px);font-weight:1000;font-style:italic;color:var(--yellow);-webkit-text-stroke:3px #090a10;text-shadow:5px 5px 0 var(--pink);line-height:.78}.flash span{display:inline-block;margin-top:7px;padding:3px 9px;border:3px solid #090a10;background:#fff;color:#111;font-size:9px;font-weight:1000;transform:rotate(3deg)}
+@keyframes flash{0%{opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(-12deg)}40%{opacity:1;transform:translate(-50%,-50%) scale(1.12) rotate(4deg)}75%{opacity:1;transform:translate(-50%,-50%) scale(.94) rotate(-2deg)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.25) rotate(2deg)}}
+.drawer{position:fixed;inset:0;z-index:90;display:none;background:rgba(3,5,10,.78);backdrop-filter:blur(5px);padding:calc(env(safe-area-inset-top) + 12px) 10px calc(env(safe-area-inset-bottom) + 12px)}
+.drawer.open{display:grid;place-items:center}.drawer-card{width:min(100%,650px);max-height:92dvh;overflow:auto;background:#10182a;border:3px solid #05070d;border-radius:18px;box-shadow:0 10px 0 #05070d;padding:12px}
+.drawer-head{position:sticky;top:-12px;z-index:2;background:#10182a;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0 10px;border-bottom:1px solid var(--line)}
+.drawer-head h2{margin:0;font-size:22px;font-style:italic}.closebtn{width:40px;height:40px;border:2px solid #05070d;border-radius:10px;background:#fff;color:#111;font-weight:1000;cursor:pointer}
+.tabs{display:flex;gap:5px;margin:9px 0;overflow:auto}.tabs button{border:2px solid #05070d;border-radius:9px;background:#22304c;padding:7px 10px;font-size:9px;font-weight:1000;white-space:nowrap;cursor:pointer}.tabs button.active{background:var(--yellow);color:#111}
+.drawer-body{display:grid;gap:8px}.info-block{border:1px solid var(--line);border-radius:12px;background:#151f35;padding:10px}.info-block h3{margin:0 0 5px;font-size:13px;color:var(--yellow)}.info-block p,.info-block li{margin:0;color:#c4cede;font-size:11px;line-height:1.45}.info-block ul{margin:6px 0 0;padding-left:18px}
+.wall{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px}.wall-card{border:2px solid #05070d;border-radius:11px;background:#eef3ff;color:#111;padding:7px;box-shadow:0 3px 0 #05070d}.wall-card h3{margin:0;font-size:12px}.wall-card p{font-size:9px;line-height:1.3;margin:4px 0}.wall-card .code{font-size:8px;font-weight:1000;color:#35415a}
+.trace-list{display:grid;gap:5px}.trace-row{border-left:4px solid var(--cyan);background:#151f35;padding:7px 8px;font-size:10px;line-height:1.35;color:#dce5f3}.trace-row b{color:var(--yellow)}
+.receipt{display:grid;gap:6px}.receipt-row{display:grid;grid-template-columns:1fr auto;gap:8px;padding:7px 8px;border:1px solid var(--line);border-radius:9px;font-size:10px}.pass{color:var(--green);font-weight:1000}.candidate{color:var(--yellow);font-weight:1000}
+.bigbutton{width:100%;border:3px solid #05070d;border-radius:11px;background:var(--pink);box-shadow:0 4px 0 #05070d;padding:11px;color:#fff;font-weight:1000;cursor:pointer}
+.modal{position:fixed;inset:0;z-index:100;display:none;place-items:center;background:rgba(2,3,8,.82);padding:16px}.modal.open{display:grid}.modal-card{width:min(100%,410px);border:4px solid #05070d;border-radius:20px;background:linear-gradient(160deg,#fff7d6,#ffba5a);color:#111;box-shadow:0 12px 0 #05070d;padding:18px;text-align:center}.modal-card h2{font-size:34px;line-height:.86;margin:0 0 9px;font-style:italic;text-shadow:2px 2px 0 #fff}.modal-card p{font-size:12px;font-weight:800;line-height:1.45}.modal-card button{width:100%;border:3px solid #05070d;border-radius:12px;background:#17213a;color:#fff;box-shadow:0 5px 0 #05070d;padding:12px;font-weight:1000;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 66px);z-index:120;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#fff;color:#111;border:3px solid #05070d;border-radius:10px;box-shadow:0 5px 0 #05070d;padding:8px 11px;font-size:10px;font-weight:1000;transition:.18s}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-height:760px){
+ .roundbox small{font-size:7px}.roundbox strong{font-size:9px}.roundbox .meters{margin-top:1px}
+ .app{grid-template-rows:auto auto minmax(0,1fr) auto auto auto}.topbar{height:40px}.iconbtn{width:33px;height:33px}.hud{height:43px}.hand-wrap{height:126px}.card{grid-template-rows:43px auto auto 1fr;flex-basis:84px}.controls{height:47px}.ticker{height:31px}.formation{inset:6% 6px}.slot{min-height:66px}.contact-band{height:29px}.contact-band strong{font-size:8px}
+}
+@media(max-height:670px){
+ .version{display:none}.topbar{height:37px}.hud{height:40px}.hand-wrap{height:112px}.card{grid-template-rows:36px auto auto 1fr;flex-basis:78px}.card .code{display:none}.controls{height:44px}.ticker{height:29px;margin-top:3px}.crowd{display:none}.formation{inset:3% 5px;grid-template-rows:1fr 26px 1fr}.contact-band strong{display:none}.slot{min-height:58px}.unit .name{font-size:8px}.stat{font-size:8px;line-height:12px}
+}
+@media(min-width:620px){.hand{justify-content:center}.card{flex-basis:108px}.formation{inset:8% 9%}.slot{min-height:105px}.unit .name{font-size:11px}.stat{font-size:11px;line-height:17px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* CP28 source-derived pressure and consequence, not a replacement art language. */
+.iconbtn,.jmCB5Close,.jmCB5Card,#jmCB5Apply{min-height:44px!important;touch-action:manipulation}
+.slot:focus-visible,.card:focus-visible,.action:focus-visible{outline:3px solid #fff7ae!important;outline-offset:3px}
+.arena[data-cp28-pressure="OPEN"]{box-shadow:inset 0 0 0 3px rgba(255,158,55,.45),0 0 25px rgba(255,108,51,.16),var(--shadow)}
+.arena[data-cp28-drive="high"] .contact-band:before{background:repeating-linear-gradient(90deg,#ffe55e 0 12px,#54e7ff 12px 24px);box-shadow:0 0 16px rgba(84,231,255,.7)}
+.slot.legal:after{content:"";position:absolute;inset:-4px;pointer-events:none;border:2px solid rgba(255,229,94,.52);border-radius:16px;box-shadow:inset 0 0 25px rgba(255,229,94,.12)}
+.slot.selected:after{content:"✓";position:absolute;top:-9px;right:-6px;border-radius:50%;width:23px;height:23px;display:grid;place-items:center;background:#e8fef2;color:#103728;font:1000 14px system-ui;border:2px solid #05070d;z-index:6}
+#cp28Help{position:absolute;z-index:5;top:48%;left:50%;transform:translate(-50%,-50%);max-width:94%;padding:5px 8px;border:1px solid rgba(255,229,94,.3);border-radius:10px;background:#080d1be8;color:#e6e9fe;text-align:center;font:800 9px/1.3 system-ui;pointer-events:none}
+@media(pointer:coarse){#cp28Help{display:none}}
+@media(max-height:650px){.iconbtn{width:44px!important;height:44px!important}}
+@media(prefers-reduced-motion:reduce){.slot.legal:after{box-shadow:none}}
+ 
+/* CP29: responsive board and hand, no new game rules. */
+.app{width:100%;max-width:1250px;grid-template-rows:auto auto auto minmax(0,1fr) auto auto auto}
+.topbar{height:52px}.iconbtn{width:44px;height:44px}
+.jmCB5Badge{position:static!important;justify-self:stretch;text-align:center;margin:2px 4px 5px;font-size:10px!important;line-height:1.2}
+.controls{height:56px}.closebtn,.tabs button,#againBtn{min-height:44px}
+.card{flex:0 0 94px}.hand{justify-content:safe center;scrollbar-width:thin;scroll-snap-type:none}
+.card .type,.card .code{font-size:8px}.card h3{font-size:11px}.card .numbers{font-size:9px}
+.slot{min-height:44px}.formation{inset:5% 6px}.jmCB5Panel .jmCB5Grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:410px){.brand h1{font-size:24px}.hand{justify-content:flex-start}.topbar{gap:3px}.jmCB5Panel{padding:9px!important}.jmCB5Card{padding:7px!important}.jmCB5Card small{font-size:10px}.jmCB5Head p{font-size:11px;margin:3px 0}}
+@media(min-width:620px) and (max-height:500px){
+ .app{grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);grid-template-rows:51px 44px 19px minmax(0,1fr) 32px 55px;gap:3px;padding:2px 6px}
+ .topbar{grid-column:1/-1;grid-row:1;height:51px}.hud{grid-column:1/-1;grid-row:2;height:44px}.jmCB5Badge{grid-column:1/-1;grid-row:3;margin:0 4px}
+ .arena{grid-column:1;grid-row:4/7;margin:0}.formation{inset:4px;grid-template-rows:minmax(0,1fr) 16px minmax(0,1fr)}.slot{min-height:44px}.contact-band{height:16px}
+ .hand-wrap{grid-column:2;grid-row:4;height:auto;padding:0 2px;min-height:0}.hand{justify-content:flex-start}.card{flex-basis:88px;grid-template-rows:minmax(20px,1fr) auto auto auto}
+ .ticker{grid-column:2;grid-row:5;height:30px;margin:0}.controls{grid-column:2;grid-row:6;height:55px;padding:3px 1px}.controls.correction .action{min-width:90px;padding:0 7px}.controls.correction .secondary-action{min-width:72px}
+ .jmCB5Panel .jmCB5Grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(min-width:900px) and (min-height:501px){.app{grid-template-columns:minmax(0,1.2fr) minmax(300px,.8fr);grid-template-rows:52px 47px 24px minmax(0,1fr) 36px 56px;gap:7px;padding:6px}.topbar,.hud,.jmCB5Badge{grid-column:1/-1}.arena{grid-column:1;grid-row:4/7}.hand-wrap{grid-column:2;grid-row:4;height:auto}.hand{display:grid;grid-template-columns:repeat(auto-fit,minmax(98px,1fr));grid-auto-rows:135px;overflow:auto;align-content:start}.card{min-height:130px}.ticker{grid-column:2;grid-row:5}.controls{grid-column:2;grid-row:6}}
+
+/* R2 visual readback: visible starter hand and complete pressure text. */
+.hud{height:48px}.core small{display:block;line-height:1.1}.core strong{line-height:1.1;margin-top:2px}
+.roundbox small{color:#352313}.card{grid-template-rows:minmax(22px,1fr) auto auto auto;gap:2px;min-height:0}
+.card h3,.card .numbers,.card .type{white-space:normal;overflow:visible;line-height:1.05}
+.card .code{display:none}.card .numbers{font-size:9px}
+.hand-wrap{height:140px}.hand{align-items:stretch;overflow:auto}
+@media(max-width:619px) and (min-height:680px){.hand-wrap{height:225px}.hand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:96px;gap:6px;align-content:start;overflow-y:auto;overflow-x:hidden}.card{width:100%;min-height:96px;padding:3px;grid-template-rows:minmax(22px,1fr) auto auto auto}.card .type{font-size:7px}}
+@media(min-width:620px) and (min-height:501px) and (max-width:899px){.hand-wrap{height:150px}.hand{justify-content:safe center}.card{flex-basis:112px;grid-template-rows:minmax(28px,1fr) auto auto auto}}
+@media(min-width:620px) and (max-height:500px){.hud{height:44px}.hand-wrap{height:auto}.hand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:68px;gap:4px;overflow-y:auto;overflow-x:hidden;align-content:start}.card{padding:2px;min-height:68px;grid-template-rows:minmax(15px,1fr) auto auto auto;gap:1px}.card .type{font-size:6px}.card h3{font-size:10px}.card .numbers{font-size:8px}.card .cost{width:18px;height:18px;font-size:8px}.controls{height:55px}}
+@media(min-width:900px) and (min-height:501px){.hand-wrap{height:auto}.hand{grid-auto-rows:138px}.card{grid-template-rows:minmax(28px,1fr) auto auto auto}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><h1>card<span>BORED</span></h1><span class="version">v0.4 · LG/SS/DS</span></div>
+    <div class="top-actions">
+      <button class="iconbtn" id="menuBtn" aria-label="Open house menu">☰</button>
+      <button class="iconbtn" id="soundBtn" aria-label="Toggle sound">♪</button>
+    </div>
+  </header>
+
+  <section class="hud" aria-label="Duel status">
+    <div class="core you"><div class="orb" id="youCore">15</div><div><small>YOUR CORE</small><strong id="youPressure">READY</strong></div></div>
+    <div class="roundbox"><div><small>LG PLAN · SS CONTACT · DS PROGRAM</small><strong id="roundText">TURN 1 / 10</strong></div><div class="meters"><div class="mini-meter drive" title="Drive"><i id="driveFill"></i></div><div class="mini-meter" title="Energy"><i id="energyFill"></i></div></div></div>
+    <div class="core cpu"><div><small>HOUSE CPU</small><strong id="cpuPressure">READY</strong></div><div class="orb" id="cpuCore">15</div></div>
+  </section>
+
+  <main class="arena" id="arena" aria-label="Living formation arena">
+    <div class="crowd top"></div><div class="crowd bottom"></div>
+    <div class="formation">
+      <div class="row cpu" id="cpuRow"></div>
+      <div class="contact-band"><strong id="contactLabel">CONTACT FIELD</strong></div>
+      <div class="row player" id="playerRow"></div>
+    </div>
+  </main>
+
+  <button class="ticker" id="ticker" aria-label="Open TraceBox"><b id="tickerBody">ROUTESENSE</b><span id="tickerText">Reading the empty formation…</span></button>
+
+  <section class="hand-wrap" aria-label="Your hand">
+    <div class="hand-head"><span class="energy" id="energyText">ENERGY 2</span><span id="handHint">PICK A CARD → PICK A POSITION</span></div>
+    <div class="hand" id="hand"></div>
+  </section>
+
+  <section class="controls" id="controls">
+    <div class="prompt"><span id="prompt">Choose a card. The legal targets will light up.</span></div>
+    <button class="secondary-action" id="keepBtn">KEEP ROUTE</button>
+    <button class="action" id="actionBtn" disabled>LOCK IN</button>
+  </section>
+</div>
+
+<div class="flash" id="flash" aria-live="polite"></div>
+<div class="toast" id="toast"></div>
+
+<div class="drawer" id="drawer" role="dialog" aria-modal="true">
+  <div class="drawer-card">
+    <div class="drawer-head"><h2>HOUSE MENU</h2><button class="closebtn" id="closeDrawer">×</button></div>
+    <div class="tabs" id="tabs">
+      <button data-tab="rules" class="active">HOW IT MOVES</button>
+      <button data-tab="cards">CARD WALL</button>
+      <button data-tab="trace">TRACEBOX</button>
+      <button data-tab="proof">PROOF</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </div>
+</div>
+
+<div class="modal" id="endModal" role="dialog" aria-modal="true">
+  <div class="modal-card"><h2 id="endTitle">HOUSE WIN</h2><p id="endText"></p><button id="againBtn">RUN IT BACK</button></div>
+</div>
+
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const POS=['FRONT','MID','BACK'];
+const cards=[
+ {id:'runner',name:'Runner',kind:'GOER',role:'MELEE',symbol:'»',cost:1,atk:2,hp:2,code:'ENTRY → RUSH → OPEN',text:'If the enemy formation is empty, hit the Core for +1.'},
+ {id:'guard',name:'Guard',kind:'GOER',role:'MELEE',symbol:'▣',cost:2,atk:1,hp:5,code:'ENTRY → HOLD → SHIELD',text:'Enters with a one-contact shield.'},
+ {id:'hook',name:'Hook',kind:'GOER',role:'CHAOS',symbol:'⌁',cost:2,atk:2,hp:3,code:'SENSE → PULL → REORDER',text:'Pull the nearest movable enemy into FRONT.'},
+ {id:'switch',name:'Switch',kind:'GOER',role:'RANGED',symbol:'⇄',cost:2,atk:2,hp:3,code:'READ → SHIFT → GAIN',text:'Gains +1 ATK after any formation shift.'},
+ {id:'charge',name:'Charge',kind:'GOER',role:'MELEE',symbol:'▶',cost:3,atk:4,hp:3,code:'DRIVE → ADVANCE → IMPACT',text:'Gains +2 ATK when entering an empty formation.'},
+ {id:'brace',name:'Brace',kind:'GEAR',symbol:'⛉',cost:1,code:'BIND → FORTIFY',text:'Target ally gains +2 HP and a shield.'},
+ {id:'lens',name:'Long Lens',kind:'GEAR',symbol:'◎',cost:2,code:'DISTANCE → REACH',text:'Target ally gains +2 ATK and RANGED reach.'},
+ {id:'anchor',name:'Anchor',kind:'GEAR',symbol:'⌾',cost:2,code:'BIND → REFUSE SHIFT',text:'Target ally gains +3 HP and cannot be pulled.'},
+ {id:'oneStone',name:'One Stone',kind:'MOVE',symbol:'●',cost:1,code:'SENSE → CONTACT → CHAIN',text:'Deal 2 to a target, then 1 to the next occupied position.'},
+ {id:'jam',name:'Jam',kind:'MOVE',symbol:'×',cost:1,code:'CONTACT → INTERRUPT',text:'Target enemy loses 2 ATK for the next contact.'},
+ {id:'sidestep',name:'Sidestep',kind:'MOVE',symbol:'↗',cost:1,code:'READ → REROUTE → REMIX',text:'Move a chosen ally to BACK; the formation advances.'},
+ {id:'repair',name:'Repair',kind:'MOVE',symbol:'＋',cost:2,code:'TRACE → RECOVER',text:'Restore 3 HP to a chosen ally, or 2 Core if no ally exists.'}
+];
+let sound=true,audioCtx=null,state=null,selectedCard=null,selectedTarget=null,activeTab='rules',anim={};
+function beep(freq=420,dur=.055,type='square'){if(!sound)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.value=.028;o.connect(g);g.connect(audioCtx.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.stop(audioCtx.currentTime+dur)}catch(e){}}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),1350)}
+function flash(word,sub='CONTACT'){const e=$('#flash');e.innerHTML=`<strong>${word}</strong><span>${sub}</span>`;e.classList.remove('show');void e.offsetWidth;e.classList.add('show');beep(word==='BAP!'?150:650,.08,word==='BAP!'?'sawtooth':'square')}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function deck(){return shuffle([...cards,...cards.filter(c=>c.kind==='GOER')])}
+function newState(){const pd=deck(),cd=deck();return{turn:1,maxTurns:10,energy:2,maxEnergy:5,drive:0,playerCore:15,cpuCore:15,player:[null,null,null],cpu:[null,null,null],playerDeck:pd.slice(5),cpuDeck:cd.slice(5),hand:pd.slice(0,5),cpuHand:cd.slice(0,5),phase:'decision',trace:[{body:'ROUTESENSE',text:'Empty formation found. First contact is yours.'}],lastTicker:{body:'ROUTESENSE',text:'Reading the empty formation…'},result:null,correctionUsed:false}}
+function unitFrom(c){return{id:c.id,name:c.name,kind:c.kind,role:c.role,symbol:c.symbol,atk:c.atk,hp:c.hp,maxHp:c.hp,shield:c.id==='guard',anchored:false,gear:[],jam:0,shiftBuff:0,entering:true}}
+function palette(c){const sets={GOER:['#50e6ff','#6e5cff','#162657'],GEAR:['#ffe35b','#ff8d39','#5d2b16'],MOVE:['#ff5a9a','#8e5cff','#35164d']};return sets[c.kind]||sets.MOVE}
+function art(c){const [a,b,d]=palette(c),seed=[...c.id].reduce((n,x)=>n+x.charCodeAt(0),0),horn=seed%2;if(c.kind==='GOER')return `<svg viewBox="0 0 120 78" aria-hidden="true"><defs><linearGradient id="g${c.id}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><path fill="${d}" opacity=".48" d="M2 69L26 17l24 12L71 5l17 26 28-8-9 46z"/><path fill="url(#g${c.id})" stroke="#080b16" stroke-width="5" d="M25 64Q17 42 32 25Q47 8 65 19Q91 9 99 34Q107 59 88 67Z"/><path fill="${horn?'#ffe56b':'#fff'}" stroke="#080b16" stroke-width="4" d="M37 25l-11-16 22 8M82 23l15-14-5 23"/><circle cx="50" cy="40" r="7" fill="#fff"/><circle cx="77" cy="39" r="7" fill="#fff"/><circle cx="50" cy="41" r="3.5" fill="#0a0c14"/><circle cx="76" cy="40" r="3.5" fill="#0a0c14"/><path d="M51 55q13 9 26-1" fill="none" stroke="#080b16" stroke-width="4" stroke-linecap="round"/><text x="61" y="72" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">${c.symbol}</text></svg>`;if(c.kind==='GEAR')return `<svg viewBox="0 0 120 78"><path fill="${d}" opacity=".55" d="M0 70L18 12l28 12L67 4l21 20 28-8 4 54z"/><path fill="${a}" stroke="#080b16" stroke-width="5" d="M24 20h72l12 18-18 29H31L12 42z"/><path fill="${b}" stroke="#080b16" stroke-width="4" d="M43 28h36l10 13-15 17H45L31 42z"/><circle cx="60" cy="43" r="8" fill="#fff" stroke="#080b16" stroke-width="4"/><text x="60" y="49" text-anchor="middle" font-size="17" font-weight="900" fill="#080b16">${c.symbol}</text></svg>`;return `<svg viewBox="0 0 120 78"><path fill="${d}" opacity=".55" d="M1 66L24 8l20 18L62 2l16 23 34-13-7 58z"/><path fill="${a}" stroke="#080b16" stroke-width="5" d="M11 42l23-8-6-19 25 12L67 8l10 20 29-8-13 23 20 13-34 2-9 15-18-13-31 8 10-20z"/><circle cx="61" cy="44" r="21" fill="${b}" stroke="#080b16" stroke-width="5"/><text x="61" y="52" text-anchor="middle" font-size="27" font-weight="900" fill="#fff">${c.symbol}</text></svg>`}
+function occupied(side){return state[side].filter(Boolean)}
+function compact(side){const before=state[side].map(u=>u?.id||'-').join('|'),units=occupied(side);state[side]=[...units,null,null,null].slice(0,3);const after=state[side].map(u=>u?.id||'-').join('|');if(before!==after){state[side].forEach((u,i)=>{if(u)anim[`${side}-${i}`]='shifted'});for(const u of state[side])if(u?.id==='switch')u.shiftBuff=1;return true}return false}
+function pressure(side){const own=state[side],enemy=state[side==='player'?'cpu':'player'];const front=own[0],eFront=enemy[0];if(!front)return occupied(side).length?'ADVANCING':'OPEN';if(!eFront)return'BREAKTHROUGH';const my=(front.atk+front.shiftBuff-front.jam),their=(eFront.atk+eFront.shiftBuff-eFront.jam);if(front.hp<=their)return'THREATENED';if(eFront.hp<=my)return'PRESSING';return'CONTESTED'}
+function routeSenseText(){const p=pressure('player'),c=pressure('cpu');if(p==='OPEN'&&c!=='OPEN')return`Your FRONT is open. ${state.cpu[0]?.name||'CPU pressure'} can reach the Core.`;if(c==='OPEN'&&p!=='OPEN')return`CPU FRONT is open. ${state.player[0]?.name||'Your pressure'} has a Core route.`;if(p==='THREATENED')return`${state.player[0]?.name} may fall. MID will advance after contact.`;if(c==='THREATENED')return`${state.cpu[0]?.name} may fall. CPU formation is about to remix.`;return`YOU ${p} · CPU ${c} · Drive ${state.drive}/3.`}
+function log(body,text){state.lastTicker={body,text};state.trace.unshift({body,text,turn:state.turn});state.trace=state.trace.slice(0,30)}
+function legalTargets(card){if(!card)return[];if(card.kind==='GOER')return state.player.map((u,i)=>!u?`player-${i}`:null).filter(Boolean);if(card.kind==='GEAR')return state.player.map((u,i)=>u?`player-${i}`:null).filter(Boolean);if(card.id==='oneStone'||card.id==='jam')return state.cpu.map((u,i)=>u?`cpu-${i}`:null).filter(Boolean).concat(occupied('cpu').length?[]:['cpu-0']);if(card.id==='sidestep'||card.id==='repair')return state.player.map((u,i)=>u?`player-${i}`:null).filter(Boolean).concat(card.id==='repair'&&!occupied('player').length?['core-player']:[]);return[]}
+function targetLabel(t){if(!t)return'';if(t==='core-player')return'YOUR CORE';const[side,i]=t.split('-');return`${side==='player'?'YOUR':'CPU'} ${POS[+i]}`}
+function shortEffect(c){const m={runner:'2/2 · CORE +1',guard:'1/5 · SHIELD',hook:'2/3 · PULL',switch:'2/3 · SHIFT +1',charge:'4/3 · DRIVE +2',brace:'+2 HP · SHIELD',lens:'+2 ATK · RANGE',anchor:'+3 HP · ANCHOR',oneStone:'2 DMG → 1 CHAIN',jam:'−2 ATK NEXT',sidestep:'ALLY → BACK',repair:'+3 HP / +2 CORE'};return m[c.id]||c.text}
+function actionText(card){if(!card)return'LOCK IN';if(card.kind==='GOER')return'DEPLOY';if(card.kind==='GEAR')return'EQUIP';if(card.id==='oneStone')return'STRIKE';if(card.id==='sidestep')return'REROUTE';if(card.id==='repair')return'RECOVER';return'PROGRAM'}
+function render(){renderHud();renderFormation();renderHand();renderControls();renderTicker();if($('#drawer').classList.contains('open'))renderDrawer();CP28_visual()}
+function renderHud(){$('#youCore').textContent=state.playerCore;$('#cpuCore').textContent=state.cpuCore;$('#youPressure').textContent=pressure('player');$('#cpuPressure').textContent=pressure('cpu');$('#roundText').textContent=`TURN ${state.turn} / ${state.maxTurns}`;$('#driveFill').style.width=`${Math.min(100,state.drive/3*100)}%`;$('#energyFill').style.width=`${Math.min(100,state.energy/state.maxEnergy*100)}%`;$('#energyText').textContent=`ENERGY ${state.energy}`}
+function unitHtml(u,side,i){if(!u)return`<div class="empty-mark">${i===0?'◉':'+'}</div>`;const c=cards.find(x=>x.id===u.id)||u,cls=[u.shield?'shield':'',u.anchored?'anchored':'',anim[`${side}-${i}`]||''].join(' ');return`<div class="unit ${cls}" data-unit="${side}-${i}"><div class="gear-pips">${u.gear.map(()=>'<i></i>').join('')}</div><div class="art">${art(c)}</div><div class="name">${u.name} · ${u.role}</div><div class="stats"><span class="stat">${Math.max(0,u.atk+u.shiftBuff-u.jam)} ATK</span><span class="stat hp">${Math.max(0,u.hp)} HP</span></div></div>`}
+function renderFormation(){const card=selectedCard!==null?state.hand[selectedCard]:null,legal=legalTargets(card);for(const side of ['cpu','player']){const row=$(`#${side}Row`);row.innerHTML=state[side].map((u,i)=>{const id=`${side}-${i}`,isLegal=legal.includes(id),isSelected=selectedTarget===id;return`<button class="slot ${i===0?'front':''} ${isLegal?'legal':''} ${isSelected?'selected':''}" data-target="${id}" aria-label="${side} ${POS[i]}"><span class="pos-label">${POS[i]}</span>${unitHtml(u,side,i)}</button>`}).join('')}
+ $$('.slot').forEach(e=>e.onclick=()=>selectTarget(e.dataset.target));setTimeout(()=>{anim={}},20)}
+function renderHand(){const handEl=$('#hand'),scroll=handEl.scrollLeft,scrollY=handEl.scrollTop;handEl.innerHTML=state.hand.map((c,i)=>`<button class="card ${c.kind.toLowerCase()} ${selectedCard===i?'selected':''} ${c.cost>state.energy?'unaffordable':''}" data-card="${i}" aria-label="${c.name}"><span class="cost">${c.cost}</span><div class="art">${art(c)}</div><span class="type">${c.kind} · ${c.role||'PROGRAM'}</span><h3>${c.name}</h3><div class="code">${c.code}</div><div class="numbers">${shortEffect(c)}</div></button>`).join('');$$('[data-card]').forEach(e=>e.onclick=()=>selectCard(+e.dataset.card));handEl.scrollLeft=scroll;handEl.scrollTop=scrollY;if(selectedCard!==null){const el=handEl.querySelector('[data-card="'+selectedCard+'"]');if(el)el.scrollIntoView({block:'nearest',inline:'nearest'})}}
+function renderControls(){const c=selectedCard!==null?state.hand[selectedCard]:null,legal=legalTargets(c),ready=!!(c&&legal.includes(selectedTarget));$('#controls').classList.toggle('correction',state.phase==='correction');$('#keepBtn').textContent='KEEP ROUTE';$('#actionBtn').classList.toggle('correction',state.phase==='correction');if(state.phase==='resolving'){$('#prompt').textContent='Contact is resolving…';$('#actionBtn').textContent='BAP BAP BAP';$('#actionBtn').disabled=true;return}if(state.phase==='correction'){$('#prompt').textContent='Drive is live. Rotate the threatened FRONT to BACK, or keep the route.';$('#actionBtn').textContent='DRIVE SHIFT';$('#actionBtn').disabled=false;return}if(state.phase==='over'){$('#prompt').textContent='Duel complete.';$('#actionBtn').textContent='COMPLETE';$('#actionBtn').disabled=true;return}$('#actionBtn').classList.remove('correction');$('#actionBtn').textContent=actionText(c);$('#actionBtn').disabled=!ready;if(!hasLegalCard()){$('#actionBtn').textContent='HOLD TURN';$('#actionBtn').disabled=false;$('#prompt').textContent='No legal card. Hold formation; contact still resolves.';return}if(!c)$('#prompt').textContent='Choose a card. Legal targets will light up.';else if(c.cost>state.energy)$('#prompt').textContent=`${c.name} needs ${c.cost} energy.`;else if(!selectedTarget&&legal.length)$('#prompt').textContent=`${c.name} selected. Choose ${c.kind==='GOER'?'an empty position':'a target'}.`;else $('#prompt').textContent=`${c.name} → ${targetLabel(selectedTarget)}. ${c.code}`}
+function renderTicker(){$('#tickerBody').textContent=state.lastTicker.body;$('#tickerText').textContent=state.lastTicker.text;$('#handHint').textContent=state.phase==='decision'?'PICK A CARD → PICK A POSITION':state.phase==='correction'?'DRIVE CORRECTION AVAILABLE':'CONTACT RESOLVING'}
+function selectCard(i){if(state.phase!=='decision')return;const c=state.hand[i];if(!c||!legalTargets(c).length){toast('No legal target for this card');return}if(c.cost>state.energy){toast('Not enough energy');beep(150);return}selectedCard=i;selectedTarget=null;beep(480);const legal=legalTargets(c);if(legal.length===1)selectedTarget=legal[0];render()}
+function selectTarget(t){if(state.phase!=='decision'||selectedCard===null)return;const c=state.hand[selectedCard],legal=legalTargets(c);if(!legal.includes(t)){toast('That route is not legal for this card');beep(150);return}selectedTarget=t;beep(370);render()}
+function cpuChoice(){const affordable=state.cpuHand.map((c,i)=>({c,i})).filter(x=>x.c.cost<=Math.min(state.maxEnergy,state.turn+1));if(!affordable.length)return null;const options=[];for(const x of affordable){const c=x.c;if(c.kind==='GOER'){state.cpu.forEach((u,i)=>{if(!u)options.push({card:c,index:x.i,target:`cpu-${i}`,score:8+(i===2?2:0)+(occupied('cpu').length===0?4:0)+Math.random()})})}else if(c.kind==='GEAR'){state.cpu.forEach((u,i)=>{if(u)options.push({card:c,index:x.i,target:`cpu-${i}`,score:5+(i===0?3:0)+(u.hp<=2?2:0)+Math.random()})})}else if(c.id==='oneStone'||c.id==='jam'){state.player.forEach((u,i)=>{if(u)options.push({card:c,index:x.i,target:`player-${i}`,score:6+(i===0?3:0)+(u.hp<=2?2:0)+Math.random()})});if(!occupied('player').length)options.push({card:c,index:x.i,target:'player-0',score:7})}else if(c.id==='sidestep'||c.id==='repair'){state.cpu.forEach((u,i)=>{if(u)options.push({card:c,index:x.i,target:`cpu-${i}`,score:4+(u.hp<=2&&c.id==='repair'?5:0)+Math.random()})})}}
+ if(!options.length)return null;options.sort((a,b)=>b.score-a.score);return options[0]}
+function applyCard(side,card,target){const own=state[side],enemy=state[side==='player'?'cpu':'player'],[tSide,tIndexRaw]=(target||`${side}-0`).split('-'),i=+tIndexRaw;let events=0,gift='';if(card.kind==='GOER'){const slot=+target.split('-')[1],u=unitFrom(card);if(card.id==='charge'&&!occupied(side).length)u.shiftBuff=2;own[slot]=u;anim[`${side}-${slot}`]='entering';gift=`${card.name} entered ${POS[slot]}`;events++;if(card.id==='hook'){const pull=enemy.findIndex((u,idx)=>idx>0&&u&&!u.anchored);if(pull>0){[enemy[0],enemy[pull]]=[enemy[pull],enemy[0]];events++;gift+=` · pulled enemy ${POS[pull]} to FRONT`}}}
+ else if(card.kind==='GEAR'){const u=own[i];if(!u)return{events,gift:'No legal ally'};u.gear.push(card.id);if(card.id==='brace'){u.hp+=2;u.maxHp+=2;u.shield=true}if(card.id==='lens'){u.atk+=2;u.role='RANGED'}if(card.id==='anchor'){u.hp+=3;u.maxHp+=3;u.anchored=true}gift=`${card.name} bound to ${u.name}`;events++}
+ else if(card.id==='oneStone'){const foe=enemy[i];if(foe){damage(foe,2,side==='player'?'cpu':'player',i);gift=`2 contact to ${foe.name}`;events++;const next=enemy.findIndex((u,idx)=>idx>i&&u);if(next>=0){damage(enemy[next],1,side==='player'?'cpu':'player',next);gift+=` → 1 chain to ${enemy[next].name}`;events++}}else{if(side==='player')state.cpuCore=Math.max(0,state.cpuCore-2);else state.playerCore=Math.max(0,state.playerCore-2);gift='Open route struck the Core for 2';events++}}
+ else if(card.id==='jam'){const foe=enemy[i];if(foe){foe.jam=2;gift=`${foe.name} lost 2 ATK for next contact`;events++}}
+ else if(card.id==='sidestep'){const u=own[i];if(u){own.splice(i,1);own.push(u);gift=`${u.name} rerouted to BACK`;events+=compact(side)?2:1}}
+ else if(card.id==='repair'){const u=own[i];if(u){const before=u.hp;u.hp=Math.min(u.maxHp+3,u.hp+3);gift=`${u.name} recovered ${u.hp-before} HP`;events++}else{if(side==='player')state.playerCore=Math.min(15,state.playerCore+2);else state.cpuCore=Math.min(15,state.cpuCore+2);gift='Core recovered 2';events++}}
+ return{events,gift}}
+function damage(u,n,side,i){if(!u)return 0;if(u.shield){u.shield=false;n=Math.max(0,n-1)}u.hp-=n;anim[`${side}-${i}`]='hit';return n}
+function attackerDamage(u){return Math.max(0,u.atk+(u.shiftBuff||0)-(u.jam||0))}
+function findRangedTarget(enemy){return enemy.findIndex(Boolean)}
+function combat(){let events=0,lines=[];const p=state.player,c=state.cpu,attacks=[];if(p[0])attacks.push({side:'player',from:0,target:c[0]?0:null,dmg:attackerDamage(p[0]),name:p[0].name});if(c[0])attacks.push({side:'cpu',from:0,target:p[0]?0:null,dmg:attackerDamage(c[0]),name:c[0].name});for(const side of ['player','cpu']){const own=state[side],enemy=state[side==='player'?'cpu':'player'];for(let i=1;i<3;i++){const u=own[i];if(!u)continue;if(u.role==='RANGED'){const t=findRangedTarget(enemy);attacks.push({side,from:i,target:t>=0?t:null,dmg:attackerDamage(u),name:u.name})}else if(u.role==='CHAOS'){const candidates=enemy.map((x,idx)=>x?{idx,hp:x.hp}:null).filter(Boolean).sort((a,b)=>a.hp-b.hp);if(candidates[0])attacks.push({side,from:i,target:candidates[0].idx,dmg:attackerDamage(u),name:u.name})}}
+ }
+ for(const a of attacks){const enemySide=a.side==='player'?'cpu':'player',enemy=state[enemySide];anim[`${a.side}-${a.from}`]='attacking';if(a.target===null){if(a.side==='player')state.cpuCore=Math.max(0,state.cpuCore-a.dmg-(state[a.side][a.from]?.id==='runner'?1:0));else state.playerCore=Math.max(0,state.playerCore-a.dmg-(state[a.side][a.from]?.id==='runner'?1:0));lines.push(`${a.name} → Core ${a.dmg}${state[a.side][a.from]?.id==='runner'?'+1':''}`);events++}else if(enemy[a.target]){damage(enemy[a.target],a.dmg,enemySide,a.target);lines.push(`${a.name} → ${enemy[a.target].name} ${a.dmg}`);events++}}
+ for(const side of ['player','cpu']){state[side].forEach((u,i)=>{if(u&&u.hp<=0){anim[`${side}-${i}`]='defeated';lines.push(`${u.name} DOWN`);events+=2}})}
+ return{events,lines}}
+function cleanup(){let events=0,shifts=[];for(const side of ['player','cpu']){state[side]=state[side].map(u=>u&&u.hp>0?u:null);if(compact(side)){events++;shifts.push(`${side==='player'?'YOU':'CPU'} advanced`)}for(const u of state[side])if(u){u.shiftBuff=0;u.jam=0;u.entering=false}}
+ return{events,shifts}}
+function hasLegalCard(){return state.hand.some(c=>c.cost<=state.energy&&legalTargets(c).length)}
+async function commit(){if(state.phase!=='decision')return;
+ const passing=selectedCard===null&&!hasLegalCard(),card=passing?null:state.hand[selectedCard];
+ if(!passing&&(!card||card.cost>state.energy||!legalTargets(card).includes(selectedTarget))){toast('Choose a legal target');return}
+ const duel=state;state.phase='resolving';if(card){state.energy-=card.cost;state.hand.splice(selectedCard,1);}const cpu=cpuChoice();if(cpu)state.cpuHand.splice(cpu.index,1);selectedCard=null;render();log('LG PLAN',`${card?card.name+' → '+targetLabel(selectedTarget):'No legal card · hold formation'}${cpu?` · CPU hides ${cpu.card.name}`:' · CPU passes'}`);flash('PLAN!','LG ORCHESTRATES');render();await wait(330);if(state!==duel)return;
+ const before=`YOU ${pressure('player')} · CPU ${pressure('cpu')}`;const pApply=card?applyCard('player',card,selectedTarget):{events:0,gift:'Formation held'};const cApply=cpu?applyCard('cpu',cpu.card,cpu.target):{events:0,gift:'CPU passed'};if(pApply.events+cApply.events>1)state.drive=Math.min(3,state.drive+1);log('DS PROGRAM', `${card?card.code:'HOLD'} · ${pApply.gift}${cpu?` · CPU: ${cApply.gift}`:''}`);render();await wait(330);if(state!==duel)return;
+ $('#contactLabel').textContent='CONTACT LIVE';flash('BAP!','SS CONTACT');const clash=combat();log('CONTACTCODE',clash.lines.join(' · ')||'No body found contact');render();await wait(420);if(state!==duel)return;const clean=cleanup();state.drive=Math.min(3,state.drive+(clash.events>=2?1:0)+(clean.events?1:0));const after=`YOU ${pressure('player')} · CPU ${pressure('cpu')}`;log('JICKMA',`${before} → CONTACT → ${after}${clean.shifts.length?` · GIFT: ${clean.shifts.join(' + ')}`:''}`);render();await wait(330);if(state!==duel)return;$('#contactLabel').textContent='CONTACT FIELD';checkEnd();if(state.phase==='over')return;if(state.drive>=2&&occupied('player').length>1){state.phase='correction';state.correctionUsed=false;log('DRIVE',routeSenseText());render()}else{await wait(450);if(state!==duel)return;nextTurn()}}
+function driveShift(){if(state.phase!=='correction')return;const duel=state;state.phase='resolving';const threatened=state.player[0];if(!threatened){nextTurn();return}state.player.shift();state.player.push(threatened);compact('player');state.drive=Math.max(0,state.drive-2);flash('SHIFT!','DRIVE CORRECTION');log('ROUTESENSE',`${threatened.name} rerouted to BACK before the next contact.`);render();setTimeout(()=>{if(state===duel)nextTurn()},600)}
+function nextTurn(){if(state.phase==='over')return;if(state.turn>=state.maxTurns){finishByCore('Turn limit reached.');return}state.turn++;state.energy=Math.min(state.maxEnergy,state.energy+2);if(state.playerDeck.length)state.hand.push(state.playerDeck.shift());if(state.cpuDeck.length)state.cpuHand.push(state.cpuDeck.shift());selectedCard=null;selectedTarget=null;state.phase='decision';log('ROUTESENSE',routeSenseText());render()}
+function checkEnd(){if(state.playerCore<=0||state.cpuCore<=0){finishByCore('A Core broke.')}}
+function finishByCore(reason){state.phase='over';let result=state.playerCore>state.cpuCore?'win':state.cpuCore>state.playerCore?'loss':'draw';state.result=result;$('#endTitle').textContent=result==='win'?'HOUSE WIN':result==='loss'?'HOUSE LOSS':'HOUSE DRAW';$('#endText').textContent=`${reason} ${state.playerCore}–${state.cpuCore}. LG planned the formation, SS resolved contact, and DS programmed how every card behaved.`;$('#endModal').classList.add('open');log('DING',`${result.toUpperCase()} · Core ${state.playerCore}:${state.cpuCore}`);render()}
+function openDrawer(tab='rules'){activeTab=tab;$('#drawer').classList.add('open');renderTabs();renderDrawer()}
+function closeDrawer(){$('#drawer').classList.remove('open')}
+function renderTabs(){$$('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===activeTab))}
+function renderDrawer(){const body=$('#drawerBody');if(activeTab==='rules')body.innerHTML=`<div class="info-block"><h3>THE LIVING FORMATION</h3><p>Place up to three Goers in FRONT, MID and BACK. Contact resolves automatically. When FRONT falls, the surviving formation advances immediately.</p></div><div class="info-block"><h3>THE THREE-LAYER ENGINE</h3><ul><li><b>LG</b> plans placement and predicts the next shape.</li><li><b>SS</b> performs impact, pressure and confrontation.</li><li><b>DS</b> programs triggers, gear and chain behaviour.</li></ul></div><div class="info-block"><h3>DRIVE CORRECTION</h3><p>Meaningful contact builds Drive. At 2 Drive, you may reroute a threatened FRONT to BACK before the next contact. No long interrupt stack; one sharp correction.</p></div><button class="bigbutton" id="newDuel">RESET DUEL</button>`;
+ else if(activeTab==='cards')body.innerHTML=`<div class="wall">${cards.map(c=>`<article class="wall-card"><h3>${c.name} · ${c.cost}</h3><div class="code">${c.code}</div><p><b>${c.kind}${c.role?` / ${c.role}`:''}</b><br>${c.text}</p></article>`).join('')}</div>`;
+ else if(activeTab==='trace')body.innerHTML=`<div class="trace-list">${state.trace.map(t=>`<div class="trace-row"><b>${t.body}${t.turn?` · T${t.turn}`:''}</b><br>${t.text}</div>`).join('')}</div>`;
+ else body.innerHTML=`<div class="receipt"><div class="receipt-row"><span>Single standalone HTML</span><strong class="pass">PASS</strong></div><div class="receipt-row"><span>Portrait duel uses one bounded viewport</span><strong class="pass">PASS</strong></div><div class="receipt-row"><span>LG planning embedded</span><strong class="pass">PASS</strong></div><div class="receipt-row"><span>SS contact/pressure embedded</span><strong class="pass">PASS</strong></div><div class="receipt-row"><span>DS behaviour programming embedded</span><strong class="pass">PASS</strong></div><div class="receipt-row"><span>RouteSense / ContactCode / JickMa / TraceBox</span><strong class="pass">PASS</strong></div><div class="receipt-row"><span>Drive correction window</span><strong class="pass">PASS</strong></div><div class="receipt-row"><span>Browser interaction loop</span><strong class="pass">PASS</strong></div><div class="receipt-row"><span>Android local-open/full duel</span><strong class="candidate">DEVICE PROOF PENDING</strong></div><div class="receipt-row"><span>Zionfolder</span><strong class="candidate">HELD UNTIL WORTHY</strong></div></div>`;
+ const nd=$('#newDuel');if(nd)nd.onclick=()=>{start();closeDrawer()}}
+function start(){state=newState();selectedCard=null;selectedTarget=null;anim={};$('#endModal').classList.remove('open');log('ROUTESENSE','Empty formation found. First contact is yours.');render()}
+$('#actionBtn').onclick=()=>state.phase==='correction'?driveShift():commit();$('#keepBtn').onclick=()=>{if(state.phase==='correction'){log('DRIVE','Correction declined. Formation preserved.');nextTurn()}};$('#menuBtn').onclick=()=>openDrawer('rules');$('#ticker').onclick=()=>openDrawer('trace');$('#closeDrawer').onclick=closeDrawer;$('#drawer').onclick=e=>{if(e.target===$('#drawer'))closeDrawer()};$$('#tabs button').forEach(b=>b.onclick=()=>{activeTab=b.dataset.tab;renderTabs();renderDrawer()});$('#soundBtn').onclick=()=>{sound=!sound;$('#soundBtn').textContent=sound?'♪':'×';toast(sound?'Sound on':'Sound off');beep(520)};$('#againBtn').onclick=()=>start();
+start();
+
+
+
+// CP28 native inputs: the existing game owns the card rules, CPU and combat.
+let cp28Card=0,cp28Target=0,cp28PadIndex=null,cp28PadRef=null;
+const cp28Held=new Set();
+function CP28_fixOpening(){
+ if(!state||state.phase!=='decision'||state.player.some(Boolean))return;
+ if(state.hand.some(c=>c.cost<=state.energy&&legalTargets(c).length>0))return;
+ // Ensure the selected House genuinely reaches the first hand when a
+ // shuffled Gear/Move opening has no legal position on the empty board.
+ const i=state.playerDeck.findIndex(c=>c.kind==='GOER'&&c.cost<=state.energy);
+ if(i<0)return;
+ const playable=state.playerDeck.splice(i,1)[0],displaced=state.hand.shift();
+ state.hand.unshift(playable);
+ if(displaced)state.playerDeck.unshift(displaced);
+ log('HOUSE','First playable route restored from the original House deck: '+playable.name);
+}
+function CP28_visual(){
+ if(!state)return;
+ const a=$('#arena'),p=pressure('player');
+ a.dataset.cp28Pressure=p;a.dataset.cp28Drive=state.drive>=2?'high':'normal';
+ a.dataset.cp28Phase=state.phase;
+ a.setAttribute('aria-label','House formation '+p+' · Drive '+state.drive+'/3 · '+state.phase);
+}
+function CP28_card(dir){
+ if(state.phase!=='decision')return;
+ const hand=state.hand;
+ let i=selectedCard===null?cp28Card:selectedCard;
+ for(let j=0;j<hand.length;j++){
+  i=(i+dir+hand.length)%hand.length;
+  if(hand[i].cost<=state.energy&&legalTargets(hand[i]).length){cp28Card=i;selectCard(i);return}
+ }
+}
+function CP28_target(dir){
+ if(state.phase!=='decision'||selectedCard===null)return;
+ const opts=legalTargets(state.hand[selectedCard]);
+ if(!opts.length)return;
+ const now=opts.indexOf(selectedTarget);
+ cp28Target=(now<0?(dir>0?0:opts.length-1):(now+dir+opts.length)%opts.length);
+ selectTarget(opts[cp28Target]);
+}
+function CP28_confirm(){
+ if(state.phase==='correction'){driveShift();return}
+ if(state.phase==='over'){start();return}
+ if(state.phase!=='decision')return;
+ if(selectedCard===null){if(!hasLegalCard())commit();else CP28_card(1);return}
+ const opts=legalTargets(state.hand[selectedCard]);
+ if(opts.length&&!selectedTarget){CP28_target(1);return}
+ if(!$('#actionBtn').disabled)commit();
+}
+function CP28_back(){
+ if(!cb5Ov.hidden){cb5Ov.hidden=true;return}
+ if($('#drawer').classList.contains('open')){closeDrawer();return}
+ if(state.phase==='correction'){
+  log('DRIVE','Correction declined. Formation preserved.');nextTurn();return
+ }
+ if(state.phase==='decision'&&selectedCard!==null){
+  selectedCard=null;selectedTarget=null;render();
+ }
+}
+function CP28_action(route){
+ if(!cb5Ov.hidden||$('#drawer').classList.contains('open')){
+  if(route==='back')CP28_back();return;
+ }
+ if(route==='left')CP28_card(-1);
+ else if(route==='right')CP28_card(1);
+ else if(route==='up')CP28_target(-1);
+ else if(route==='down')CP28_target(1);
+ else if(route==='confirm')CP28_confirm();
+ else if(route==='back')CP28_back();
+ else if(route==='drive'&&state.phase==='correction')driveShift();
+ else if(route==='house')cb5Btn.click();
+ else if(route==='trace')openDrawer('trace');
+}
+window.addEventListener('keydown',e=>{
+ if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.target?.closest?.('input,textarea,select,[contenteditable="true"]'))return;
+ const k=e.key.toLowerCase();
+ if(/^[1-9]$/.test(k)&&state.phase==='decision'&&cb5Ov.hidden&&!$('#drawer').classList.contains('open')){
+  const i=Number(k)-1;
+  if(state.hand[i]&&state.hand[i].cost<=state.energy){e.preventDefault();cp28Card=i;selectCard(i)}return;
+ }
+ const keys={arrowleft:'left',arrowright:'right',arrowup:'up',arrowdown:'down',enter:'confirm',' ':'confirm',escape:'back',d:'drive',h:'house',t:'trace',k:'back'};
+ const route=keys[k];if(!route)return;
+ if(k===' '||k.startsWith('arrow')||k==='enter')e.preventDefault();
+ CP28_action(route);
+});
+function CP28_poll(){
+ if(cp28PadIndex===null)return;
+ const current=navigator.getGamepads?.()[cp28PadIndex]||null;
+ const pad=current?.connected?current:cp28PadRef;
+ if(!pad?.connected){cp28PadIndex=null;cp28PadRef=null;cp28Held.clear();return}
+ if(!document.hidden){
+  const down=new Set(),mapping={0:'confirm',1:'back',2:'drive',3:'house',4:'left',5:'right',8:'trace',9:'confirm',12:'up',13:'down',14:'left',15:'right'};
+  for(const [i,name] of Object.entries(mapping))if(pad.buttons[+i]?.pressed)down.add(name);
+  if((pad.axes?.[0]||0)<-.7)down.add('left');
+  if((pad.axes?.[0]||0)>.7)down.add('right');
+  if((pad.axes?.[1]||0)<-.7)down.add('up');
+  if((pad.axes?.[1]||0)>.7)down.add('down');
+  for(const name of down)if(!cp28Held.has(name))CP28_action(name);
+  cp28Held.clear();for(const name of down)cp28Held.add(name);
+ }else cp28Held.clear();
+ requestAnimationFrame(CP28_poll);
+}
+function CP28_connect(p){
+ if(!p)return;
+ cp28PadIndex=p.index;cp28PadRef=p;cp28Held.clear();
+ requestAnimationFrame(CP28_poll);
+}
+window.addEventListener('gamepadconnected',e=>CP28_connect(e.gamepad));
+window.addEventListener('gamepaddisconnected',e=>{
+ if(e.gamepad.index===cp28PadIndex){cp28PadIndex=null;cp28PadRef=null;cp28Held.clear()}
+});
+const cp28Existing=Array.from(navigator.getGamepads?.()||[]).find(p=>p?.connected);
+if(cp28Existing)CP28_connect(cp28Existing);
+window.addEventListener('blur',()=>cp28Held.clear());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cp28Held.clear()});
+const cp28Help=document.createElement('div');cp28Help.id='cp28Help';
+cp28Help.textContent='KEYBOARD · 1–5 cards · ←/→ card · ↑/↓ target · ENTER commit · D Drive · K keep · H House · T Trace';
+document.querySelector('.topbar').title=cp28Help.textContent;
+window.JM_CARDBORED_CP28=Object.freeze({
+ parent:'v0.5 exact native LG/SS/DS combat',
+ get contact(){return {cardCursor:cp28Card,targetCursor:cp28Target,padConnected:cp28PadIndex!==null}},
+ get state(){return {turn:state.turn,phase:state.phase,energy:state.energy,drive:state.drive,
+ selectedCard,selectedTarget,
+ hand:state.hand.map(c=>({id:c.id,cost:c.cost,kind:c.kind})),
+ legal:selectedCard!==null?legalTargets(state.hand[selectedCard]):[],
+ player:state.player.map(u=>u?.id||null),
+ core:[state.playerCore,state.cpuCore],
+ trace:state.trace.slice(0,8).map(e=>({body:e.body,text:e.text}))}}
+});
+
+/* ===== cardBORED v0.5 · HOUSE DECKS / PRESSURE BOARDS ===== */
+document.title='cardBORED v0.5 — House Decks & Pressure Boards';
+const brandTitle=document.querySelector('.brand h1,.brand strong');if(brandTitle)brandTitle.textContent='cardBORED v0.5';
+const CB5_KEY='JM_CARDBORED_HOUSE_BOARD_v0_5';
+const CB5_HOUSES=[
+ {id:'RUSH',name:'Rush House',cards:['runner','charge','runner'],line:'Goers arrive early and force the formation to answer.',startEnergy:1,startDrive:0},
+ {id:'BASTION',name:'Bastion House',cards:['guard','brace','anchor'],line:'Build bodies that refuse the first bad answer.',core:2,startEnergy:0},
+ {id:'SWITCH',name:'Switch House',cards:['switch','sidestep','lens'],line:'Reroute shape until the opponent is fighting the wrong formation.',startDrive:1},
+ {id:'CHAOS',name:'Hook House',cards:['hook','jam','oneStone'],line:'Disrupt, pull and make clean rows impossible.',startEnergy:0}
+];
+const CB5_BOARDS=[
+ {id:'HOUSE',name:'House Floor',line:'Original v0.4 pressure law.',turns:10,core:15,energy:2,maxEnergy:5,drive:0},
+ {id:'NARROW',name:'Narrow Gate',line:'Short core totals; Drive arrives faster.',turns:9,core:13,energy:2,maxEnergy:5,drive:1},
+ {id:'LONG',name:'Long Wall',line:'Bigger cores and two extra turns reward formation depth.',turns:12,core:18,energy:2,maxEnergy:6,drive:0},
+ {id:'HOT',name:'Hot Floor',line:'More opening energy, less room for mistakes.',turns:10,core:12,energy:3,maxEnergy:5,drive:0}
+];
+let CB5=(()=>{try{const x=JSON.parse(localStorage.getItem(CB5_KEY)||'null');if(x&&CB5_HOUSES.some(h=>h.id===x.house)&&CB5_BOARDS.some(b=>b.id===x.board)&&Number.isSafeInteger(x.wins)&&Number.isSafeInteger(x.runs)&&x.wins>=0&&x.runs>=x.wins)return x}catch{}return{house:'RUSH',board:'HOUSE',wins:0,runs:0}})();let cb5Draft={...CB5};
+const cb5House=()=>CB5_HOUSES.find(x=>x.id===CB5.house)||CB5_HOUSES[0],cb5Board=()=>CB5_BOARDS.find(x=>x.id===CB5.board)||CB5_BOARDS[0];
+function cb5Save(){try{localStorage.setItem(CB5_KEY,JSON.stringify(CB5))}catch{}}
+function cb5Card(id){return cards.find(c=>c.id===id)}
+function cb5Apply(){if(!state)return;const h=cb5House(),b=cb5Board();state.maxTurns=b.turns;state.playerCore=b.core+(h.core||0);state.cpuCore=b.core;state.energy=Math.min(b.maxEnergy,b.energy+(h.startEnergy||0));state.maxEnergy=b.maxEnergy;state.drive=Math.max(state.drive,b.drive||0,h.startDrive||0);for(const id of h.cards){const c=cb5Card(id);if(c)state.playerDeck.unshift({...c})}state.trace.unshift({body:'HOUSE',text:`${h.name} enters ${b.name}: ${h.line}`});state.lastTicker={body:'HOUSE',text:`${h.name.toUpperCase()} · ${b.name.toUpperCase()}`};state.jmHouse=h.id;state.jmBoard=b.id;}
+const cb5StartBase=start;start=function(){cb5StartBase();cb5Apply();CP28_fixOpening();render();cb5Badge()};
+const cb5Finish=finishByCore;finishByCore=function(...args){const before=state?.result,r=cb5Finish.apply(this,args);if(state?.result&&!before&&!state.jmGrowthRecorded){state.jmGrowthRecorded=true;CB5.runs++;if(String(state.result).toLowerCase().includes('win')||state.playerCore>state.cpuCore)CB5.wins++;cb5Save();cb5Badge()}return r};
+const cb5Style=document.createElement('style');cb5Style.textContent=`#jmCB5Btn{min-width:62px}.jmCB5Overlay{position:fixed;inset:0;z-index:90;background:#050817ed;display:grid;place-items:center;padding:14px}.jmCB5Overlay[hidden]{display:none}.jmCB5Panel{width:min(840px,100%);max-height:92dvh;overflow:auto;background:#0d1425;border:1px solid #715dff77;border-radius:22px;padding:14px}.jmCB5Head{display:flex;justify-content:space-between;gap:10px}.jmCB5Head h2{margin:0}.jmCB5Close{border:1px solid #59627f;background:#111a2d;color:#fff;border-radius:10px;padding:8px 12px}.jmCB5Grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:10px 0}.jmCB5Card{border:1px solid #344367;background:#101a31;color:#fff;border-radius:14px;text-align:left;padding:11px}.jmCB5Card.active{border-color:#ffe25f;box-shadow:0 0 22px #ffe25f22}.jmCB5Card b,.jmCB5Card small,.jmCB5Card em{display:block}.jmCB5Card small{color:#b7c2db;margin-top:6px;line-height:1.35}.jmCB5Card em{font-style:normal;color:#63e8ff;margin-top:7px;font-size:.65rem}.jmCB5Badge{position:fixed;right:10px;top:76px;z-index:8;border:1px solid #8b79ff55;background:#080e1ce6;border-radius:9px;padding:5px 7px;font-size:.55rem;color:#d8dcff;pointer-events:none}`;document.head.appendChild(cb5Style);
+const headerButtons=document.querySelector('.header-actions,.head-actions,.top-actions')||document.querySelector('header');const cb5Btn=document.createElement('button');cb5Btn.id='jmCB5Btn';cb5Btn.className='iconbtn';cb5Btn.textContent='HOUSE';headerButtons?.appendChild(cb5Btn);
+const cb5Ov=document.createElement('div');cb5Ov.className='jmCB5Overlay';cb5Ov.hidden=true;cb5Ov.innerHTML=`<div class="jmCB5Panel"><div class="jmCB5Head"><div><h2>HOUSE DECKS</h2><p>Doctrine changes your draw pressure. Board changes the match envelope.</p></div><button class="jmCB5Close">RETURN</button></div><h3>HOUSE</h3><div class="jmCB5Grid" id="jmCB5Houses"></div><h3>PRESSURE BOARD</h3><div class="jmCB5Grid" id="jmCB5Boards"></div><button class="bigbutton" id="jmCB5Apply">APPLY & RESET DUEL</button></div>`;document.body.appendChild(cb5Ov);
+const cb5BadgeEl=document.createElement('div');cb5BadgeEl.className='jmCB5Badge';document.querySelector('.app').insertBefore(cb5BadgeEl,$('#arena'));
+function cb5Badge(){if(cb5BadgeEl)cb5BadgeEl.textContent=`${cb5House().name.toUpperCase()} · ${cb5Board().name.toUpperCase()} · ${CB5.wins}W/${CB5.runs}`}
+function cb5Menu(){for(const [root,list,key] of [[cb5Ov.querySelector('#jmCB5Houses'),CB5_HOUSES,'house'],[cb5Ov.querySelector('#jmCB5Boards'),CB5_BOARDS,'board']]){root.innerHTML='';for(const x of list){const b=document.createElement('button');b.className='jmCB5Card'+(cb5Draft[key]===x.id?' active':'');b.innerHTML=`<b>${x.name}</b><small>${x.line}</small><em>${key==='house'?x.cards.join(' · '):`${x.turns} turns · Core ${x.core} · Energy ${x.energy}`}</em>`;b.onclick=()=>{cb5Draft[key]=x.id;cb5Menu()};root.appendChild(b)}}}
+cb5Btn.onclick=()=>{cb5Draft={...CB5};cb5Menu();cb5Ov.hidden=false};cb5Ov.querySelector('.jmCB5Close').onclick=()=>cb5Ov.hidden=true;cb5Ov.querySelector('#jmCB5Apply').onclick=()=>{cb5Ov.hidden=true;CB5.house=cb5Draft.house;CB5.board=cb5Draft.board;cb5Save();start();toast(`${cb5House().name} on ${cb5Board().name}`)};cb5Ov.addEventListener('pointerdown',e=>{if(e.target===cb5Ov)cb5Ov.hidden=true});
+cb5Apply();CP28_fixOpening();render();cb5Badge();
+window.JM_CARDBORED_CP29=Object.freeze({get snapshot(){return JSON.parse(JSON.stringify({turn:state.turn,maxTurns:state.maxTurns,phase:state.phase,energy:state.energy,drive:state.drive,core:[state.playerCore,state.cpuCore],house:state.jmHouse,board:state.jmBoard,result:state.result,hand:state.hand.map(c=>({id:c.id,cost:c.cost,kind:c.kind,legal:legalTargets(c)})),player:state.player,cpu:state.cpu,trace:state.trace,selectedCard,selectedTarget,profile:CB5}))}});
+window.JM_CARDBORED_V05=Object.freeze({parent:'v0.4 Drive & Pressure Formation — FROZEN',houses:CB5_HOUSES.map(x=>x.id),boards:CB5_BOARDS.map(x=>x.id),status:'FORWARD_DESCENDANT_DEVICE_DING_OPEN'});
+
+})();
+</script>
+</body>
+</html>

@@ -36,7 +36,7 @@ has(html,'puka-v08.css','v0.8 material layer not mounted');
 has(html,'puka-v08-academy.css','v0.8 Academy environment not mounted');
 has(html,'puka-v07.css','v0.7 world styling not mounted');
 has(html,'puka-world-v07.js','v0.7 world organ not mounted');
-has(sw,"jm-puka-v17a-r2",'current service worker cache version not bumped');
+has(sw,"jm-puka-v17a-r2b",'current service worker cache version not bumped');
 has(sw,'puka-v11.css','v0.11 conformance style not cached');
 has(sw,'puka-v12.css','v0.12 full-table style not cached');
 has(sw,'puka-v13.css','v0.13 Deep House style not cached');

@@ -19,7 +19,7 @@ has(html,'puka-read-lab-v01.js','Declared Read Lab must remain mounted over inhe
 has(html,'puka-read-calibration-v01.js','Counterread calibration must remain mounted over inherited living table');
 has(html,'puka-living-table-v10.js','living-table JS not mounted');
 has(html,'data-board-count="0"','visible board-count dataset seed missing');
-has(sw,'jm-puka-v17a-r2','current cache marker missing');
+has(sw,'jm-puka-v17a-r2b','current cache marker missing');
 for(const item of ['puka-v10.css','puka-v11.css','puka-v12.css','puka-v13.css','puka-table-read-v02.css','puka-human-game-v02.js','puka-read-lab-v01.js','puka-read-calibration-v01.js','puka-living-table-v10.js','puka-chip-column-v10.svg']) has(sw,item,`${item} not cached`);
 
 has(living,"label?.querySelector('span')",'player chip mass must derive from visible player label');

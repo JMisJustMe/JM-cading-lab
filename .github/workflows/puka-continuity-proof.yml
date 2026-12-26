@@ -40,7 +40,7 @@ jobs:
           grep -Fq '"id":"./00_OPEN_FIRST.html"' games-beyond/puka/manifest.webmanifest
           grep -Fq '"start_url":"./00_OPEN_FIRST.html"' games-beyond/puka/manifest.webmanifest
           grep -Fq '"scope":"./"' games-beyond/puka/manifest.webmanifest
-          grep -Fq "const CACHE='jm-puka-v17a-r2'" games-beyond/puka/sw.js
+          grep -Fq "const CACHE='jm-puka-v17a-r2b'" games-beyond/puka/sw.js
           grep -Fq "'jm-puka-v12a'" games-beyond/puka/puka-ui.js
           grep -Fq "location.replace('./00_OPEN_FIRST.html'+location.search+location.hash)" games-beyond/puka/index.html
           grep -Fq 'BODY EVOLVES -> DOOR STAYS -> STATE RETURNS.' games-beyond/puka/PUKA_CONTINUITY_CROWN_READINESS_v1.0.md
@@ -89,7 +89,7 @@ jobs:
             ('00_OPEN_FIRST.html','PUKA v0.17A'),
             ('manifest.webmanifest','"id":"./00_OPEN_FIRST.html"'),
             ('manifest.webmanifest','"start_url":"./00_OPEN_FIRST.html"'),
-            ('sw.js',"const CACHE='jm-puka-v17a-r2'"),
+            ('sw.js',"const CACHE='jm-puka-v17a-r2b'"),
             ('puka-ui.js',"'jm-puka-v12a'"),
             ('PUKA_CONTINUITY_CROWN_READINESS_v1.0.md','BODY EVOLVES -> DOOR STAYS -> STATE RETURNS.')
           ]
@@ -129,7 +129,7 @@ jobs:
             'pwa_identity':'./00_OPEN_FIRST.html',
             'pwa_scope':'./',
             'stable_primary_store':'jm-puka-v12a',
-            'current_service_worker_cache':'jm-puka-v17a-r2',
+            'current_service_worker_cache':'jm-puka-v17a-r2b',
             'canonical_redirect_query_hash_continuity':'PASS',
             'pwa_identity_scope':'PASS',
             'service_worker_scope':'PASS',

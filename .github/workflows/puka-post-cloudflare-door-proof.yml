@@ -39,7 +39,7 @@ jobs:
               ('/00_OPEN_FIRST.html', 'puka-pattern-window-v01.js'),
               ('/00_OPEN_FIRST.html', 'puka-pattern-window-v01.css'),
               ('/registry.json', 'JM.PUKA.Room/0.17A'),
-              ('/sw.js', 'jm-puka-v17a-r2'),
+              ('/sw.js', 'jm-puka-v17a-r2b'),
           ]
           run = os.environ.get('GITHUB_RUN_ID', 'manual')
           pending = checks[:]

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 const door='puka/00_OPEN_FIRST.html';
-const CURRENT_CACHE='jm-puka-v17a-r2';
+const CURRENT_CACHE='jm-puka-v17a-r2b';
 const STATE_STORE='jm-puka-v12a';
 
 function collectRuntimeErrors(page){

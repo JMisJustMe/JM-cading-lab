@@ -43,7 +43,7 @@ assert(css.includes('.raise-tray'),'raise tray presentation missing');
 assert(css.includes('.raise-size{min-width:44px;min-height:44px}'),'v0.12 raise contact floor missing');
 assert(css.includes('.mastery')&&css.includes('.hand-review'),'quiet mastery/review bodies missing');
 
-assert(sw.includes("const CACHE='jm-puka-v17a-r2'"),'service worker cache must advance with current descendant');
+assert(sw.includes("const CACHE='jm-puka-v17a-r2b'"),'service worker cache must advance with current descendant');
 assert(sw.includes("'./puka-v12.css'"),'v0.12A presentation layer must remain cached');
 assert(sw.includes("'./puka-v13.css'"),'v0.13A presentation layer must remain cached');
 assert(sw.includes("'./puka-human-game-v02.js'"),'v0.14 Human Game reasoning organ must remain cached');

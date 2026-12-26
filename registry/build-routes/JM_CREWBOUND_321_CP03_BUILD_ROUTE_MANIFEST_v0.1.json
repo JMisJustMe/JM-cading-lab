@@ -1,0 +1,498 @@
+{
+  "schema": "jm.build-route-manifest/0.1",
+  "manifest": "JM Build Route Manifest v0.1 \u2014 AUTOMATIC INTAKE",
+  "instantiation_mode": "prospective-live-route",
+  "created_for": {
+    "body": "CREWBOUND 3+2+1 CP03 Command Field",
+    "body_type": "Existing independent public game command field contact upgrade",
+    "intended_destination": "Original Games & Beyond CREWBOUND 3+2+1 canonical route and existing separate catalogue button",
+    "body_path": "games-beyond/crewbound-321/index.html"
+  },
+  "authority": {
+    "repository": "JMisJustMe/JM-cading-lab",
+    "work_pr": 826,
+    "head_branch": "jm/crewbound-321-cp03-command-field-20261226",
+    "intake_generated": true,
+    "authority_rule": "This intake records repository evidence; it does not elevate recovery candidates into source/donor authority."
+  },
+  "foundation": {
+    "estate_recovery": {
+      "state": "PASS",
+      "query_terms": [
+        "crewbound",
+        "cp03",
+        "command",
+        "field",
+        "existing",
+        "independent",
+        "public",
+        "game",
+        "contact",
+        "upgrade",
+        "games",
+        "beyond",
+        "index",
+        "html",
+        "cp02"
+      ],
+      "candidate_count": 25,
+      "route_manifest_candidates": [
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_GAMES_BEYOND_PUBLIC_PLAY_UPGRADES_20261226_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "Games & Beyond \u2014 Living Arena Action CP17 R2 and JM Card Duel CP08 R4",
+          "score": 13,
+          "matched_terms": [
+            "crewbound",
+            "cp03",
+            "field",
+            "existing",
+            "independent",
+            "public",
+            "game",
+            "contact",
+            "upgrade",
+            "games",
+            "beyond",
+            "index",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_128_HAND_FOOTBALL_V08_R2_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "128 Hand Football v0.8 R2",
+          "score": 12,
+          "matched_terms": [
+            "crewbound",
+            "field",
+            "existing",
+            "independent",
+            "public",
+            "game",
+            "contact",
+            "upgrade",
+            "games",
+            "beyond",
+            "index",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_CREWBOUND_321_CP01_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "JM CREWBOUND 3+2+1 CP01 Living Orders",
+          "score": 12,
+          "matched_terms": [
+            "crewbound",
+            "cp03",
+            "existing",
+            "independent",
+            "public",
+            "game",
+            "contact",
+            "games",
+            "beyond",
+            "index",
+            "html",
+            "cp02"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_PUKA_V017A_R2_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "PUKA v0.17A R2",
+          "score": 12,
+          "matched_terms": [
+            "crewbound",
+            "field",
+            "existing",
+            "independent",
+            "public",
+            "game",
+            "contact",
+            "upgrade",
+            "games",
+            "beyond",
+            "index",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_BONEWAKE_ARENA_V113_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "HUMANIMALS BONEWAKE Arena Estate Standard v1.13",
+          "score": 11,
+          "matched_terms": [
+            "crewbound",
+            "existing",
+            "independent",
+            "public",
+            "game",
+            "contact",
+            "upgrade",
+            "games",
+            "beyond",
+            "index",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_PUKA_V017A_R2B_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "PUKA v0.17A R2b",
+          "score": 11,
+          "matched_terms": [
+            "crewbound",
+            "existing",
+            "independent",
+            "public",
+            "game",
+            "contact",
+            "upgrade",
+            "games",
+            "beyond",
+            "index",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_ROUTEBREAK_V100_R2_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "ROUTEBREAK: Crown Relay v1.0.0 R2",
+          "score": 11,
+          "matched_terms": [
+            "crewbound",
+            "existing",
+            "independent",
+            "public",
+            "game",
+            "contact",
+            "upgrade",
+            "games",
+            "beyond",
+            "index",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_GAMES_BEYOND_PUBLIC_PLAY_UPGRADES_20261225_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "Games & Beyond \u2014 19 December 25 public browser-play carriers",
+          "score": 10,
+          "matched_terms": [
+            "crewbound",
+            "cp03",
+            "existing",
+            "independent",
+            "public",
+            "game",
+            "contact",
+            "games",
+            "beyond",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_API_V1_1_RECONCILIATION_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "JM API v1.1 \u2014 guarded contact entrance over independent existing API bodies",
+          "score": 9,
+          "matched_terms": [
+            "cp03",
+            "command",
+            "existing",
+            "independent",
+            "public",
+            "contact",
+            "index",
+            "html",
+            "cp02"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_GAME_ORIGINAL_SOURCE_VAULT_RECOVERY_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "JM GameCore v0.2I-A and JM Drag Aim v0.9.8.2 historical source ancestors",
+          "score": 7,
+          "matched_terms": [
+            "existing",
+            "independent",
+            "game",
+            "games",
+            "beyond",
+            "index",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        }
+      ],
+      "tracked_body_candidates": [
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/crewbound-321/deliveries/CREWBOUND_CP02_CAST.html",
+          "score": 6,
+          "matched_terms": [
+            "crewbound",
+            "game",
+            "games",
+            "beyond",
+            "html",
+            "cp02"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/crewbound-321/deliveries/CREWBOUND_CP02_PLAY.html",
+          "score": 6,
+          "matched_terms": [
+            "crewbound",
+            "game",
+            "games",
+            "beyond",
+            "html",
+            "cp02"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/updates/20261225/crewbound-arena/index.html",
+          "score": 6,
+          "matched_terms": [
+            "crewbound",
+            "game",
+            "games",
+            "beyond",
+            "index",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/updates/20261225/living-field-realisation/index.html",
+          "score": 6,
+          "matched_terms": [
+            "field",
+            "game",
+            "games",
+            "beyond",
+            "index",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/archive/v0-2/index.html",
+          "score": 5,
+          "matched_terms": [
+            "game",
+            "games",
+            "beyond",
+            "index",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/bonewake/index.html",
+          "score": 5,
+          "matched_terms": [
+            "game",
+            "games",
+            "beyond",
+            "index",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/crewbound-321/CP02_UNIQUE_CAST_AUTHORITY.md",
+          "score": 5,
+          "matched_terms": [
+            "crewbound",
+            "game",
+            "games",
+            "beyond",
+            "cp02"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/crewbound-321/cast.html",
+          "score": 5,
+          "matched_terms": [
+            "crewbound",
+            "game",
+            "games",
+            "beyond",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/index.html",
+          "score": 5,
+          "matched_terms": [
+            "game",
+            "games",
+            "beyond",
+            "index",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/kicshift/index.html",
+          "score": 5,
+          "matched_terms": [
+            "game",
+            "games",
+            "beyond",
+            "index",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/puka/PUBLIC_CONTACT_RECEIPT.json",
+          "score": 5,
+          "matched_terms": [
+            "public",
+            "game",
+            "contact",
+            "games",
+            "beyond"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/puka/index.html",
+          "score": 5,
+          "matched_terms": [
+            "game",
+            "games",
+            "beyond",
+            "index",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/recent-direction/index.html",
+          "score": 5,
+          "matched_terms": [
+            "game",
+            "games",
+            "beyond",
+            "index",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/routeos/index.html",
+          "score": 5,
+          "matched_terms": [
+            "game",
+            "games",
+            "beyond",
+            "index",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/routeos/runtime/index.html",
+          "score": 5,
+          "matched_terms": [
+            "game",
+            "games",
+            "beyond",
+            "index",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        }
+      ],
+      "candidate_rule": "Candidates are evidence for recovery/search only. They are not donor, authority, reuse or crown claims until explicitly resolved."
+    },
+    "recovery_decision": "Recover exact public CP02 at fc01ba4; preserve simulation, cast, gallery, art, roster, CP02 single-file downloads and separate Arena",
+    "selected_donors": [
+      "Exact original CP02 simulation roster cast art and existing owner delivery, no merged identity"
+    ]
+  },
+  "exact_stack": {
+    "state": "RESOLVED",
+    "declared_stack": [
+      "Original HTML CSS native canvas JavaScript simulation; generic input contact patterns proven in ROUTEBREAK R2"
+    ],
+    "rule": "Declare actual JM coding bodies, building bodies/apps/tools, runtime/host and relevant surfaces; do not fill for ceremony."
+  },
+  "true_gaps": {
+    "state": "RESOLVED",
+    "remaining_capability_gap": "Fit full board and reachable native controls, explicit projected paired destinations, cooldown readiness, touch cancellation and standard keyboard/controller continuity; no new engine or identity",
+    "new_capability_creation_authorized": false,
+    "authorization_rule": "Build execution authorization is separate from new-capability creation authorization. New capability creation must be explicitly requested after the gap survives recovery."
+  },
+  "proof_lanes": {
+    "estate_recovery_scan": {
+      "state": "PASS",
+      "meaning": "Current tracked Estate and Build Route Manifests were searched using the recorded query terms."
+    },
+    "stack_selection": {
+      "state": "PASS"
+    },
+    "gap_test": {
+      "state": "PASS"
+    },
+    "runtime_or_contact": {
+      "state": "NOT_CLAIMED"
+    }
+  },
+  "host_and_surfaces": {
+    "requested_surfaces": [
+      "Existing independently playable public game only"
+    ],
+    "state": "RESOLVED"
+  },
+  "escalation": {
+    "manual_user_contact": "Only when native built-ins/evidence are insufficient or target contact itself must be proven.",
+    "failure_route": "FAIL LOCAL -> CONTAIN -> TRACE -> RECOVER -> CORRECT RESPONSIBLE ORGAN FORWARD -> RETEST AFFECTED GATE"
+  },
+  "state": {
+    "route": "AUTHORIZED_TO_BUILD",
+    "build_authorized_by_manifest": true,
+    "runtime": "NOT CLAIMED",
+    "contact": "NOT CLAIMED",
+    "crown": "NOT EARNED"
+  },
+  "next_route": {
+    "step": "Proceed with the declared stack and gap through JM Default Execution Body; native built-ins remain authoritative."
+  },
+  "manifest_proof": {
+    "result": "ROUTE AUTHORIZATION PASS \u2014 Estate recovery evidence was recorded and the stack/gap route was explicitly resolved. This is not runtime/contact/crown proof."
+  }
+}

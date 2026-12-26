@@ -53,7 +53,7 @@ jobs:
           grep -Fq 'puka-pattern-window-v01.js' 00_OPEN_FIRST.html
           grep -Fq 'JM.PUKA.Room/0.17A' registry.json
           grep -Fq 'A PATTERN MAY EARN ATTENTION. CONTRADICTION KEEPS IT CORRIGIBLE.' registry.json
-          grep -Fq "const CACHE='jm-puka-v17a-r2'" sw.js
+          grep -Fq "const CACHE='jm-puka-v17a-r2b'" sw.js
           grep -Fq 'puka-pattern-window-v01.js' sw.js
           grep -Fq 'puka-pattern-window-v01.css' sw.js
           grep -Fq 'PATTERN != PROOF' puka-pattern-window-v01.js
@@ -132,7 +132,7 @@ jobs:
             ('puka-pattern-window-v01.css','min-height:44px'),
             ('registry.json','JM.PUKA.Room/0.17A'),
             ('registry.json','Pattern != proof'),
-            ('sw.js',"const CACHE='jm-puka-v17a-r2'"),
+            ('sw.js',"const CACHE='jm-puka-v17a-r2b'"),
             ('manifest.webmanifest','"id":"./00_OPEN_FIRST.html"')
           ]
           run=os.environ.get('GITHUB_RUN_ID','manual')

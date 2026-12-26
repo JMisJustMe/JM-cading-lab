@@ -1,0 +1,451 @@
+{
+  "schema": "jm.build-route-manifest/0.1",
+  "manifest": "JM Build Route Manifest v0.1 \u2014 AUTOMATIC INTAKE",
+  "instantiation_mode": "prospective-live-route",
+  "created_for": {
+    "body": "PUKA v0.17A R2b",
+    "body_type": "Existing public game compact layout correction",
+    "intended_destination": "Existing Games & Beyond canonical public PUKA route",
+    "body_path": "games-beyond/puka/00_OPEN_FIRST.html"
+  },
+  "authority": {
+    "repository": "JMisJustMe/JM-cading-lab",
+    "work_pr": 823,
+    "head_branch": "fix/puka-r2b-compact-input-contact-20261226",
+    "intake_generated": true,
+    "authority_rule": "This intake records repository evidence; it does not elevate recovery candidates into source/donor authority."
+  },
+  "foundation": {
+    "estate_recovery": {
+      "state": "PASS",
+      "query_terms": [
+        "puka",
+        "17a",
+        "r2b",
+        "existing",
+        "public",
+        "game",
+        "compact",
+        "layout",
+        "correction",
+        "games",
+        "beyond",
+        "open",
+        "first",
+        "html"
+      ],
+      "candidate_count": 25,
+      "route_manifest_candidates": [
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_CREWBOUND_321_CP01_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "JM CREWBOUND 3+2+1 CP01 Living Orders",
+          "score": 10,
+          "matched_terms": [
+            "puka",
+            "17a",
+            "existing",
+            "public",
+            "game",
+            "games",
+            "beyond",
+            "open",
+            "first",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_BONEWAKE_ARENA_V113_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "HUMANIMALS BONEWAKE Arena Estate Standard v1.13",
+          "score": 9,
+          "matched_terms": [
+            "puka",
+            "existing",
+            "public",
+            "game",
+            "games",
+            "beyond",
+            "open",
+            "first",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_PUKA_V017A_R2_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "PUKA v0.17A R2",
+          "score": 9,
+          "matched_terms": [
+            "puka",
+            "17a",
+            "existing",
+            "public",
+            "game",
+            "games",
+            "beyond",
+            "first",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_GAMES_BEYOND_PUBLIC_PLAY_UPGRADES_20261226_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "Games & Beyond \u2014 Living Arena Action CP17 R2 and JM Card Duel CP08 R4",
+          "score": 8,
+          "matched_terms": [
+            "existing",
+            "public",
+            "game",
+            "games",
+            "beyond",
+            "open",
+            "first",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_HISTORICAL_5_DELIVERY_COMPANIONS_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "JM GameCore v0.2I-A, JM3232 Unified Browser v1.0, JM AI Lab v2.0",
+          "score": 8,
+          "matched_terms": [
+            "existing",
+            "public",
+            "game",
+            "games",
+            "beyond",
+            "open",
+            "first",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_GAMES_BEYOND_PUBLIC_PLAY_UPGRADES_20261225_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "Games & Beyond \u2014 19 December 25 public browser-play carriers",
+          "score": 7,
+          "matched_terms": [
+            "existing",
+            "public",
+            "game",
+            "games",
+            "beyond",
+            "first",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_API_V1_1_RECONCILIATION_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "JM API v1.1 \u2014 guarded contact entrance over independent existing API bodies",
+          "score": 5,
+          "matched_terms": [
+            "existing",
+            "public",
+            "open",
+            "first",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_CHATGPT_HOST_ADAPTER_v0.1.1_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "JM ChatGPT Host Adapter v0.1.1 \u2014 Recovery-First Graft",
+          "score": 5,
+          "matched_terms": [
+            "existing",
+            "game",
+            "open",
+            "first",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_GAME_ORIGINAL_SOURCE_VAULT_RECOVERY_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "JM GameCore v0.2I-A and JM Drag Aim v0.9.8.2 historical source ancestors",
+          "score": 5,
+          "matched_terms": [
+            "existing",
+            "game",
+            "games",
+            "beyond",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_ESTATE_LIVE_REGISTRY_APP_v0.2_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "JM Estate Live Registry App v0.2 \u2014 Native Circulation",
+          "score": 4,
+          "matched_terms": [
+            "existing",
+            "game",
+            "first",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        }
+      ],
+      "tracked_body_candidates": [
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/bodies/source_vault/OPEN_FIRST_JMGAMECORE_v0_2I_A_CORRECTED_THREE_GAME_INTEGRATION.html",
+          "score": 6,
+          "matched_terms": [
+            "game",
+            "games",
+            "beyond",
+            "open",
+            "first",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/bonewake/00_OPEN_FIRST.html",
+          "score": 6,
+          "matched_terms": [
+            "game",
+            "games",
+            "beyond",
+            "open",
+            "first",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/generation-packs/unity/JMAdvancedGenerator/README_OPEN_FIRST.md",
+          "score": 5,
+          "matched_terms": [
+            "game",
+            "games",
+            "beyond",
+            "open",
+            "first"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/puka/PUBLIC_CONTACT_RECEIPT.json",
+          "score": 5,
+          "matched_terms": [
+            "puka",
+            "public",
+            "game",
+            "games",
+            "beyond"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/puka/PUKA_CURRENT_HEAD_SAVE_RECEIPT_2026-09-05_v0.17A.md",
+          "score": 5,
+          "matched_terms": [
+            "puka",
+            "17a",
+            "game",
+            "games",
+            "beyond"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/puka/PUKA_v0.17A_FLAZ_RECEIPT_2026-09-05.md",
+          "score": 5,
+          "matched_terms": [
+            "puka",
+            "17a",
+            "game",
+            "games",
+            "beyond"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/puka/human-game/PUKA_HUMAN_GAME_PATTERN_WINDOW_v0.17A.md",
+          "score": 5,
+          "matched_terms": [
+            "puka",
+            "17a",
+            "game",
+            "games",
+            "beyond"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/puka/index.html",
+          "score": 5,
+          "matched_terms": [
+            "puka",
+            "game",
+            "games",
+            "beyond",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/puka/puka-layout.test.js",
+          "score": 5,
+          "matched_terms": [
+            "puka",
+            "game",
+            "layout",
+            "games",
+            "beyond"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/CURRENT_BEST_PUBLIC_REFRESH_2026-09-13.md",
+          "score": 4,
+          "matched_terms": [
+            "public",
+            "game",
+            "games",
+            "beyond"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/OWNER_ACCESS_FIRST_v1.md",
+          "score": 4,
+          "matched_terms": [
+            "game",
+            "games",
+            "beyond",
+            "first"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/all-games.html",
+          "score": 4,
+          "matched_terms": [
+            "game",
+            "games",
+            "beyond",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/archive/v0-2/index.html",
+          "score": 4,
+          "matched_terms": [
+            "game",
+            "games",
+            "beyond",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/bodies/aiming-run-v0-1a.html",
+          "score": 4,
+          "matched_terms": [
+            "game",
+            "games",
+            "beyond",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/bodies/drag-aim-loop-kernel-v0-9-9.html",
+          "score": 4,
+          "matched_terms": [
+            "game",
+            "games",
+            "beyond",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        }
+      ],
+      "candidate_rule": "Candidates are evidence for recovery/search only. They are not donor, authority, reuse or crown claims until explicitly resolved."
+    },
+    "recovery_decision": "Retain exact native rule engine and R2 input; bound hint width, restore registry format, invalidate old cache",
+    "selected_donors": [
+      "Existing PUKA R2 input hint and original responsive layouts"
+    ]
+  },
+  "exact_stack": {
+    "state": "RESOLVED",
+    "declared_stack": [
+      "CSS plus existing scoped PWA service worker"
+    ],
+    "rule": "Declare actual JM coding bodies, building bodies/apps/tools, runtime/host and relevant surfaces; do not fill for ceremony."
+  },
+  "true_gaps": {
+    "state": "RESOLVED",
+    "remaining_capability_gap": "Post-release compact viewport overflow and byte-format carrier proof",
+    "new_capability_creation_authorized": false,
+    "authorization_rule": "Build execution authorization is separate from new-capability creation authorization. New capability creation must be explicitly requested after the gap survives recovery."
+  },
+  "proof_lanes": {
+    "estate_recovery_scan": {
+      "state": "PASS",
+      "meaning": "Current tracked Estate and Build Route Manifests were searched using the recorded query terms."
+    },
+    "stack_selection": {
+      "state": "PASS"
+    },
+    "gap_test": {
+      "state": "PASS"
+    },
+    "runtime_or_contact": {
+      "state": "NOT_CLAIMED"
+    }
+  },
+  "host_and_surfaces": {
+    "requested_surfaces": [
+      "Existing canonical PUKA page"
+    ],
+    "state": "RESOLVED"
+  },
+  "escalation": {
+    "manual_user_contact": "Only when native built-ins/evidence are insufficient or target contact itself must be proven.",
+    "failure_route": "FAIL LOCAL -> CONTAIN -> TRACE -> RECOVER -> CORRECT RESPONSIBLE ORGAN FORWARD -> RETEST AFFECTED GATE"
+  },
+  "state": {
+    "route": "AUTHORIZED_TO_BUILD",
+    "build_authorized_by_manifest": true,
+    "runtime": "NOT CLAIMED",
+    "contact": "NOT CLAIMED",
+    "crown": "NOT EARNED"
+  },
+  "next_route": {
+    "step": "Proceed with the declared stack and gap through JM Default Execution Body; native built-ins remain authoritative."
+  },
+  "manifest_proof": {
+    "result": "ROUTE AUTHORIZATION PASS \u2014 Estate recovery evidence was recorded and the stack/gap route was explicitly resolved. This is not runtime/contact/crown proof."
+  }
+}

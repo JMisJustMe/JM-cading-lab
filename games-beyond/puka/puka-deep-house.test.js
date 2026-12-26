@@ -29,7 +29,7 @@ must(js.includes('root.dataset.fieldContact'),'direct field contact state is exp
 must(!/\bPUKA\s*\./.test(js),'Deep House organ does not access PUKA game authority');
 must(!/localStorage|sessionStorage|indexedDB/i.test(js),'Deep House organ does not read persistence authority');
 must(!/players\.ai|houseHole|hidden hole|deck\b/i.test(js),'Deep House organ does not inspect hidden poker state');
-must(sw.includes("const CACHE='jm-puka-v17a-r2'"),'service-worker cache advances with current v0.17A descendant');
+must(sw.includes("const CACHE='jm-puka-v17a-r2b'"),'service-worker cache advances with current v0.17A descendant');
 must(sw.includes('./puka-v13.css')&&sw.includes('./puka-deep-house-v13.js')&&sw.includes('./assets/puka-deep-house-lattice-v13.svg'),'v0.13 Deep House body remains offline-cached');
 must(registry.schema==='JM.PUKA.Room/0.17A','registry advances to current v0.17A descendant');
 must(registry.status==='STAGE_BODY_NOT_CROWNED','automated convergence does not self-crown');

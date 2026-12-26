@@ -66,7 +66,7 @@ has(deep,'root.dataset.fieldContact','Deep House direct field-contact marker mis
 
 has(ui,"const hideAI=!s.ended||s.endReason==='fold'",'folded hands must not reveal House cards in presentation');
 has(ui,'function tableReadInput()','Human Game visible-action packet builder missing');
-has(sw,"jm-puka-v17a-r2",'v0.17 service-worker cache marker missing');
+has(sw,"jm-puka-v17a-r2b",'v0.17 service-worker cache marker missing');
 for(const marker of ['puka-v11.css','puka-v12.css','puka-v13.css','puka-deep-house-v13.js','puka-table-read-v02.css','puka-human-game-v02.js','puka-read-lab-v01.js','puka-read-calibration-v01.js','puka-pattern-window-v01.js','puka-pattern-window-v01.css']) has(sw,marker,`offline carrier missing: ${marker}`);
 has(registry,'JM.PUKA.Room/0.17A','v0.17 registry schema missing');
 has(registry,'Pattern != proof of motive','Human Game pattern/motive boundary missing');

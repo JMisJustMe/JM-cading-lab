@@ -1,7 +1,7 @@
 {
   "schema": "jm.games-beyond.public-upgrades/1",
   "date": "2026-12-26",
-  "boundary": "Two independent browser-tested public play carriers. Private sources, archives and native APKs are not published. Physical owner acceptance remains separate.",
+  "boundary": "Three independent browser-tested public play carriers. Private sources, archives and native APKs are not published. Physical owner acceptance remains separate.",
   "entries": [
     {
       "catalogue_name": "Living Arena Action",
@@ -34,6 +34,23 @@
           "path": "games-beyond/updates/20261226/living-arena-duel/JM_CARD_DUEL_CP08_R4.html",
           "bytes": 162424,
           "sha256": "42b1e2ee88da03185323ef739782b8c902a0947b771e8cb438c8179ddfac4fa7"
+        }
+      ]
+    },
+    {
+      "catalogue_name": "128 Hand Football",
+      "title": "128 Hand Football",
+      "version": "v0.8 R2",
+      "url": "updates/20261226/128-hand-football/JM_128_HAND_FOOTBALL_V08_R2_MATCH_CONTACT.html",
+      "genre": "Sports / football",
+      "scope": "Original four-body football with frozen setup, detached touch dock, native keyboard and standard-gamepad input, pause/rematch, and retained role/shape records. Earlier public v0.8 remains available; separate private stadium candidate not promoted.",
+      "slug": "128-hand-football",
+      "date": "26 Dec 2026",
+      "files": [
+        {
+          "path": "games-beyond/updates/20261226/128-hand-football/JM_128_HAND_FOOTBALL_V08_R2_MATCH_CONTACT.html",
+          "bytes": 39012,
+          "sha256": "0344a6bea639de61a7806ab88c20e57f0cadf08572b5077387b26dd85b9247a9"
         }
       ]
     }

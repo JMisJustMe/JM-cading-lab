@@ -47,7 +47,7 @@ test('@cp22 published upgrades use the exact approved payloads and preserve earl
   test.setTimeout(90_000); // 33 payload hash checks plus the mobile catalogue and historical links.
   const crypto=await import('node:crypto');
   await page.goto('./all-games.html?updates=1');
-  await expect(page.locator('#showing')).toHaveText('21 / 153 shown');
+  await expect(page.locator('#showing')).toHaveText('22 / 153 shown');
   const response=await request.get('./updates/20261225/PUBLIC_MANIFEST.json');
   expect(response.ok()).toBe(true);
   const manifest=await response.json();
@@ -67,7 +67,7 @@ test('@cp22 published upgrades use the exact approved payloads and preserve earl
   const nextResponse=await request.get('./updates/20261226/PUBLIC_MANIFEST.json');
   expect(nextResponse.ok()).toBe(true);
   const next=await nextResponse.json();
-  expect(next.entries).toHaveLength(2);
+  expect(next.entries).toHaveLength(3);
   for(const entry of next.entries){
     const card=page.locator('#grid article').filter({has:page.getByRole('heading',{name:entry.catalogue_name,exact:true})});
     await expect(card).toHaveCount(1);
@@ -80,8 +80,38 @@ test('@cp22 published upgrades use the exact approved payloads and preserve earl
       expect(crypto.createHash('sha256').update(body).digest('hex')).toBe(file.sha256);
     }
   }
-  await expect(page.locator('a[data-jm-previous="true"]')).toHaveCount(5);
+  await expect(page.locator('a[data-jm-previous="true"]')).toHaveCount(6);
   await page.locator('[data-filter="all"]').click();
   const old=page.locator('#grid article').filter({has:page.getByRole('heading',{name:'JM Combound Kinetics — v0.7 House Donor',exact:true})});
   await expect(old.locator('a[href="./?jm-play=combound"]')).toHaveCount(1);
+});
+
+
+// Exact receiving body; no altered gameplay fixtures or synthetic score claims.
+test('@cp22 128 Hand Football preserves original route and native match contact',async({page})=>{
+  await page.goto('./all-games.html?updates=1');
+  const card=page.locator('#grid article').filter({has:page.getByRole('heading',{name:'128 Hand Football',exact:true})});
+  await expect(card).toHaveCount(1);
+  await expect(card.locator('a[data-jm-previous="true"]')).toHaveAttribute('href',/128_HAND_FOOTBALL_v0_8_SQUAD_ROLES_MATCH_SHAPES.html/);
+  await card.locator('a.open').first().click();
+  await expect(page.locator('#jm128Start')).toBeVisible();
+  await page.waitForFunction(()=>window.__JM128_R2__?.snapshot.field.w>200);
+  const frozen=await page.evaluate(()=>window.__JM128_R2__.snapshot.ball);
+  await page.waitForTimeout(350);
+  expect(await page.evaluate(()=>window.__JM128_R2__.snapshot.ball)).toEqual(frozen);
+  await page.locator('[data-role="finisher"]').click();
+  await page.locator('[data-shape="tight"]').click();
+  await page.locator('#jm128Start').click();
+  const state=await page.evaluate(()=>window.__JM128_R2__.snapshot);
+  expect(state.role).toBe('finisher');expect(state.shape).toBe('tight');expect(state.score).toEqual([0,0]);
+  expect(await page.locator('#contactDock').evaluate(e=>e.getBoundingClientRect().top>=document.querySelector('#pitch').getBoundingClientRect().bottom-1)).toBeTruthy();
+  await page.keyboard.down('ArrowUp');await page.waitForTimeout(250);await page.keyboard.up('ArrowUp');
+  expect((await page.evaluate(()=>window.__JM128_R2__.snapshot)).hand.y).toBeLessThan(state.hand.y);
+  await page.locator('#matchPause').click();
+  const paused=await page.evaluate(()=>window.__JM128_R2__.snapshot);
+  await page.waitForTimeout(200);
+  expect((await page.evaluate(()=>window.__JM128_R2__.snapshot)).ball).toEqual(paused.ball);
+  await page.locator('#matchPause').click();
+  await page.reload();
+  expect((await page.evaluate(()=>window.__JM128_R2__.snapshot)).role).toBe('finisher');
 });

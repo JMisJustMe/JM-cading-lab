@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
 const base = '../estate-publication/apps-tools-games/games/futarized-v3.1/';
 test('@cp23 FUTARIZED retains historical player and authentic two-part new doors without creating a new game identity', async ({ page }) => {
   await page.goto('./all-games.html');
-  await expect(page.locator('#statAll')).toHaveText('151');
+  await expect(page.locator('#statAll')).toHaveText('153');
   const input=page.locator('#search');
   await input.fill('FUTARIZED');
   const card=page.locator('#grid article').filter({has:page.getByRole('heading',{name:'FUTARIZED',exact:true})});

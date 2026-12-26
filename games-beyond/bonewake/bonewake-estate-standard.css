@@ -19,9 +19,28 @@ button,summary{touch-action:manipulation}.app{width:min(100%,560px)!important;ma
 }
 @media(max-height:690px) and (orientation:portrait){.originLine{display:none!important}.sourceRun .action small{display:none!important}.conditionCard span{display:none!important}.boardShell{width:min(100%,calc((100dvh - 245px)*.7826087))!important}.ancientRow,.status{display:none!important}}
 /* Purpose-built phone landscape: board left, compact decision/control lane right. */
-@media(orientation:landscape) and (max-height:620px){
+@media(orientation:landscape) and (max-height:920px) and (min-width:620px){
  body{overflow:hidden}.app{width:100%!important;max-width:none!important;height:100dvh!important;min-height:0!important;display:grid!important;grid-template-columns:minmax(290px,1fr) minmax(260px,36vw)!important;grid-template-rows:auto auto auto 1fr auto!important;grid-template-areas:"header header" "board supports" "board conditions" "board controls" "board reflex"!important;gap:4px!important;padding:4px var(--estateSafeR) var(--estateSafeB) var(--estateSafeL)!important}
  .header{grid-area:header;position:relative!important;padding:4px 7px!important}.mark{width:30px!important;height:32px!important}.title{font-size:16px!important}.sub,.originLine{font-size:5.3px!important;margin-top:1px!important}.hudpill{padding:3px 5px!important;min-width:46px!important}.hudpill span{font-size:13px!important}
  .boardWrap{grid-area:board;padding:0!important;height:calc(100dvh - 50px)!important}.boardShell{height:100%!important;width:auto!important;max-width:100%!important;aspect-ratio:720/920!important}.sourceRun{grid-area:supports;padding:0!important;gap:4px!important}.conditionBench{grid-area:conditions;padding:0!important;gap:4px!important}.controlDeck{grid-area:controls;padding:0!important;align-self:start!important}.reflexRow{grid-area:reflex;position:relative!important;bottom:auto!important;padding:0!important;align-self:end!important}.ancientRow,.status,.wakePool,.info{display:none!important}.sourceRun .action,.runState,.conditionCard{min-height:38px!important}.dropCard,.leverCard{min-height:52px!important}.reflex{min-height:42px!important}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* v1.13 contact surface: preserve board ratio and expose the Wake Pool in landscape. */
+#inputStatus{font:700 8px system-ui;color:#a1e5d7;letter-spacing:.06em;margin-top:2px}
+#poolClose{min-height:44px;width:100%;border:1px solid #b69a65;background:#102c30;color:#f0d6a2;border-radius:8px;margin:4px 0;font-weight:700}
+@media(max-width:520px) and (orientation:portrait){#inputStatus{font-size:7px}.sourceRun .action,.conditionCard{min-height:44px!important}}
+@media(orientation:landscape) and (max-height:920px) and (min-width:620px){.wakePool[open]{display:block!important;position:fixed;z-index:70;inset:7px max(8px,env(safe-area-inset-right)) 7px max(8px,env(safe-area-inset-left));max-height:calc(100dvh - 14px);overflow:auto;background:#061f24;border:1px solid #c49a5b;padding:10px;box-shadow:0 0 0 100vmax #0009}.wakePool .poolGrid{grid-template-columns:repeat(5,minmax(0,1fr))}.wakePool .poolPiece{min-height:44px}.sourceRun .action,.conditionCard,.reflex{min-height:44px!important}}
+
+@media(orientation:landscape) and (min-width:620px) and (max-height:920px){
+ .boardWrap{height:calc(100dvh - 80px)!important}
+ .boardShell{height:min(calc(100dvh - 80px),calc((100vw - max(260px,36vw) - 20px) * 1.2777778))!important;max-width:100%!important}
+ .reflexRow{align-self:end!important}.estateResume{bottom:6px!important}
+}
+@media(orientation:portrait) and (max-width:520px){.estateResume{bottom:7px!important;pointer-events:none}}
+
+@media(orientation:landscape) and (min-width:620px) and (max-height:920px){
+ html[data-bonewake-phase="live"] .controlDeck{grid-template-columns:1fr!important}
+ html[data-bonewake-phase="live"] .leverCard{display:none!important}
+ .estateResume.show{top:calc(50% + 10px)!important;bottom:auto!important;right:12px!important;pointer-events:none}
+}

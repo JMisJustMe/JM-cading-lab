@@ -49,3 +49,6 @@ The Library keeper originally carried one 35 KB `src/game.js`. For readable GitH
 ## Boundary
 
 The original Library ZIP and its receipts remain the package authority. This directory is the public readable source route. Binary proof screenshots and generated PNG icons were not copied through the text-only connector in this wave.
+
+## R2 contact descendant
+Public standard v1.0.0 browser carrier, original simulation byte-identical. Cooperative keyboard/touch/controller admissions, safe neutral release and pause/help transition, all-fighter HUD and native canvas aspect, different route silhouettes, exact scoped worker cache. Later v1.2 source-crown and JM Physics v1.1 stay separate. Original v1.0.0 Library ZIP and Git ancestor retained.

@@ -1,0 +1,474 @@
+{
+  "schema": "jm.build-route-manifest/0.1",
+  "manifest": "JM Build Route Manifest v0.1 \u2014 AUTOMATIC INTAKE",
+  "instantiation_mode": "prospective-live-route",
+  "created_for": {
+    "body": "HUMANIMALS BONEWAKE Arena Estate Standard v1.13",
+    "body_type": "Existing public game contact and continuity update",
+    "intended_destination": "Existing Games & Beyond canonical public Bonewake route",
+    "body_path": "games-beyond/bonewake/00_OPEN_FIRST.html"
+  },
+  "authority": {
+    "repository": "JMisJustMe/JM-cading-lab",
+    "work_pr": 821,
+    "head_branch": "dot/bonewake-v113-contact-continuity-20261226",
+    "intake_generated": true,
+    "authority_rule": "This intake records repository evidence; it does not elevate recovery candidates into source/donor authority."
+  },
+  "foundation": {
+    "estate_recovery": {
+      "state": "PASS",
+      "query_terms": [
+        "humanimals",
+        "bonewake",
+        "arena",
+        "estate",
+        "standard",
+        "existing",
+        "public",
+        "game",
+        "contact",
+        "continuity",
+        "update",
+        "games",
+        "beyond",
+        "open",
+        "first",
+        "html"
+      ],
+      "candidate_count": 25,
+      "route_manifest_candidates": [
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_GAMES_BEYOND_PUBLIC_PLAY_UPGRADES_20261226_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "Games & Beyond \u2014 Living Arena Action CP17 R2 and JM Card Duel CP08 R4",
+          "score": 13,
+          "matched_terms": [
+            "arena",
+            "estate",
+            "standard",
+            "existing",
+            "public",
+            "game",
+            "contact",
+            "update",
+            "games",
+            "beyond",
+            "open",
+            "first",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_CREWBOUND_321_CP01_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "JM CREWBOUND 3+2+1 CP01 Living Orders",
+          "score": 12,
+          "matched_terms": [
+            "arena",
+            "estate",
+            "standard",
+            "existing",
+            "public",
+            "game",
+            "contact",
+            "games",
+            "beyond",
+            "open",
+            "first",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_GAMES_BEYOND_PUBLIC_PLAY_UPGRADES_20261225_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "Games & Beyond \u2014 19 December 25 public browser-play carriers",
+          "score": 10,
+          "matched_terms": [
+            "estate",
+            "existing",
+            "public",
+            "game",
+            "contact",
+            "update",
+            "games",
+            "beyond",
+            "first",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_HISTORICAL_5_DELIVERY_COMPANIONS_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "JM GameCore v0.2I-A, JM3232 Unified Browser v1.0, JM AI Lab v2.0",
+          "score": 10,
+          "matched_terms": [
+            "estate",
+            "existing",
+            "public",
+            "game",
+            "contact",
+            "games",
+            "beyond",
+            "open",
+            "first",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_API_V1_1_RECONCILIATION_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "JM API v1.1 \u2014 guarded contact entrance over independent existing API bodies",
+          "score": 8,
+          "matched_terms": [
+            "estate",
+            "standard",
+            "existing",
+            "public",
+            "contact",
+            "open",
+            "first",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_ESTATE_LIVE_REGISTRY_APP_v0.2_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "JM Estate Live Registry App v0.2 \u2014 Native Circulation",
+          "score": 7,
+          "matched_terms": [
+            "estate",
+            "standard",
+            "existing",
+            "game",
+            "contact",
+            "first",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_CHATGPT_HOST_ADAPTER_v0.1.1_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "JM ChatGPT Host Adapter v0.1.1 \u2014 Recovery-First Graft",
+          "score": 5,
+          "matched_terms": [
+            "existing",
+            "game",
+            "open",
+            "first",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_GAME_ORIGINAL_SOURCE_VAULT_RECOVERY_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "JM GameCore v0.2I-A and JM Drag Aim v0.9.8.2 historical source ancestors",
+          "score": 5,
+          "matched_terms": [
+            "existing",
+            "game",
+            "games",
+            "beyond",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_MMZG_V0_6_STATIC_DELIVERY_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "JM MorseMinus ZeroGrip Runtime v0.6",
+          "score": 5,
+          "matched_terms": [
+            "estate",
+            "existing",
+            "public",
+            "contact",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "build-route-manifest",
+          "reference": "registry/build-routes/JM_SOVEREIGN_AGENT_PORTABLE_RUNTIME_v0.1_BUILD_ROUTE_MANIFEST_v0.1.json",
+          "body": "JM Sovereign Agent Portable Runtime v0.1",
+          "score": 5,
+          "matched_terms": [
+            "estate",
+            "standard",
+            "existing",
+            "contact",
+            "open"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        }
+      ],
+      "tracked_body_candidates": [
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/bodies/source_vault/OPEN_FIRST_JMGAMECORE_v0_2I_A_CORRECTED_THREE_GAME_INTEGRATION.html",
+          "score": 6,
+          "matched_terms": [
+            "game",
+            "games",
+            "beyond",
+            "open",
+            "first",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/bonewake/ESTATE_STANDARD_v1_12_RECEIPT.md",
+          "score": 6,
+          "matched_terms": [
+            "bonewake",
+            "estate",
+            "standard",
+            "game",
+            "games",
+            "beyond"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/bonewake/bonewake-estate-standard.css",
+          "score": 6,
+          "matched_terms": [
+            "bonewake",
+            "estate",
+            "standard",
+            "game",
+            "games",
+            "beyond"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/puka/00_OPEN_FIRST.html",
+          "score": 6,
+          "matched_terms": [
+            "game",
+            "games",
+            "beyond",
+            "open",
+            "first",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/updates/20261225/crewbound-arena/index.html",
+          "score": 6,
+          "matched_terms": [
+            "arena",
+            "game",
+            "update",
+            "games",
+            "beyond",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/updates/20261225/fourfold-arena/index.html",
+          "score": 6,
+          "matched_terms": [
+            "arena",
+            "game",
+            "update",
+            "games",
+            "beyond",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/updates/20261225/robot-arena/index.html",
+          "score": 6,
+          "matched_terms": [
+            "arena",
+            "game",
+            "update",
+            "games",
+            "beyond",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/updates/20261226/living-arena-duel/JM_CARD_DUEL_CP08_R4.html",
+          "score": 6,
+          "matched_terms": [
+            "arena",
+            "game",
+            "update",
+            "games",
+            "beyond",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/updates/20261226/living-arena-duel/JM_LIVING_ARENA_ACTION_CP17_R2.html",
+          "score": 6,
+          "matched_terms": [
+            "arena",
+            "game",
+            "update",
+            "games",
+            "beyond",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/bonewake/bonewake-estate-runtime.js",
+          "score": 5,
+          "matched_terms": [
+            "bonewake",
+            "estate",
+            "game",
+            "games",
+            "beyond"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/bonewake/index.html",
+          "score": 5,
+          "matched_terms": [
+            "bonewake",
+            "game",
+            "games",
+            "beyond",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/generation-packs/unity/JMAdvancedGenerator/README_OPEN_FIRST.md",
+          "score": 5,
+          "matched_terms": [
+            "game",
+            "games",
+            "beyond",
+            "open",
+            "first"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/puka/PUBLIC_CONTACT_RECEIPT.json",
+          "score": 5,
+          "matched_terms": [
+            "public",
+            "game",
+            "contact",
+            "games",
+            "beyond"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/updates/20261225/PUBLIC_MANIFEST.json",
+          "score": 5,
+          "matched_terms": [
+            "public",
+            "game",
+            "update",
+            "games",
+            "beyond"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        },
+        {
+          "source_type": "tracked-estate-path",
+          "reference": "games-beyond/updates/20261225/blocksquad/index.html",
+          "score": 5,
+          "matched_terms": [
+            "game",
+            "update",
+            "games",
+            "beyond",
+            "html"
+          ],
+          "status": "RECOVERY_CANDIDATE_ONLY"
+        }
+      ],
+      "candidate_rule": "Candidates are evidence for recovery/search only. They are not donor, authority, reuse or crown claims until explicitly resolved."
+    },
+    "recovery_decision": "Recovered exact original frozen source pointers and current public source; reuse all eleven core/render bodies and canonical public entrance",
+    "selected_donors": [
+      "original Bonewake Estate Standard v1.12 source and unchanged native core/render"
+    ]
+  },
+  "exact_stack": {
+    "state": "RESOLVED",
+    "declared_stack": [
+      "HTML CSS JavaScript Canvas2D native Bonewake PWA"
+    ],
+    "rule": "Declare actual JM coding bodies, building bodies/apps/tools, runtime/host and relevant surfaces; do not fill for ceremony."
+  },
+  "true_gaps": {
+    "state": "RESOLVED",
+    "remaining_capability_gap": "Controller and full key contact, safe cancellation, durable zero and malformed record recovery, scoped cache activation and all-ratio layout only; no new engine",
+    "new_capability_creation_authorized": false,
+    "authorization_rule": "Build execution authorization is separate from new-capability creation authorization. New capability creation must be explicitly requested after the gap survives recovery."
+  },
+  "proof_lanes": {
+    "estate_recovery_scan": {
+      "state": "PASS",
+      "meaning": "Current tracked Estate and Build Route Manifests were searched using the recorded query terms."
+    },
+    "stack_selection": {
+      "state": "PASS"
+    },
+    "gap_test": {
+      "state": "PASS"
+    },
+    "runtime_or_contact": {
+      "state": "NOT_CLAIMED"
+    }
+  },
+  "host_and_surfaces": {
+    "requested_surfaces": [],
+    "state": "OPEN \u2014 only add surfaces that actually belong to this body"
+  },
+  "escalation": {
+    "manual_user_contact": "Only when native built-ins/evidence are insufficient or target contact itself must be proven.",
+    "failure_route": "FAIL LOCAL -> CONTAIN -> TRACE -> RECOVER -> CORRECT RESPONSIBLE ORGAN FORWARD -> RETEST AFFECTED GATE"
+  },
+  "state": {
+    "route": "AUTHORIZED_TO_BUILD",
+    "build_authorized_by_manifest": true,
+    "runtime": "NOT CLAIMED",
+    "contact": "NOT CLAIMED",
+    "crown": "NOT EARNED"
+  },
+  "next_route": {
+    "step": "Proceed with the declared stack and gap through JM Default Execution Body; native built-ins remain authoritative."
+  },
+  "manifest_proof": {
+    "result": "ROUTE AUTHORIZATION PASS \u2014 Estate recovery evidence was recorded and the stack/gap route was explicitly resolved. This is not runtime/contact/crown proof."
+  }
+}

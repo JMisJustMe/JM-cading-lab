@@ -42,3 +42,7 @@ The user-directed visual split from COMBOUND now has its own design authority: [
 - Original CREWBOUND donor metadata stays in `roster.js` and remains verifiably tied to its historical SHA-256; new art and display characters live in `cast.js` and `art.js`.
 - Existing `?jm-play=crewbound-arena` link and COMBOUND game are unchanged.
 - Native and browser acceptance tests must be re-run against CP02; Fold8 owner visual and real touch acceptance are distinct gates.
+
+
+## CP03 Command Field — independent public continuation
+This advances the existing CP02 public game, not CREWBOUND Arena. The original v0.5 donor, CP02 twelve-pilot art, roster, cast, native physics/simulation, gallery and CP02 owner quick-check deliveries remain intact. CP03 adds a compact responsive play surface with complete field aspect ratio; visible paired destination preview and reserve cooldowns; stable touch identity, pointer cancellation, keyboard and standard gamepad orders; neutral reconnect and explicit pause on interruption; bounded frame catch-up and throttled rendering. No new game rules, dependencies or network storage. Keyboard/controller instructions are in the existing Help panel; physical hardware acceptance remains separate.

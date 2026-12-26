@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#061422">
-<title>CREWBOUND 3+2+1 — Living Orders CP01</title>
+<title>CREWBOUND 3+2+1 — Living Orders CP03 · Command Field</title>
 <style>
 :root{color-scheme:dark;--bg:#06101c;--panel:#0d2133;--line:#355369;--text:#ecfbff;--muted:#b0c6d4;--aqua:#65ecff;--gold:#ffe28c;--pink:#ff82ab}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#1d5160,var(--bg) 55%);color:var(--text);font-family:system-ui,Arial,sans-serif}
@@ -39,6 +39,25 @@ summary{cursor:pointer;font-weight:900}
 a{color:var(--aqua)}.footer{margin:12px 0;color:var(--muted);font-size:.67rem;line-height:1.5}
 @media(min-width:800px){.layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;align-items:start;gap:12px}.sidebar{padding-top:0}.board{margin-top:0}.rack{grid-template-columns:repeat(2,minmax(0,1fr))}.controls{margin-top:11px}.modes{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+/* CP03: responsive command field; the original 680x840 simulation and art stay intact. */
+main{max-width:1120px;padding:8px max(8px,env(safe-area-inset-left)) 22px}
+.top{align-items:center}.tag{white-space:normal;font-size:.58rem}h1{font-size:clamp(1.2rem,4vw,1.85rem);margin:2px 0}
+.sub{font-size:.66rem;margin:4px 0 7px}.score{padding:6px 9px}.score .n{font-size:1rem}.center{min-width:82px}
+.board{margin:6px auto 0;width:min(100%,calc(clamp(276px,39dvh,550px) * 680 / 840 + 4px))}
+.board canvas{width:100%;height:auto;aspect-ratio:680/840}
+.float span{padding:4px 6px;font-size:.58rem}.fieldHelp{position:static;transform:none;max-width:none;border-radius:0;white-space:normal;padding:5px 7px;min-height:28px;font-size:.64rem}
+.sectionTitle{margin:6px 0 4px}.rack{gap:4px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.unit{min-height:54px;padding:3px;gap:2px;display:grid;grid-template-columns:35px minmax(0,1fr);grid-template-rows:auto auto auto;align-content:center;text-align:left;overflow:hidden}
+.unit .portrait{grid-column:1;grid-row:1/4;width:35px;height:46px;max-width:35px}.unit b{font-size:.71rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.unit small{font-size:.56rem;overflow:hidden;text-overflow:ellipsis;min-width:0;white-space:nowrap}.unit .hp{width:100%}
+.unit.padFocus{box-shadow:inset 0 0 0 2px #83d7ff}.unit.selected{outline:2px solid var(--gold);outline-offset:-2px}
+.controls{margin-top:5px;padding:6px}.modes{grid-template-columns:repeat(5,minmax(0,1fr))}.modes button{min-height:44px;font-size:.62rem;padding:3px 1px}.actions{margin-top:5px;gap:4px}.actions button{min-height:44px;font-size:.68rem}
+.receipts{margin-top:5px;padding:6px;min-height:0}.receipts p{overflow-wrap:anywhere}.help{margin-top:5px}.footer{margin-top:7px}
+#contactStatus{color:#ffda86;font-size:.68rem;min-height:1em;margin:5px 0 0;line-height:1.3}
+#planStatus{color:#a9e7ed;font-size:.67rem;min-height:1em;margin:4px 0 0;overflow-wrap:anywhere}
+.board[data-paused=true]{border-color:#ffdc83}.pauseLabel{display:none;position:absolute;top:43%;left:50%;transform:translate(-50%,-50%);pointer-events:none;font-weight:900;padding:10px;background:#071b28e8;border:1px solid #ffdc83;border-radius:9px;color:#ffdc83}.board[data-paused=true] .pauseLabel{display:block}
+@media(min-width:650px){.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,390px);align-items:start;gap:8px}.board{margin:6px auto 0;width:min(100%,calc(clamp(288px,68dvh,620px) * 680 / 840 + 4px))}.rack{grid-template-columns:repeat(2,minmax(0,1fr))}.unit{min-height:70px;grid-template-columns:47px minmax(0,1fr)}.unit .portrait{width:47px;height:58px;max-width:47px}.unit small{font-size:.63rem}.unit b{font-size:.82rem}}
+@media(orientation:landscape) and (max-height:500px){main{padding-top:3px}.top h1{font-size:1.05rem}.tag{font-size:.5rem}.sub{display:none}.score{padding:3px 8px}.score .n{font-size:.78rem;display:inline;margin:0 0 0 5px}.score strong{font-size:.6rem}.center{font-size:.66rem;white-space:nowrap}.center div{display:inline}.center div+div{margin-left:4px}.layout{grid-template-columns:minmax(0,1fr) minmax(300px,47%);gap:7px}.board{width:min(100%,calc(max(242px,100dvh - 100px) * 680 / 840 + 4px));margin-top:4px}.rack{grid-template-columns:repeat(3,minmax(0,1fr))}.unit{min-height:46px;grid-template-columns:28px minmax(0,1fr)}.unit .portrait{width:28px;height:36px;max-width:28px}.unit b{font-size:.65rem}.unit small{font-size:.52rem}.sectionTitle{font-size:.62rem;margin:3px 0}.controls{padding:4px}.actions button,.modes button{min-height:44px}.receipts{font-size:.6rem}.fieldHelp{padding:2px;font-size:.58rem;min-height:22px}}
 </style>
 </head>
 <body>
@@ -47,13 +66,13 @@ a{color:var(--aqua)}.footer{margin:12px 0;color:var(--muted);font-size:.67rem;li
   <div><div class="tag">JM CREWBOUND · ORIGINAL v0.5 PRESERVED · EXCLUSIVE CAST</div><h1>CREWBOUND <span>3 + 2 + 1</span></h1></div>
   <button id="reset" style="border:1px solid var(--line);border-radius:12px;padding:11px;background:#17293c">REMATCH</button>
 </header>
-<p class="sub"><a href="./cast.html" style="font-weight:900;color:#9ef8ff">MEET THE 12 EXCLUSIVE CREWBOUND FIGHTERS</a> · CP02 unique-cast playable descendant · two orders per go · both crews move in real time · distinct speeds and defences · yard assists and flex deployment.</p>
+<p class="sub"><a href="./cast.html" style="font-weight:900;color:#9ef8ff">MEET ALL 12 PILOTS</a> · CP03 COMMAND FIELD · Two simultaneous orders.</p>
 <div class="score"><div><strong>YOUR CREW</strong><span class="n" id="myhp">—</span></div><div class="center"><div id="turn">GO 0</div><div id="phase">PLANNING</div></div><div><strong>RIVAL CREW</strong><span class="n" id="theirhp">—</span></div></div>
 <div class="layout">
 <section class="board">
   <canvas id="arena" width="680" height="840" tabindex="0" aria-label="Interactive Crewbound tactical arena: tap two character cards, choose an action, tap or flick a target on the board then commit orders"></canvas>
   <div class="float"><span id="formation">FLOOR 3 · YARD 2 · FLEX 1</span><span id="clock">00:00</span></div>
-  <div class="fieldHelp" id="fieldHelp">Choose two fighters, then tap or flick the arena.</div>
+  <div class="pauseLabel">PAUSED</div><div class="fieldHelp" id="fieldHelp">Choose two fighters, then tap or flick the arena.</div>
 </section>
 <div class="sidebar">
 <section aria-label="Player crew selection">
@@ -71,35 +90,77 @@ a{color:var(--aqua)}.footer{margin:12px 0;color:var(--muted);font-size:.67rem;li
   </div>
   <div class="actions"><button id="dice" title="Optional risk modifier, never required">🎲 ROLL</button><button class="primary" id="commit" disabled>COMMIT PAIR</button><button id="pause">Ⅱ PAUSE</button></div>
 </section>
-<section class="receipts" aria-live="polite"><strong>CONTACT / ROUTE TRACE</strong><p id="log">New combat pilots. Choose two fighters.</p></section>
-<div class="help"><details><summary>HOW TO PLAY · 3+2+1</summary><p>Three fighters start on the floor, two support from the yard and one is flexible. Tap two character cards, choose COMBO, ATTACK, GUARD, MOVE or DEPLOY, then tap or flick a destination on the field. Press COMMIT PAIR. Two rival orders resolve at the same time. All floor fighters continue moving and defending even between your orders. Yard characters can shield and assist; the flex character can deploy as a fourth floor fighter. Dice is optional.</p></details></div>
+<p id="planStatus" aria-live="polite"></p><p id="contactStatus" aria-live="polite"></p><section class="receipts"><strong>CONTACT / ROUTE TRACE</strong><p id="log">New combat pilots. Choose two fighters.</p></section>
+<div class="help"><details><summary>HOW TO PLAY · 3+2+1</summary><p>Three fighters start on the floor, two support from the yard and one is flexible. Tap two character cards, choose COMBO, ATTACK, GUARD, MOVE or DEPLOY, then tap or flick a destination on the field. Press COMMIT PAIR. Two rival orders resolve at the same time. All floor fighters continue moving and defending even between your orders. Yard characters can shield and assist; the flex character can deploy as a fourth floor fighter. Dice is optional. Keyboard: 1–6 select pilots; Q/W/E/R/T choose action; arrows aim; Space commits; P pauses; D rolls. Standard controller: LB/RB navigate pilots, A selects, left stick/D-pad aims, X cycles action, B commits, Y rolls, Start pauses. Neutral controls are required after reconnect or focus loss.</p></details></div>
 </div>
 </div>
-<p class="footer">A separate CP02 work-in-progress, not an overwrite of CREWBOUND v0.5 or COMBOUND. CREWBOUND-exclusive pilots and costumes; donor powers, mass and HP remain traceable to the protected PrimeBody baseline. New visual identity, mobility and 3+2+1 rules belong only to this descendant. Browser gameplay and Fold touch remain separate acceptance gates.</p>
+<p class="footer">A separate CP03 Command Field descendant, not an overwrite of CREWBOUND v0.5 or COMBOUND. CREWBOUND-exclusive pilots and costumes; donor powers, mass and HP remain traceable to the protected PrimeBody baseline. New visual identity, mobility and 3+2+1 rules belong only to this descendant. Browser gameplay and Fold touch remain separate acceptance gates.</p>
 </main>
 <script src="./roster.js"></script><script src="./cast.js"></script><script src="./art.js"></script><script src="./sim.js"></script>
 <script>
 "use strict";
 const core=window.JM_CREWBOUND_321_SIM,{Game,ROSTER}=core,canvas=document.getElementById("arena"),ctx=canvas.getContext("2d");
 const $=id=>document.getElementById(id);
-let game=new Game(321),paused=false,last=performance.now(),startPointer=null,rerenderAt=0;
+let game=new Game(321),paused=false,last=performance.now(),startPointer=null,rerenderAt=0,lastPaint=0,dirty=true,padFocus=0,aimCursor={x:340,y:420},lastPad=null,padNeutral=true,contact="Touch or choose a pilot.";
 const Art=window.JM_CREWBOUND_321_ART;
 const rounded=(x,y,w,h,r)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r)};
 function screenPos(ev){
  const r=canvas.getBoundingClientRect();
  return{x:(ev.clientX-r.left)/r.width*canvas.width,y:(ev.clientY-r.top)/r.height*canvas.height};
 }
-canvas.addEventListener("pointerdown",ev=>{startPointer=screenPos(ev);try{canvas.setPointerCapture(ev.pointerId)}catch{}});
+const planning=()=>!paused&&!game.ended&&game.resolve<=0;
+const announce=(v)=>{contact=v;dirty=true;};
+function clearPointer(){const id=startPointer?.id;startPointer=null;if(id!=null&&canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);}
+function setAim(x,y){if(!planning())return;game.setTarget(x,y);aimCursor={...game.target};dirty=true;updateUI();}
+canvas.addEventListener("pointerdown",ev=>{if(!planning()||startPointer||ev.button!==0)return;startPointer={...screenPos(ev),id:ev.pointerId};try{canvas.setPointerCapture(ev.pointerId)}catch{};});
 canvas.addEventListener("pointerup",ev=>{
- if(!startPointer||game.ended){startPointer=null;return}
- const p=screenPos(ev),delta=Math.hypot(p.x-startPointer.x,p.y-startPointer.y);
- if(delta<16){
-  const u=game.floor("player").find(u=>Math.hypot(u.x-p.x,u.y-p.y)<24);
-  if(u){game.choose(u.id);updateUI();startPointer=null;return}
-  game.setTarget(p.x,p.y);
- } else game.setTarget(startPointer.x+(p.x-startPointer.x)*1.8,startPointer.y+(p.y-startPointer.y)*1.8);
- startPointer=null;updateUI();
+ if(!startPointer||startPointer.id!==ev.pointerId)return;
+ const start=startPointer;clearPointer();if(!planning())return;
+ const p=screenPos(ev),delta=Math.hypot(p.x-start.x,p.y-start.y);
+ if(delta<16){const u=game.floor("player").find(u=>Math.hypot(u.x-p.x,u.y-p.y)<24);
+  if(u){selectPilot(u.id);return}setAim(p.x,p.y);
+ }else setAim(start.x+(p.x-start.x)*1.8,start.y+(p.y-start.y)*1.8);
 });
+canvas.addEventListener("pointercancel",ev=>{if(startPointer?.id===ev.pointerId)clearPointer()});
+canvas.addEventListener("lostpointercapture",ev=>{if(startPointer?.id===ev.pointerId)clearPointer()});
+function selectPilot(id){if(planning()&&game.choose(id)){dirty=true;updateUI();}}
+function setMode(mode){if(planning()&&game.setAction(mode)){dirty=true;updateUI();}}
+function togglePause(force){paused=typeof force==="boolean"?force:!paused;clearPointer();padNeutral=true;lastPad=null;dirty=true;updateUI();}
+function resetMatch(){clearPointer();game=new Game(Math.floor(performance.now())>>>0);paused=false;padNeutral=true;lastPad=null;aimCursor={x:340,y:420};padFocus=0;announce("New round · choose two pilots.");updateUI();}
+function doCommit(){if(!planning())return;const ok=game.commit();announce(ok?"Pair committed · rival orders active.":"Pair held · check reserves and cooldowns.");updateUI();}
+function roll(){if(planning()){game.roll();dirty=true;updateUI();}}
+function aimBy(dx,dy){if(!planning())return;game.setTarget(aimCursor.x+dx,aimCursor.y+dy);aimCursor={...game.target};dirty=true;}
+function pilotIDs(){return game.team("player").map(u=>u.id)}
+function focusPilot(delta){const ids=pilotIDs();if(ids.length)padFocus=(padFocus+delta+ids.length)%ids.length;dirty=true;updateUI();}
+const modes=["COMBO","ATTACK","GUARD","MOVE","DEPLOY"];
+function handleKey(e){if(e.altKey||e.ctrlKey||e.metaKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+ const k=e.key.toLowerCase(),nav={"arrowup":[0,-35],"arrowdown":[0,35],"arrowleft":[-35,0],"arrowright":[35,0]};
+ if(nav[k]){e.preventDefault();aimBy(...nav[k]);updateUI();return}
+ if(e.repeat)return;
+ if(/^[1-6]$/.test(k)){e.preventDefault();const id=pilotIDs()[Number(k)-1];if(id)selectPilot(id);return}
+ if("qwert".includes(k)&&k.length===1){e.preventDefault();setMode(modes["qwert".indexOf(k)]);}
+ else if(k==="p"){e.preventDefault();togglePause();}
+ else if(k===" "&&e.target.tagName!=="BUTTON"){e.preventDefault();doCommit();}
+ else if(k==="d"){e.preventDefault();roll();}
+}
+window.addEventListener("keydown",handleKey);
+function interruption(){clearPointer();if(!game.ended)togglePause(true);}
+window.addEventListener("blur",interruption);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)interruption()});
+window.addEventListener("gamepaddisconnected",()=>{padNeutral=true;lastPad=null;announce("Controller disconnected · touch/keyboard available.");});
+function pollPad(dt){
+ const pad=Array.from(navigator.getGamepads?.()||[]).find(p=>p&&p.mapping==="standard");
+ if(!pad){if(lastPad){padNeutral=true;lastPad=null;}return;}
+ const b=pad.buttons.map(v=>!!v.pressed),ax=pad.axes[0]||0,ay=pad.axes[1]||0;
+ if(!lastPad||lastPad.index!==pad.index){padNeutral=true;lastPad={index:pad.index,b};}
+ if(padNeutral){if(!b.some(Boolean)&&Math.abs(ax)<.2&&Math.abs(ay)<.2){padNeutral=false;announce("Controller ready · LB/RB pilot, A select, stick aim.");}lastPad={index:pad.index,b};return;}
+ const prev=lastPad;lastPad={index:pad.index,b};
+ const hit=i=>b[i]&&!prev.b[i];if(hit(9)){togglePause();return;}if(!planning())return;
+ if(hit(4))focusPilot(-1);if(hit(5))focusPilot(1);if(hit(0)){const id=pilotIDs()[padFocus];if(id)selectPilot(id);}
+ if(hit(2))setMode(modes[(modes.indexOf(game.action)+1)%5]);if(hit(3))roll();if(hit(1))doCommit();
+ const x=(Math.abs(ax)>.2?ax:0)+(b[15]?1:0)-(b[14]?1:0),y=(Math.abs(ay)>.2?ay:0)+(b[13]?1:0)-(b[12]?1:0);
+ if(x||y)aimBy(x*dt*380,y*dt*380);
+}
 function makeRoster(){
  const root=$("roster"),living=game.team("player");
  for(const stale of [...root.children])if(!living.some(u=>u.id===stale.dataset.unitId))stale.remove();
@@ -113,13 +174,13 @@ function makeRoster(){
    const name=document.createElement("b");name.textContent=u.name;
    const role=document.createElement("small");role.textContent=u.role.toUpperCase()+" · "+f.role;
    const hp=document.createElement("div");hp.className="hp";hp.append(document.createElement("i"));
-   button.append(face,name,role,hp);button.addEventListener("click",()=>{game.choose(u.id);updateUI()});
+   button.append(face,name,role,hp);button.addEventListener("click",()=>{selectPilot(u.id)});
    root.append(button);
   }
-  button.className="unit"+(u.role==="floor"?" active":"")+(game.selected.includes(u.id)?" selected":"")+(u.alive?"":" undone");
+  button.className="unit"+(u.role==="floor"?" active":"")+(game.selected.includes(u.id)?" selected":"")+(u.alive?"":" undone")+(game.team("player")[padFocus]?.id===u.id?" padFocus":"");
   button.style.setProperty("--glow",f.palette[0]);
   button.style.setProperty("--hp",(100*u.hp/u.maxHp).toFixed(1)+"%");
-  button.querySelector("small").textContent=u.role.toUpperCase()+" · "+f.role;
+  button.querySelector("small").textContent=u.role.toUpperCase()+(u.role!=="floor"&&u.supportCooldown>0?" · "+u.supportCooldown.toFixed(1)+"s":" · "+f.role);button.disabled=!planning();
   button.setAttribute("aria-pressed",game.selected.includes(u.id));
   button.setAttribute("aria-label",u.name+", "+u.role+", "+Math.round(u.hp)+" health, "+f.role+", "+f.signature_name);
  }
@@ -133,24 +194,21 @@ function updateUI(){
  $("pair").textContent=game.selected.length+" / 2 READY";
  $("clock").textContent=String(Math.floor(game.time/60)).padStart(2,"0")+":"+String(Math.floor(game.time%60)).padStart(2,"0");
  $("formation").textContent="FLOOR "+game.floor("player").length+" · YARD "+game.yard("player").length+" · FLEX "+(game.flex("player")?1:0);
- $("commit").disabled=game.ended||game.resolve>0||game.selected.length!==2||!game.target;
- $("dice").disabled=game.ended||game.resolve>0;
+ const chosen=game.selected.map(id=>game.find(id)),blocked=chosen.some(u=>!u?.alive||(u.role!=="floor"&&game.action!=="DEPLOY"&&u.supportCooldown>0));
+ $("commit").disabled=!planning()||chosen.length!==2||!game.target||blocked;
+ $("pause").textContent=paused?"▶ RESUME":"Ⅱ PAUSE";document.querySelector(".board").dataset.paused=String(paused);
+ $("planStatus").textContent=chosen.length?chosen.map(u=>u?.name||"Unavailable").join(" + ")+" · "+game.action+(blocked?" · support unavailable":game.target?" · target ready":" · choose target"):"Select two pilots · "+game.action;
+ $("contactStatus").textContent=contact;
+ for(const button of $("modes").querySelectorAll("button")){button.disabled=!planning();button.setAttribute("aria-pressed",String(button.dataset.action===game.action));}
+ $("dice").disabled=!planning();
  $("dice").textContent=game.die?"🎲 "+game.die:"🎲 ROLL";
  $("fieldHelp").textContent=game.ended?"Battle finished · rematch to continue":game.resolve>0?"Both crews execute their plans now":game.target?"Target set · commit your two orders":"Tap two fighters, then tap or flick a target";
  const rec=game.log.slice(-2).reverse().map(x=>x.type+" · "+(x.body||x.from||x.player?.join(" + ")||"")).join(" | ");
  $("log").textContent=rec||"Planning continues while the rival moves.";
  makeRoster();
 }
-$("modes").addEventListener("click",e=>{
- const b=e.target.closest("[data-action]");if(!b)return;
- game.setAction(b.dataset.action);
- for(const button of $("modes").querySelectorAll("button"))button.setAttribute("aria-pressed",button===b?"true":"false");
- updateUI();
-});
-$("dice").onclick=()=>{game.roll();updateUI()};
-$("commit").onclick=()=>{game.commit();updateUI()};
-$("pause").onclick=()=>{paused=!paused;$("pause").textContent=paused?"▶ RESUME":"Ⅱ PAUSE";updateUI()};
-$("reset").onclick=()=>{game=new Game(Math.floor(performance.now())>>>0);paused=false;$("pause").textContent="Ⅱ PAUSE";updateUI()};
+$("modes").addEventListener("click",e=>{const b=e.target.closest("[data-action]");if(b)setMode(b.dataset.action)});
+document.querySelector(".help details").addEventListener("toggle",e=>{if(e.target.open&&!game.ended)togglePause(true)});$("dice").onclick=roll;$("commit").onclick=doCommit;$("pause").onclick=()=>togglePause();$("reset").onclick=resetMatch;
 function drawFighter(u){
  const f=ROSTER[u.key],col=f.palette[0];
  if(u.selected){ctx.save();ctx.strokeStyle="#fff2a8";ctx.lineWidth=4;ctx.beginPath();ctx.arc(u.x,u.y,45,0,Math.PI*2);ctx.stroke();ctx.restore()}
@@ -175,16 +233,19 @@ function paint(){
  ctx.beginPath();ctx.moveTo(33,420);ctx.lineTo(647,420);ctx.stroke();
  ctx.fillStyle="#40dce622";ctx.beginPath();ctx.arc(340,420,45,0,Math.PI*2);ctx.fill();
  ctx.fillStyle="#d8f8ffb8";ctx.font="900 17px system-ui";ctx.textAlign="center";ctx.fillText("RIVAL TERRITORY",340,74);ctx.fillText("YOUR TERRITORY",340,797);
- if(game.target){ctx.strokeStyle="#ffe88f";ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(game.target.x,game.target.y,26,0,Math.PI*2);ctx.stroke();ctx.setLineDash([])}
+ if(game.target){
+ ctx.save();ctx.strokeStyle="#ffe88f";ctx.lineWidth=3;ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(game.target.x,game.target.y,26,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+ game.selected.forEach((id,i)=>{const u=game.find(id);if(!u?.alive)return;const x=Math.max(30,Math.min(650,game.target.x+(i?35:-35))),y=game.target.y;ctx.strokeStyle=ROSTER[u.key].palette[0];ctx.lineWidth=3;ctx.beginPath();if(u.role==="floor"){ctx.moveTo(u.x,u.y);ctx.lineTo(x,y);}ctx.stroke();ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.stroke();ctx.fillStyle="#f9ffff";ctx.font="bold 15px system-ui";ctx.textAlign="center";ctx.fillText(String(i+1),x,y+5);});ctx.restore();
+ }
  for(const u of game.units.filter(u=>u.alive&&u.role==="floor")){
   if(u.order){ctx.strokeStyle=u.team==="player"?"#77f6ffaf":"#ff82b2a0";ctx.setLineDash([7,7]);ctx.beginPath();ctx.moveTo(u.x,u.y);ctx.lineTo(u.order.target.x,u.order.target.y);ctx.stroke();ctx.setLineDash([])}
   drawFighter(u);
  }
 }
 function frame(ts){
- const dt=Math.min(.035,(ts-last)/1000||.016);last=ts;
- if(!paused)game.step(dt);
- paint();if(ts-rerenderAt>180){updateUI();rerenderAt=ts}
+ const elapsed=Math.min(.12,Math.max(0,(ts-last)/1000||.016));last=ts;
+ pollPad(Math.min(.05,elapsed));if(!paused&&!game.ended){let time=elapsed;while(time>0){const dt=Math.min(.035,time);game.step(dt);time-=dt;}dirty=true;}
+ if(dirty&&(paused||game.ended||ts-lastPaint>=32)){paint();dirty=false;lastPaint=ts;}if(!paused&&!game.ended&&ts-rerenderAt>180){updateUI();rerenderAt=ts}else if(game.ended&&$("phase").textContent!=="VICTORY"&&$("phase").textContent!=="RIVAL WON"){updateUI();}
  requestAnimationFrame(frame);
 }
 updateUI();requestAnimationFrame(frame);

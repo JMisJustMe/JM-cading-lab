@@ -174,3 +174,6 @@ Sandbox and ZIP outputs are fallback/archive routes, not the normal owner-facing
 ## Crown boundary
 
 The current proof establishes a mounted, runtime-proved, real-viewport-proved, publicly contacted, multi-carrier-parity-proved and same-origin continuity-proved v0.17A web descendant. It does **not** establish installed physical Android lifecycle persistence, survival after user-cleared site data/private browsing/storage eviction, cross-origin state migration, owner physical Cold Ding, owner aesthetic acceptance, final visual crown, hidden motive, personality diagnosis or truth about a real-world person.
+
+## v0.17A R2 — input continuity (26 Dec 2026)
+Original core, deck, Human Game reasoning and source laws unchanged. Keyboard and standard gamepad select the same visible native table buttons; A without existing table focus selects before activation. New scoped cache retains exact PWA identity and save key. This is simulated fictional play, not real-money wagering. Parent v0.17A historical proof retained; current release verification separate.

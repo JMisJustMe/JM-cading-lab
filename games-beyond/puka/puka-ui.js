@@ -10,6 +10,62 @@
   };
   const game=new PUKA.PukaGame(loadSaved());
   let snap=game.snapshot(),raiseOpen=false;
+  // R2: controller and keyboard drive the exact same visible native buttons as touch.
+  const tableSelector='.game button[data-action],.game button[data-open-raise],.game button[data-raise-to],.game button[data-next-hand],.game button[data-review-hand],.game button[data-quick-suit]';
+  const tableButtons=()=> $$(tableSelector).filter(b=>!b.disabled&&b.getClientRects().length>0&&!b.closest('[hidden]'));
+  const focusKey=b=>b&&b.matches(tableSelector)? ['action','openRaise','raiseTo','nextHand','reviewHand','quickSuit'].map(k=>b.dataset[k]===undefined?'':k+':'+b.dataset[k]).join('|'):null;
+  function restoreTableFocus(key){
+    if(!key) return;
+    const items=tableButtons(),same=items.find(b=>focusKey(b)===key);
+    // A disappeared action never executes a replacement. Focus a remaining button only.
+    (same||items[0])?.focus({preventScroll:true});
+  }
+  function moveTableFocus(delta){
+    const items=tableButtons();
+    if(!items.length)return false;
+    const index=items.indexOf(document.activeElement);
+    const next=index<0?(delta>0?0:items.length-1):(index+delta+items.length)%items.length;
+    items[next].focus({preventScroll:false});
+    return true;
+  }
+  function cancelRaise(){
+    if(!raiseOpen)return false;
+    raiseOpen=false;render(); $('[data-open-raise]')?.focus({preventScroll:true});return true;
+  }
+  let padIndex=null,padArmed=false,padPrevious=Array(16).fill(false);
+  function padFrame(){
+    requestAnimationFrame(padFrame);
+    if(document.hidden||!document.hasFocus()){padArmed=false;return;}
+    const pad=Array.from(navigator.getGamepads?.()||[]).find(p=>p&&p.connected&&p.mapping==='standard');
+    const line=$('#inputStatus');
+    if(!pad){padIndex=null;padArmed=false;padPrevious.fill(false);if(line&&line.textContent!=='Keyboard: arrows / Enter / Esc')line.textContent='Keyboard: arrows / Enter / Esc';return;}
+    if(line&&line.textContent!=='Gamepad: D-pad / A / B')line.textContent='Gamepad: D-pad / A / B';
+    const keys=Array.from({length:16},(_,i)=>!!pad.buttons[i]?.pressed);
+    if(padIndex!==pad.index){padIndex=pad.index;padArmed=false;padPrevious=keys;}
+    if(!padArmed){if(!keys.some(Boolean)){padArmed=true;padPrevious=keys;}return;}
+    const prior=padPrevious;
+    const edge=i=>keys[i]&&!prior[i];
+    padPrevious=keys;
+    if(edge(1)){cancelRaise();return;}
+    if(edge(12)||edge(14)){moveTableFocus(-1);return;}
+    if(edge(13)||edge(15)){moveTableFocus(1);return;}
+    if(edge(0)){
+      const items=tableButtons(),focused=document.activeElement;
+      // First A with no table focus selects a target; a second deliberate press activates it.
+      if(items.includes(focused)){focused.click();}else{moveTableFocus(1);}
+    }
+  }
+  addEventListener('gamepaddisconnected',()=>{padIndex=null;padArmed=false;padPrevious.fill(false);});
+  addEventListener('blur',()=>{padArmed=false;});
+  document.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.isComposing)return;
+    const t=e.target;
+    if(!t||!t.matches(tableSelector))return;
+    if(e.repeat){if(['Enter',' ','ArrowLeft','ArrowUp','ArrowRight','ArrowDown','Escape'].includes(e.key))e.preventDefault();return;}
+    if(['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'].includes(e.key)){
+      e.preventDefault();moveTableFocus(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1);
+    }else if(e.key==='Escape'&&cancelRaise())e.preventDefault();
+  });
 
   function save(){try{localStorage.setItem(STORES[0],JSON.stringify(game.persistable()));}catch{}}
   function isPhone(){return matchMedia('(max-width: 700px)').matches||matchMedia('(max-height: 650px) and (orientation: landscape)').matches;}
@@ -140,6 +196,7 @@
     $$('[data-quick-suit]').forEach(b=>b.onclick=()=>{game.setSuit(b.dataset.quickSuit);save();render();});
   }
   function render(){
+    const priorFocus=focusKey(document.activeElement);
     snap=game.snapshot();
     setModeClass();suitPicker();
     const s=snap.state;
@@ -171,7 +228,7 @@
       raiseOpen=false;renderRaiseTray();
       $('#identityDetails').open=false;
       $('#evidenceDrawer').open=false;
-      wireTableActions();renderTrace();return;
+      wireTableActions();renderTrace();restoreTableFocus(priorFocus);return;
     }
 
     $('#identityDetails').open=false;
@@ -200,7 +257,7 @@
     }
     renderRaiseTray();
     $('#evidenceDrawer').open=false;
-    renderTrace();wireTableActions();
+    renderTrace();wireTableActions();restoreTableFocus(priorFocus);
   }
 
   $('#dealBtn').onclick=deal;
@@ -212,5 +269,5 @@
   addEventListener('resize',()=>{clearTimeout(window.__pukaResize);window.__pukaResize=setTimeout(render,120);},{passive:true});
   addEventListener('pagehide',save,{passive:true});
   if('serviceWorker' in navigator&&location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
-  save();render();
+  save();render();requestAnimationFrame(padFrame);
 })();

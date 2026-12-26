@@ -13,7 +13,7 @@ const sw=read('sw.js');
 const registry=read('registry.json');
 const receipt=read('BUILD_RECEIPT.md');
 
-assert(html.includes('PUKA v0.16A'),'current v0.16A front-door marker missing');
+assert(html.includes('PUKA v0.17A R2'),'current v0.17A R2 front-door marker missing');
 assert(html.includes('puka-v12.css'),'v0.12 full-table presentation layer must remain linked');
 assert(html.includes('puka-v13.css'),'v0.13 Deep House presentation layer must remain linked');
 assert(html.includes('puka-human-game-v02.js'),'v0.14 Human Game reasoning organ must remain mounted above inherited full-table body');
@@ -43,19 +43,19 @@ assert(css.includes('.raise-tray'),'raise tray presentation missing');
 assert(css.includes('.raise-size{min-width:44px;min-height:44px}'),'v0.12 raise contact floor missing');
 assert(css.includes('.mastery')&&css.includes('.hand-review'),'quiet mastery/review bodies missing');
 
-assert(sw.includes("const CACHE='jm-puka-v16a'"),'service worker cache must advance with current descendant');
+assert(sw.includes("const CACHE='jm-puka-v17a-r2'"),'service worker cache must advance with current descendant');
 assert(sw.includes("'./puka-v12.css'"),'v0.12A presentation layer must remain cached');
 assert(sw.includes("'./puka-v13.css'"),'v0.13A presentation layer must remain cached');
 assert(sw.includes("'./puka-human-game-v02.js'"),'v0.14 Human Game reasoning organ must remain cached');
 assert(sw.includes("'./puka-read-lab-v01.js'"),'v0.15 Declared Read Lab must remain cached');
 assert(sw.includes("'./puka-read-calibration-v01.js'"),'v0.16 Counterread calibration must remain cached');
-assert(registry.includes('JM.PUKA.Room/0.16A'),'current registry schema missing');
+assert(registry.includes('JM.PUKA.Room/0.17A'),'current registry schema missing');
 assert(registry.includes('Estimate != hidden fact'),'registry estimate/fact law missing');
 assert(registry.includes('v12Changes'),'v0.12 learning-loop delta must remain receipted');
 assert(registry.includes('v14Changes'),'v0.14 Human Game delta must remain receipted');
 assert(registry.includes('v15Changes'),'v0.15 Declared Read delta must remain receipted');
 assert(registry.includes('v16Changes'),'v0.16 Counterread delta must be receipted');
-assert(receipt.includes('PUKA v0.16A'),'current v0.16A build receipt missing');
+assert(receipt.includes('v0.17A R2'),'current v0.17A R2 build receipt missing');
 assert(receipt.includes("heads-up Texas Hold'em learning loop"),'build receipt must preserve the inherited full-table learning-loop capability');
 
-console.log('PUKA v0.12A FULL TABLE SOURCE DING PASS INSIDE CURRENT v0.16A DESCENDANT');
+console.log('PUKA v0.12A FULL TABLE SOURCE DING PASS INSIDE CURRENT v0.17A R2 DESCENDANT');

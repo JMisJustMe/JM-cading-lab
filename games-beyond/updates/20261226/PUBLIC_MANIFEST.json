@@ -1,7 +1,7 @@
 {
   "schema": "jm.games-beyond.public-upgrades/1",
   "date": "2026-12-26",
-  "boundary": "Three independent browser-tested public play carriers. Private sources, archives and native APKs are not published. Physical owner acceptance remains separate.",
+  "boundary": "Seven independent browser-tested public play carriers. Existing historical and newer independent bodies retained; private packages and native APKs are not published. Physical owner acceptance remains separate.",
   "entries": [
     {
       "catalogue_name": "Living Arena Action",
@@ -51,6 +51,84 @@
           "path": "games-beyond/updates/20261226/128-hand-football/JM_128_HAND_FOOTBALL_V08_R2_MATCH_CONTACT.html",
           "bytes": 39012,
           "sha256": "0344a6bea639de61a7806ab88c20e57f0cadf08572b5077387b26dd85b9247a9"
+        }
+      ]
+    },
+    {
+      "catalogue_name": "JM Rim Route",
+      "title": "JM Rim Route",
+      "version": "v0.8.2 R2",
+      "url": "updates/20261226/rim-route/JM_RIM_ROUTE_V082_R2_WHOLE_COURT.html",
+      "genre": "Basketball / sports action",
+      "scope": "Exact mounted public v0.8.2 descendant: full native portrait court, cancellable touch, keyboard and standard controller contact. Original route-code/JMLogic and saved identity retained; later v0.17 independent.",
+      "slug": "rim-route",
+      "date": "26 Dec 2026",
+      "files": [
+        {
+          "path": "games-beyond/updates/20261226/rim-route/JM_RIM_ROUTE_V082_R2_WHOLE_COURT.html",
+          "bytes": 346242,
+          "sha256": "425f9121b1c79ed8f7685f81efd9a3a140adb6b3a8061f0c88b88d133b30bce9"
+        }
+      ]
+    },
+    {
+      "catalogue_name": "Dead Reckon",
+      "title": "Dead Reckon",
+      "version": "v0.9 R1",
+      "url": "updates/20261226/dead-reckon/JM_DEAD_RECKON_V09_R1_CONTACT.html",
+      "genre": "Duel / arena action",
+      "scope": "Exact public mounted v0.9 Duel Aim descendant: native contact, true aspect field, pause and neutral reconnect. Original v2.1 remains independent.",
+      "slug": "dead-reckon",
+      "date": "26 Dec 2026",
+      "files": [
+        {
+          "path": "games-beyond/updates/20261226/dead-reckon/JM_DEAD_RECKON_V09_R1_CONTACT.html",
+          "bytes": 120609,
+          "sha256": "aa6e361ce47489705c7d319af10d50692259acc9bbddef480da8a9c05aa788b6"
+        }
+      ]
+    },
+    {
+      "catalogue_name": "FUTARIZED",
+      "title": "FUTARIZED",
+      "version": "v3.1 R4",
+      "url": "updates/20261226/futarized-v31-r4/index.html",
+      "genre": "Action / traversal / combat",
+      "scope": "Existing public v3.1 two-part descendant, responsive native source and Futarian field contact; original exact v3.1 and v1.2 remain available; private v3.3 and CP26 separate.",
+      "slug": "futarized-v31-r4",
+      "date": "26 Dec 2026",
+      "files": [
+        {
+          "path": "games-beyond/updates/20261226/futarized-v31-r4/index.html",
+          "bytes": 3446,
+          "sha256": "e670c3f4a537d305cd2391380ab8ffc8f80a5159f9f59f6c6de7d54c377873d7"
+        },
+        {
+          "path": "games-beyond/updates/20261226/futarized-v31-r4/FUTARIZED_PART_I_LIVING_REFIT.html",
+          "bytes": 83065,
+          "sha256": "329077f972e2c4a1a13da6aa94937e6ac732a11fd411ef0ec2e73c097bad8546"
+        },
+        {
+          "path": "games-beyond/updates/20261226/futarized-v31-r4/FUTARIZED_PART_II_FUTARIAN_FIELD.html",
+          "bytes": 45721,
+          "sha256": "cb5622ba8a5cbc49a8eaeb65ee9be019460d5b5cc785a41d19ae19fcc12f61a2"
+        }
+      ]
+    },
+    {
+      "catalogue_name": "JM Western Sniper PvP",
+      "title": "JM Western Sniper PvP",
+      "version": "v0.5 R1",
+      "url": "updates/20261226/western-sniper/JM_WESTERN_SNIPER_V05_R1_CONTACT.html",
+      "genre": "Fictional duel arena",
+      "scope": "Exact publicly mounted v0.5 game descendant, native field contact and original governing body retained; later v0.6 separate.",
+      "slug": "western-sniper",
+      "date": "26 Dec 2026",
+      "files": [
+        {
+          "path": "games-beyond/updates/20261226/western-sniper/JM_WESTERN_SNIPER_V05_R1_CONTACT.html",
+          "bytes": 78169,
+          "sha256": "19c8ba526233570933b9b1e4700419f45282dc90d8de9e9cd4dec9ca65c3b671"
         }
       ]
     }

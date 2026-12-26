@@ -44,10 +44,10 @@ test('@cp22 Rooms can search the entire Estate without inventing player doors', 
 
 // The original catalogue is the front door for the approved 25 December browser play carriers.
 test('@cp22 published upgrades use the exact approved payloads and preserve earlier doors', async ({page,request})=>{
-  test.setTimeout(90_000); // 33 payload hash checks plus the mobile catalogue and historical links.
+  test.setTimeout(90_000); // 39 payload hash checks plus the mobile catalogue and historical links.
   const crypto=await import('node:crypto');
   await page.goto('./all-games.html?updates=1');
-  await expect(page.locator('#showing')).toHaveText('22 / 153 shown');
+  await expect(page.locator('#showing')).toHaveText('26 / 153 shown');
   const response=await request.get('./updates/20261225/PUBLIC_MANIFEST.json');
   expect(response.ok()).toBe(true);
   const manifest=await response.json();
@@ -67,7 +67,7 @@ test('@cp22 published upgrades use the exact approved payloads and preserve earl
   const nextResponse=await request.get('./updates/20261226/PUBLIC_MANIFEST.json');
   expect(nextResponse.ok()).toBe(true);
   const next=await nextResponse.json();
-  expect(next.entries).toHaveLength(3);
+  expect(next.entries).toHaveLength(7);
   for(const entry of next.entries){
     const card=page.locator('#grid article').filter({has:page.getByRole('heading',{name:entry.catalogue_name,exact:true})});
     await expect(card).toHaveCount(1);
@@ -80,7 +80,7 @@ test('@cp22 published upgrades use the exact approved payloads and preserve earl
       expect(crypto.createHash('sha256').update(body).digest('hex')).toBe(file.sha256);
     }
   }
-  await expect(page.locator('a[data-jm-previous="true"]')).toHaveCount(6);
+  await expect(page.locator('a[data-jm-previous="true"]')).toHaveCount(10);
   await page.locator('[data-filter="all"]').click();
   const old=page.locator('#grid article').filter({has:page.getByRole('heading',{name:'JM Combound Kinetics — v0.7 House Donor',exact:true})});
   await expect(old.locator('a[href="./?jm-play=combound"]')).toHaveCount(1);
@@ -114,4 +114,57 @@ test('@cp22 128 Hand Football preserves original route and native match contact'
   await page.locator('#matchPause').click();
   await page.reload();
   expect((await page.evaluate(()=>window.__JM128_R2__.snapshot)).role).toBe('finisher');
+});
+
+
+// Final four independent source-backed public descendants; older exact doors remain.
+test('@cp22 December final four retain previous authored doors and boot native recipients', async ({page})=>{
+  test.setTimeout(90000);
+  const errors=[]; page.on('pageerror',e=>errors.push(String(e)));
+  const rows=[
+    ['JM Rim Route','./?jm-play=rim-route','/rim-route/JM_RIM_ROUTE_V082_R2_WHOLE_COURT.html'],
+    ['Dead Reckon','./?jm-play=dead-reckon','/dead-reckon/JM_DEAD_RECKON_V09_R1_CONTACT.html'],
+    ['FUTARIZED','../estate-publication/apps-tools-games/games/futarized-v3.1/index.html','/futarized-v31-r4/index.html'],
+    ['JM Western Sniper PvP','./?jm-play=western-sniper','/western-sniper/JM_WESTERN_SNIPER_V05_R1_CONTACT.html']
+  ];
+  for (const [name,old,url] of rows){
+    await page.goto('./all-games.html?updates=1');
+    const card=page.locator('#grid article').filter({has:page.getByRole('heading',{name,exact:true})});
+    await expect(card).toHaveCount(1);
+    await expect(card.locator('[data-jm-previous="true"]')).toHaveAttribute('href',old);
+    await card.locator('a.open').first().click();
+    expect(page.url()).toContain(url);
+    if(name==='JM Rim Route'){
+      await page.locator('#startBtn').click();
+      await page.waitForFunction(()=>window.__JM_RIM_ROUTE__?.state.phase==='playing');
+      await expect(page.locator('#game')).toBeVisible();
+      await page.locator('#pauseBtn').click();
+      await expect(page.locator('#pauseOverlay')).toBeVisible();
+    }else if(name==='Dead Reckon'){
+      await page.waitForFunction(()=>!!window.JM_DEAD_RECKON_CONTACT_R1);
+      await page.locator('#modeBtn').click();
+      await page.waitForFunction(()=>window.JM_DEAD_RECKON_CONTACT_R1.snapshot().active);
+      await expect(page.locator('#game')).toBeVisible();
+      await page.locator('#pauseBtn').click();
+      await page.waitForFunction(()=>window.JM_DEAD_RECKON_CONTACT_R1.snapshot().paused);
+    }else if(name==='FUTARIZED'){
+      await page.locator('a[href="FUTARIZED_PART_I_LIVING_REFIT.html"]').click();
+      await page.locator('#beginBtn').click();
+      await expect(page.locator('#sourceCanvas')).toBeVisible();
+      await page.locator('#sourceNudge').click();
+      await page.goto('./updates/20261226/futarized-v31-r4/index.html');
+      await page.locator('a[href="FUTARIZED_PART_II_FUTARIAN_FIELD.html"]').click();
+      await page.locator('#startBtn').click();
+      await expect(page.locator('#startOverlay')).toBeHidden();
+      await expect(page.locator('#game')).toBeVisible();
+    }else{
+      await page.waitForFunction(()=>!!window.JM_WESTERN_R1_CONTACT);
+      await page.locator('#modeBtn').click();
+      await page.waitForFunction(()=>window.JM_WESTERN_R1_CONTACT.snapshot().roundActive);
+      await expect(page.locator('#game')).toBeVisible();
+      await page.locator('#pauseBtn').click();
+      await page.waitForFunction(()=>window.JM_WESTERN_R1_CONTACT.snapshot().paused);
+    }
+  }
+  expect(errors).toEqual([]);
 });

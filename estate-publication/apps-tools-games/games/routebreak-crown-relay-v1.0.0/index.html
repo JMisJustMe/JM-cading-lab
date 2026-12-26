@@ -7,14 +7,14 @@
   <meta name="description" content="ROUTEBREAK: Crown Relay — an original JM four-route arena game.">
   <link rel="icon" href="data:,">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="src/styles.css">
+  <link rel="stylesheet" href="src/styles.css?r=1.0.0-r2">
   <title>ROUTEBREAK: Crown Relay</title>
 </head>
 <body>
 <div id="app">
   <main class="shell" aria-label="ROUTEBREAK game body">
     <header class="topbar">
-      <div class="brand"><div class="mark" aria-hidden="true"></div><div><h1>ROUTEBREAK: Crown Relay</h1><p>JM.GAME.ROUTEBREAK · v1.0.0 First Playable Crown</p></div></div>
+      <div class="brand"><div class="mark" aria-hidden="true"></div><div><h1>ROUTEBREAK: Crown Relay</h1><p>JM.GAME.ROUTEBREAK · v1.0.0 R2 Contact Crown</p></div></div>
       <div class="top-actions">
         <button id="helpBtn" class="btn ghost" type="button">?<span> Help</span></button>
         <button id="soundBtn" class="btn ghost" type="button">◉ <span>Sound</span></button>
@@ -62,7 +62,7 @@
       </section>
 
       <section id="helpScreen" class="screen" aria-label="Controls and game rules">
-        <div class="panel"><div class="eyebrow">Control body</div><h2>HOW TO MOVE THE FIELD</h2><div class="notice">Mobile controls appear automatically. Gamepad is live whenever one is connected.</div><table class="help-table"><tbody><tr><td>Move</td><td>A / D or ← / →</td></tr><tr><td>Jump</td><td>W, Space or ↑</td></tr><tr><td>Strike</td><td>J</td></tr><tr><td>Route ability</td><td>K</td></tr><tr><td>Guard / parry</td><td>Hold L; catch contact in the opening moment</td></tr><tr><td>Dash / recovery</td><td>Shift</td></tr><tr><td>Pause</td><td>P or Escape</td></tr><tr><td>Trace</td><td>Backquote (`) or Trace button</td></tr></tbody></table><div class="divider"></div><p><strong>RUSH</strong> bursts through contact. <strong>BRACE</strong> quakes the nearby field. <strong>ARC</strong> sends a ranged bolt. <strong>SHIFT</strong> rewrites position with a blink strike.</p><div class="actions"><button id="closeHelpBtn" class="btn primary" type="button">CLOSE</button></div></div>
+        <div class="panel"><div class="eyebrow">Control body</div><h2>HOW TO MOVE THE FIELD</h2><div class="notice">Touch controls appear automatically. Standard pad: D-pad/stick move, A jump, X hit, Y power, LB guard, B dash, Start pause/resume. In setup use D-pad and A.</div><table class="help-table"><tbody><tr><td>Move</td><td>A / D or ← / →</td></tr><tr><td>Jump</td><td>W, Space or ↑</td></tr><tr><td>Strike</td><td>J</td></tr><tr><td>Route ability</td><td>K</td></tr><tr><td>Guard / parry</td><td>Hold L; catch contact in the opening moment</td></tr><tr><td>Dash / recovery</td><td>Shift</td></tr><tr><td>Pause</td><td>P or Escape</td></tr><tr><td>Trace</td><td>Backquote (`) or Trace button</td></tr></tbody></table><div class="divider"></div><p><strong>RUSH</strong> bursts through contact. <strong>BRACE</strong> quakes the nearby field. <strong>ARC</strong> sends a ranged bolt. <strong>SHIFT</strong> rewrites position with a blink strike.</p><div class="actions"><button id="closeHelpBtn" class="btn primary" type="button">CLOSE</button></div></div>
       </section>
 
       <aside id="traceDrawer" class="trace-drawer" aria-label="JM TraceBox"><div class="eyebrow">TraceBox · live route events</div><div id="traceList"></div></aside>
@@ -74,8 +74,8 @@
     </section>
   </main>
 </div>
-<script src="src/game-core.js"></script>
+<script src="src/game-core.js?r=1.0.0-r2"></script>
 <script src="src/game-simulation.js"></script>
-<script src="src/game-render.js"></script>
+<script src="src/game-render.js?r=1.0.0-r2"></script>
 </body>
 </html>

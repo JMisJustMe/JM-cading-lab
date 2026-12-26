@@ -5,7 +5,8 @@ const JM_BODY = {
     id: 'JM.GAME.ROUTEBREAK.CROWN_RELAY',
     title: 'ROUTEBREAK: Crown Relay',
     version: '1.0.0',
-    status: 'FIRST_PLAYABLE_CROWN',
+    status: 'FIRST_PLAYABLE_CROWN_R2_CONTACT',
+    carrierRevision:'1.0.0-R2',
     law: 'DIFFERENCE + PRESERVED RELATION = MOVEMENT',
     sourceAuthority: 'JM body specification interpreted by the browser carrier'
   },
@@ -86,15 +87,11 @@ function createEmptyGame(){
 }
 
 function loadProfile(){
-  try {
-    return Object.assign({xp:0,level:1,wins:0,matches:0,bestStreak:0,audioOn:true,reducedMotion:false,lastForm:'RUSH'}, JSON.parse(localStorage.getItem('routebreak.profile')||'{}'));
-  } catch { return {xp:0,level:1,wins:0,matches:0,bestStreak:0,audioOn:true,reducedMotion:false,lastForm:'RUSH'}; }
+ const v={xp:0,level:1,wins:0,matches:0,bestStreak:0,audioOn:true,reducedMotion:false,lastForm:'RUSH'};
+ try{const p=JSON.parse(localStorage.getItem('routebreak.profile')||'{}');if(p&&typeof p==='object'){for(const k of ['xp','level','wins','matches','bestStreak'])if(Number.isFinite(p[k])&&p[k]>=0)v[k]=p[k];if(v.level<1)v.level=1;v.wins=Math.min(v.wins,v.matches);for(const k of ['audioOn','reducedMotion'])if(typeof p[k]==='boolean')v[k]=p[k];if(JM_BODY.forms[p.lastForm])v.lastForm=p.lastForm}}catch{}
+ return v;
 }
-function saveProfile(){
-  profile.audioOn=audioOn; profile.reducedMotion=reducedMotion; profile.lastForm=selectedForm;
-  localStorage.setItem('routebreak.profile',JSON.stringify(profile));
-  updateProfileLine();
-}
+function saveProfile(){profile.audioOn=audioOn;profile.reducedMotion=reducedMotion;profile.lastForm=selectedForm;try{localStorage.setItem('routebreak.profile',JSON.stringify(profile))}catch{}updateProfileLine()}
 function updateProfileLine(){ DOM.profileLine.textContent=`JM route profile · Level ${profile.level} · ${profile.xp} XP · ${profile.wins} crowns`; }
 
 function seeded(seed){
@@ -116,13 +113,13 @@ function buildFormChoices(){
     const b=document.createElement('button'); b.className='form-choice'+(key===selectedForm?' active':''); b.type='button';
     const speed=Math.round(f.speed/120), power=Math.round(f.power*4), mass=Math.round(f.mass*3);
     b.innerHTML=`<strong>${key}</strong><small>${f.note}</small><div class="statline" aria-label="Speed ${speed} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=speed?'on':''}"></i>`).join('')}</div><small>${f.ability} · P${power} · M${mass}</small>`;
-    b.addEventListener('click',()=>{selectedForm=key; saveProfile(); buildFormChoices(); tone(520,.04,.04);});
+    b.addEventListener('click',()=>{const restoreFocus=document.activeElement===b;selectedForm=key; saveProfile(); buildFormChoices();if(restoreFocus)DOM.formGrid.querySelector('.active')?.focus();tone(520,.04,.04);});
     DOM.formGrid.appendChild(b);
   });
 }
 
 function startMatch(){
-  unlockAudio();
+  clearContact();unlockAudio();
   game=createEmptyGame();
   game.state='playing'; game.mode=DOM.mode.value; game.arenaKey=DOM.arena.value; game.arena=structuredClone(JM_BODY.arenas[game.arenaKey]);
   game.difficulty=+DOM.difficulty.value; game.seed=(Date.now()^(Math.random()*1e9))>>>0; game.rng=seeded(game.seed);
@@ -168,10 +165,10 @@ function loop(ts){
   const dt=Math.min(.05,(ts-lastFrame)/1000); lastFrame=ts;
   if(game.state==='playing'){
     accumulator+=dt;
-    while(accumulator>=1/60){ update(1/60); accumulator-=1/60; }
+    while(accumulator>=1/60&&game.state==='playing'){ update(1/60); accumulator-=1/60; }
   }
   render(accumulator/(1/60));
-  animationId=requestAnimationFrame(loop);
+  animationId=game.state==='playing'?requestAnimationFrame(loop):0;
 }
 
 function update(dt){
@@ -187,33 +184,54 @@ function update(dt){
   if(game.frame%6===0) updateHud();
 }
 
-const keyState={};
-addEventListener('keydown',e=>{
-  keyState[e.code]=true;
-  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
-  if(e.code==='Escape'||e.code==='KeyP') togglePause();
-  if(e.code==='Backquote') DOM.trace.classList.toggle('active');
-});
-addEventListener('keyup',e=>{keyState[e.code]=false;});
-
-function updateInputs(){
-  const p=game.fighters[0]; if(!p) return;
-  const gp=navigator.getGamepads?.()[0];
-  const touch=touchState;
-  game.inputs={
-    left:!!keyState.KeyA || !!keyState.ArrowLeft || touch.left || (gp&&gp.axes[0]<-.35),
-    right:!!keyState.KeyD || !!keyState.ArrowRight || touch.right || (gp&&gp.axes[0]>.35),
-    down:!!keyState.KeyS || !!keyState.ArrowDown || touch.down || (gp&&gp.axes[1]>.55),
-    jump:edge('jump',!!keyState.KeyW||!!keyState.Space||!!keyState.ArrowUp||touch.jump||(gp&&gp.buttons[0].pressed)),
-    attack:edge('attack',!!keyState.KeyJ||touch.attack||(gp&&gp.buttons[2].pressed)),
-    ability:edge('ability',!!keyState.KeyK||touch.ability||(gp&&gp.buttons[3].pressed)),
-    guard:!!keyState.KeyL||touch.guard||(gp&&gp.buttons[4].pressed),
-    dash:edge('dash',!!keyState.ShiftLeft||!!keyState.ShiftRight||touch.dash||(gp&&gp.buttons[1].pressed))
-  };
-  touch.jump=touch.attack=touch.ability=touch.dash=false;
+const keyState={},edgeMemory={};
+let padIndex=null,padArmed=false,padPrevious=[],padInput={};
+const MOVE_KEYS=['KeyA','KeyD','KeyS','KeyW','ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Space','KeyJ','KeyK','KeyL','ShiftLeft','ShiftRight'];
+function clearContact(){
+ for(const k of Object.keys(keyState))delete keyState[k];for(const k of Object.keys(edgeMemory))delete edgeMemory[k];
+ if(typeof touchState!=='undefined'){for(const k of Object.keys(touchState))touchState[k]=false;touchPointers.clear();document.querySelectorAll('.touch-btn.on').forEach(b=>b.classList.remove('on'))}
+ padArmed=false;padPrevious=[];padInput={};if(game?.fighters[0]){game.fighters[0].guard=false;game.fighters[0]._guardPrev=false}
 }
-const edgeMemory={};
-function edge(key,v){const hit=v&&!edgeMemory[key]; edgeMemory[key]=v; return hit;}
+function edge(key,v){const hit=!!v&&!edgeMemory[key];edgeMemory[key]=!!v;return hit}
+function visibleMenuItems(){const screen=[DOM.help,DOM.pause,DOM.end,DOM.menu].find(e=>e.classList.contains('active'));return screen?[...screen.querySelectorAll('button,select')].filter(e=>!e.disabled&&e.getClientRects().length):[]}
+function menuMove(n){const a=visibleMenuItems(),i=a.indexOf(document.activeElement);a[i<0?(n>0?0:a.length-1):(i+n+a.length)%a.length]?.focus()}
+function menuDirection(delta){const el=document.activeElement;if(el?.tagName==='SELECT'){el.selectedIndex=(el.selectedIndex+delta+el.options.length)%el.options.length;el.dispatchEvent(new Event('change',{bubbles:true}))}else menuMove(delta)}
+addEventListener('keydown',e=>{
+ if(e.target.closest?.('input,textarea,[contenteditable="true"]')||e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
+ if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();if(!e.repeat){if(DOM.help.classList.contains('active'))closeHelp();else togglePause()}return}
+ if(e.code==='Backquote'){if(!e.repeat&&game.state!=='menu'){DOM.trace.classList.toggle('active');renderTrace()}return}
+ if(game.state!=='playing')return;
+ if(MOVE_KEYS.includes(e.code)){e.preventDefault();keyState[e.code]=true}
+});
+addEventListener('keyup',e=>{delete keyState[e.code]});
+addEventListener('blur',()=>{if(game.state==='playing')togglePause();else clearContact()});
+addEventListener('gamepaddisconnected',()=>{padIndex=null;padArmed=false;padInput={};padPrevious=[]});
+function padTick(){if(game.state==='playing')requestAnimationFrame(padTick);else setTimeout(padTick,50);if(document.hidden||!document.hasFocus()){padArmed=false;padInput={};return}
+ const p=Array.from(navigator.getGamepads?.()||[]).find(p=>p&&p.connected&&p.mapping==='standard');if(!p){padIndex=null;padArmed=false;padInput={};padPrevious=[];return}
+ const b=Array.from({length:16},(_,i)=>!!p.buttons[i]?.pressed),x=Number(p.axes[0])||0,y=Number(p.axes[1])||0;
+ if(padIndex!==p.index){padIndex=p.index;padArmed=false;padPrevious=b}
+ if(!padArmed){padPrevious=b;padInput={};if(!b.some(Boolean)&&Math.hypot(x,y)<.2)padArmed=true;return}
+ const prev=padPrevious,hit=i=>b[i]&&!prev[i];padPrevious=b;
+ if(hit(9)){if(DOM.help.classList.contains('active'))closeHelp();else if(game.state==='menu'||game.state==='ended')startMatch();else togglePause();return}
+ if(game.state!=='playing'){padInput={};if(hit(12))menuMove(-1);if(hit(13))menuMove(1);if(hit(14))menuDirection(-1);if(hit(15))menuDirection(1);
+  if(hit(0)){const a=visibleMenuItems(),el=document.activeElement;if(a.includes(el)&&el.tagName==='BUTTON')el.click();else if(!a.includes(el))menuMove(1)}
+  if(hit(1)&&DOM.help.classList.contains('active'))closeHelp();return}
+ padInput={left:x<-.35||b[14],right:x>.35||b[15],down:y>.55||b[13],jump:b[0]||b[12],attack:b[2],ability:b[3],guard:b[4],dash:b[1]};
+}
+requestAnimationFrame(padTick);
+function updateInputs(){
+ const p=game.fighters[0];if(!p)return;const gp=padInput,t=touchState;
+ game.inputs={
+ left:!!keyState.KeyA||!!keyState.ArrowLeft||t.left||!!gp.left,
+ right:!!keyState.KeyD||!!keyState.ArrowRight||t.right||!!gp.right,
+ down:!!keyState.KeyS||!!keyState.ArrowDown||t.down||!!gp.down,
+ jump:edge('jump',keyState.KeyW||keyState.Space||keyState.ArrowUp||t.jump||gp.jump),
+ attack:edge('attack',keyState.KeyJ||t.attack||gp.attack),
+ ability:edge('ability',keyState.KeyK||t.ability||gp.ability),
+ guard:!!keyState.KeyL||t.guard||!!gp.guard,
+ dash:edge('dash',keyState.ShiftLeft||keyState.ShiftRight||t.dash||gp.dash)
+ };t.jump=t.attack=t.ability=t.dash=false;
+}
 
 function updateFighter(f,dt){
   if(f.dead){

@@ -1,0 +1,5 @@
+/* PUKA input continuity, visual selection without changing native table mechanics. */
+#inputStatus{display:inline-block;font-size:11px;line-height:1.2;color:#e6d7b6;font-weight:500}
+.game button:focus-visible{outline:3px solid #fff0b0!important;outline-offset:2px;box-shadow:0 0 0 5px #4d320b!important}
+@media(max-height:650px) and (orientation:landscape){#inputStatus{display:none}}
+@media(prefers-reduced-motion:reduce){.game button:focus-visible{transition:none!important}}

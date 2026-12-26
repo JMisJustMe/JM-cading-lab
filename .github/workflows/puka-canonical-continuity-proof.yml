@@ -42,7 +42,7 @@ jobs:
           grep -Fq '"id":"./00_OPEN_FIRST.html"' games-beyond/puka/manifest.webmanifest
           grep -Fq '"start_url":"./00_OPEN_FIRST.html"' games-beyond/puka/manifest.webmanifest
           grep -Fq '"scope":"./"' games-beyond/puka/manifest.webmanifest
-          grep -Fq "const CACHE='jm-puka-v17a'" games-beyond/puka/sw.js
+          grep -Fq "const CACHE='jm-puka-v17a-r2'" games-beyond/puka/sw.js
           grep -Fq "'jm-puka-v12a'" games-beyond/puka/puka-ui.js
           grep -Fq "keys.filter(k=>k!==CACHE&&k.startsWith('jm-puka-'))" games-beyond/puka/sw.js
           node --check games-beyond/puka/puka-ui.js
@@ -91,7 +91,7 @@ jobs:
             ('00_OPEN_FIRST.html','PUKA v0.17A'),
             ('manifest.webmanifest','"id":"./00_OPEN_FIRST.html"'),
             ('manifest.webmanifest','"start_url":"./00_OPEN_FIRST.html"'),
-            ('sw.js',"const CACHE='jm-puka-v17a'"),
+            ('sw.js',"const CACHE='jm-puka-v17a-r2'"),
             ('puka-ui.js',"'jm-puka-v12a'")
           ]
           run=os.environ.get('GITHUB_RUN_ID','manual'); pending=checks[:]
@@ -130,7 +130,7 @@ jobs:
             'start_url':'./00_OPEN_FIRST.html',
             'scope':'./',
             'state_lineage':'jm-puka-v12a',
-            'current_cache_carrier':'jm-puka-v17a',
+            'current_cache_carrier':'jm-puka-v17a-r2',
             'source_invariants':'PASS',
             'browser_state_return':'PASS',
             'cache_retirement':'PASS',

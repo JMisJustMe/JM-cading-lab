@@ -12,6 +12,7 @@ on:
       - "games-beyond/tests/puka-estate-conformance.spec.mjs"
       - "games-beyond/tests/puka-human-game.spec.mjs"
       - "games-beyond/tests/puka-pattern-window.spec.mjs"
+      - "games-beyond/tests/puka-input-continuity.spec.mjs"
       - "games-beyond/package.json"
       - "games-beyond/playwright.config.mjs"
       - "!games-beyond/puka/*RECEIPT*.json"
@@ -52,7 +53,7 @@ jobs:
           grep -Fq 'puka-pattern-window-v01.js' 00_OPEN_FIRST.html
           grep -Fq 'JM.PUKA.Room/0.17A' registry.json
           grep -Fq 'A PATTERN MAY EARN ATTENTION. CONTRADICTION KEEPS IT CORRIGIBLE.' registry.json
-          grep -Fq "const CACHE='jm-puka-v17a'" sw.js
+          grep -Fq "const CACHE='jm-puka-v17a-r2'" sw.js
           grep -Fq 'puka-pattern-window-v01.js' sw.js
           grep -Fq 'puka-pattern-window-v01.css' sw.js
           grep -Fq 'PATTERN != PROOF' puka-pattern-window-v01.js
@@ -97,6 +98,10 @@ jobs:
         working-directory: games-beyond
         run: npx playwright test tests/puka-pattern-window.spec.mjs --project=desktop-chromium
 
+      - name: Prove R2 keyboard and standard controller input contact
+        working-directory: games-beyond
+        run: npx playwright test tests/puka-input-continuity.spec.mjs --project=desktop-chromium
+
       - name: Upload real viewport evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -127,7 +132,7 @@ jobs:
             ('puka-pattern-window-v01.css','min-height:44px'),
             ('registry.json','JM.PUKA.Room/0.17A'),
             ('registry.json','Pattern != proof'),
-            ('sw.js',"const CACHE='jm-puka-v17a'"),
+            ('sw.js',"const CACHE='jm-puka-v17a-r2'"),
             ('manifest.webmanifest','"id":"./00_OPEN_FIRST.html"')
           ]
           run=os.environ.get('GITHUB_RUN_ID','manual')
@@ -178,6 +183,7 @@ jobs:
             'declared_read_inheritance':'PASS',
             'counterread_inheritance':'PASS',
             'pattern_window_runtime_mount':'PASS',
+            'r2_keyboard_standard_gamepad_simulation':'PASS',
             'pattern_window_sizes':'PASS — LAST 3 / LAST 6 / LAST 12',
             'same_signal_contradiction_visibility':'PASS',
             'hidden_private_field_non_leakage':'PASS',

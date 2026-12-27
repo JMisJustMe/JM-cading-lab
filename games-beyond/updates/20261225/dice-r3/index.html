@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101c21">
+  <title>JM Original Dice Game · CP31</title>
+  <link rel="stylesheet" href="interface.css">
+  <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+  <div id="loading" class="loading" role="status">
+    <div class="load-card">
+      <p class="eyebrow">JM Original Dice Game</p>
+      <h1>The Holder</h1>
+      <progress id="loadProgress" aria-label="Loading progress" max="5" value="0"></progress>
+      <p id="loadStatus">Preparing the arena</p>
+      <button id="loadRetry" onclick="location.reload()" hidden>Try again</button>
+    </div>
+  </div>
+  <main id="welcome" class="front" hidden>
+    <section class="welcome-panel" aria-labelledby="welcome-title">
+      <p class="eyebrow">JM Original Dice Game</p>
+      <h1 id="welcome-title">The <br>Holder</h1>
+      <p class="lede">Roll dice into groups of matching faces. Clear the board to advance.</p>
+      <button class="primary" onclick="startMission(1)">Play Puzzle Stage 1 <span aria-hidden="true">→</span></button>
+      <button class="secondary carry" id="resumeCampaign" onclick="resumeCampaign()" hidden>Resume campaign</button>
+      <button class="secondary" onclick="showSetup()">Character, arena &amp; settings</button>
+    </section>
+  </main>
+  <aside id="menu" class="setup" aria-labelledby="setup-title" hidden>
+    <div class="setup-inner">
+      <button class="back" onclick="showWelcome()">← Title screen</button>
+      <h2 id="setup-title">Puzzle</h2>
+      <button class="primary" id="resumeGame" onclick="enterGame()">Resume / Free play</button>
+      <button class="secondary" onclick="startMission(1)">Start Puzzle Stage 1</button>
+      <button class="secondary" id="retryStage" onclick="retryMission()" hidden>Retry current stage</button>
+      <fieldset>
+        <legend>Character <span id="selected">Ironfist</span></legend>
+        <div class="choices" role="group" aria-label="Character">
+          <button data-character="0" aria-pressed="true" onclick="chooseCharacter(0,true)">Amber</button>
+          <button data-character="1" aria-pressed="false" onclick="chooseCharacter(1,true)">Azure</button>
+          <button data-character="2" aria-pressed="false" onclick="chooseCharacter(2,true)">Violet</button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Arena <span id="arenaSelected">The Holder</span></legend>
+        <div class="choices two">
+          <button onclick="chooseArena(0)">The Holder</button>
+          <button onclick="chooseArena(1)">The Coliseum</button>
+          <button onclick="chooseArena(2)">The Watchers</button>
+          <button onclick="chooseArena(3)">The Pitch</button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Rules <span id="rulesSelected">Classic</span></legend>
+        <div class="choices">
+          <button onclick="chooseRules(0)">Classic</button>
+          <button onclick="chooseRules(1)">Charge</button>
+          <button id="partner" onclick="partnerNext()">Solo</button>
+          <button id="timer" onclick="timerToggle()">Untimed</button>
+          <button id="pressure" onclick="pressureToggle()">Reactive</button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Audio</legend>
+        <div class="choices">
+          <button id="sound" onclick="soundToggle()">Sound off</button>
+          <button id="rollsound" onclick="rollSoundToggle()">Roll tones on</button>
+        </div>
+      </fieldset>
+      <details>
+        <summary>Controls</summary>
+        <p>Arrow keys or directional buttons to move. Hold Alt to jump, Ctrl to climb or Shift to push. In Charge, tap Prepare next and a direction, or hold Space with an arrow to prepare a die. Esc opens or closes the menu.</p>
+        <p>On a standard controller, use the D-pad or left stick to move, X to change action, the bumpers to charge, A for remote influence and Start for the menu.</p>
+      </details>
+      <button class="secondary" onclick="restartPuzzle()">Reset saved free play</button>
+    </div>
+  </aside>
+  <header class="hud">
+    <section class="objective" aria-label="Puzzle objective">
+      <p id="world" class="eyebrow">The Holder</p>
+      <h2 id="mission"></h2>
+      <p id="hint">Arrow keys to move</p>
+      <p id="reward"></p>
+    </section>
+    <section class="scorecard" aria-label="Score and timer">
+      <p class="eyebrow">Score</p>
+      <p id="score">0</p>
+      <p id="clock"></p>
+      <p id="stats"></p>
+      <p id="aiScore"></p>
+    </section>
+  </header>
+  <div class="chain" aria-label="Active combinations"><span id="combo"></span>
+    <div id="chaintrack"><div id="chainbar"></div></div>
+  </div>
+  <div class="play-controls">
+    <div class="dpad" role="group" aria-label="Directional controls">
+      <button class="up" aria-label="Move up" onclick="actionMove(0,-1)">↑</button>
+      <button class="left" aria-label="Move left" onclick="actionMove(-1,0)">←</button>
+      <button class="down" aria-label="Move down" onclick="actionMove(0,1)">↓</button>
+      <button class="right" aria-label="Move right" onclick="actionMove(1,0)">→</button>
+    </div>
+    <div class="actions" role="group" aria-label="Puzzle actions">
+      <button id="nextLevel" onclick="nextMission()" hidden>Next stage</button>
+      <button id="prepare" onclick="armPrepare()" aria-pressed="false" hidden>Prepare next</button>
+      <button id="action" onclick="cycleAction()">Action: roll</button>
+      <button onclick="toggle()">Direct / remote</button>
+      <button onclick="influence()">Influence</button>
+      <button id="resume" onclick="openMenu()" hidden>Pause</button>
+    </div>
+  </div>
+  <div id="stageResult" class="result" role="dialog" aria-labelledby="resultTitle" hidden>
+    <section>
+      <p class="eyebrow">Puzzle</p>
+      <h2 id="resultTitle"></h2>
+      <p id="resultScore"></p>
+      <button class="primary" id="continueStage" onclick="nextMission()">Next stage <span aria-hidden="true">→</span></button>
+      <button class="secondary" onclick="retryMission()">Play again</button>
+      <button class="secondary" onclick="document.querySelector('#stageResult').hidden=true;showWelcome()">Title screen</button>
+    </section>
+  </div>
+  <span id="mode" hidden>Classic</span>
+  <span id="portalNote" hidden></span>
+  <script type="module" src="game.mjs"></script>
+</body>
+</html>

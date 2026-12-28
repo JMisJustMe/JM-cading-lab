@@ -399,6 +399,30 @@ check('44 Kading and CadenVM agree on explicit halt and terminal recovery', () =
   });
 });
 
+check('45 Root Method selects among separate methods and hands off to CadenVM', () => {
+  const source = `root AuthorizeDoor {
+    premise user.hasKey == true
+    branch allowed when door.force >= 5 -> Authorize
+    branch held -> Hold
+    method Authorize {
+      do door.authorized = true
+    }
+    method Hold {
+      do door.authorized = false
+    }
+    yield door.authorized
+  }`;
+  return [5, 4].map(force => {
+    const state = structuredClone(INITIAL_STATE);
+    state.door.force = force;
+    const rooted = RootMethod.execute(source, 'AuthorizeDoor', state).runtime;
+    const caden = CadenVM.executeSource(KADING_SOURCE, 'OpenDoor', rooted.state, services).runtime;
+    expect(rooted.method === (force >= 5 ? 'Authorize' : 'Hold'), 'Root Method selected the wrong method.');
+    expect((caden.state.door.state === 'open') === (force >= 5), 'Cadence lost the selected method consequence.');
+    return rooted.provenance;
+  });
+});
+
 const failed = checks.filter(item => !item.passed);
 const receipt = {
   schema: 'jm.sovereign-batch-two.conformance/1.0',

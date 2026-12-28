@@ -6,7 +6,8 @@ export const RootMethod = {
     const roots = blocks(source, 'root').map(block => {
       const premises = [];
       const branches = [];
-      const methods = blocks(block.body, 'method').map(method => {
+      const methodBlocks = blocks(block.body, 'method');
+      const methods = methodBlocks.map(method => {
         const actions = lines(method.body).map(line => {
           const match = line.match(/^do\s+(.+)$/);
           need(match, 'ROOT_BAD_METHOD_ACTION', `Root Method ${method.name} requires do actions.`);
@@ -16,7 +17,9 @@ export const RootMethod = {
         return { type: 'RootMethodNode', name: method.name, actions };
       });
       let yielded = null;
-      const bodyWithoutMethods = blocks(block.body, 'method').reduce((text, method) => text.replace(text.slice(method.start, method.end), ''), block.body);
+      const bodyWithoutMethods = methodBlocks.reduceRight(
+        (text, method) => text.slice(0, method.start) + text.slice(method.end), block.body
+      );
       for (const line of lines(bodyWithoutMethods)) {
         const premise = line.match(/^premise\s+(.+)$/); if (premise) { premises.push(parseExpr(premise[1])); continue; }
         const branch = line.match(/^branch\s+([A-Za-z_][\w.-]*)(?:\s+when\s+(.+?))?\s*->\s*([A-Za-z_][\w.-]*)$/);

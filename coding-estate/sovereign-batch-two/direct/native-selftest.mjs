@@ -293,6 +293,40 @@ check('38 FormeULA exponentiation drives the existing door cadence', () => {
   return result.state;
 });
 
+check('39 Polyglot Bridge fills optional fields in the existing runtime chain', () => {
+  const bridge = POLYGLOT_BRIDGE_SOURCE.replace(
+    '  preserve identity',
+    '  map source.door.label -> target.facts.label otherwise "unnamed"\n  preserve identity'
+  );
+  const result = runtimeChain({
+    root: ROOT_METHOD_SOURCE, kading: KADING_SOURCE, prime: PRIMEBODY_SOURCE, jmvm: JMVM_SOURCE, bridge
+  }, structuredClone(INITIAL_STATE), services).bridge;
+  expect(result.status === 'transferred' && result.target.facts.label === 'unnamed', 'Optional JMVM field did not receive its contract fallback.');
+  expect(result.target.facts.vmVerified === true && result.target.identity === 'JMLogic.DoorOpenAllowed', 'Bridge lost the verified state or recipient identity.');
+  expect(!Object.hasOwn(result.source.door, 'label'), 'Fallback changed the source.');
+  expect(result.trace.filter(event => event.type === 'mapping.defaulted').length === 1, 'Fallback requires a distinct trace event.');
+  return result.target;
+});
+
+check('40 Polyglot Bridge keeps explicit values and required-mapping rollback', () => {
+  const source = `bridge Optional {
+    from Source
+    to Target
+    map source.optional -> target.optional otherwise {"present":false}
+    map source.required -> target.required
+    preserve identity
+    onMismatch rollback
+  }`;
+  for (const optional of [false, 0, null, '']) {
+    const result = PolyglotBridge.execute(source, 'Optional', { optional, required: true });
+    expect(result.ir.graphs[0].edges[0].fallback.present === false, 'Lowered graph lost the fallback.');
+    expect(result.runtime.target.optional === optional, 'Fallback replaced an explicit source value.');
+  }
+  const rolledBack = PolyglotBridge.execute(source, 'Optional', {}, { optional: 'original' }).runtime;
+  expect(rolledBack.status === 'rolled-back' && rolledBack.target.optional === 'original', 'Required mapping failure did not roll back the fallback.');
+  return rejects(() => PolyglotBridge.parse(source.replace('{"present":false}', 'invalid')), 'BRIDGE_INVALID_FALLBACK');
+});
+
 const failed = checks.filter(item => !item.passed);
 const receipt = {
   schema: 'jm.sovereign-batch-two.conformance/1.0',

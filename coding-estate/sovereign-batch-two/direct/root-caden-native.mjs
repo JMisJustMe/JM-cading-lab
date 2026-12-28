@@ -110,22 +110,31 @@ export const CadenVM = {
     let recovered = false;
     for (let pc = 0; pc < bytecode.instructions.length; pc += 1) {
       const instruction = bytecode.instructions[pc];
+      let explicitHalt = false;
       trace.emit('instruction.begin', { pc, opcode: instruction.opcode });
       if (instruction.opcode === CADEN_OPCODES.KEY) {
         const [path, value] = instruction.operands;
         if (getPath(state, path) === undefined) setPath(state, path, structuredClone(value));
       } else if (instruction.opcode === CADEN_OPCODES.CHECK) {
         const [, expression] = instruction.operands;
-        guardFailed = !evaluate(expression, state, services);
-        trace.emit('guard.checked', { pc, passed: !guardFailed });
+        if (guardFailed) trace.emit('guard.skipped', { pc, reason: 'earlier-guard-failed' });
+        else {
+          guardFailed = !evaluate(expression, state, services);
+          trace.emit('guard.checked', { pc, passed: !guardFailed });
+        }
       } else if (instruction.opcode === CADEN_OPCODES.ACTION) {
-        if (!guardFailed) applyAction(instruction.operands[1], state, services, trace);
+        if (!guardFailed) {
+          const [, action] = instruction.operands;
+          applyAction(action, state, services, trace);
+          explicitHalt = action.type === 'halt';
+        }
       } else if (instruction.opcode === CADEN_OPCODES.RECOVER) {
         if (guardFailed) { applyAction(instruction.operands[1], state, services, trace); recovered = true; }
       } else if (instruction.opcode === CADEN_OPCODES.TRACE) {
         trace.emit('cadence.trace', { label: instruction.operands[0], value: instruction.operands[1] });
       } else if (instruction.opcode === CADEN_OPCODES.HALT) break;
       trace.emit('instruction.end', { pc, stateDigest: digest(state) });
+      if (explicitHalt) break;
     }
     const result = { type: 'CadenVMResult', body: bytecode.header.body, cadence: bytecode.header.cadence, state, recovered, checksum: bytecode.header.checksum };
     return { ...result, trace: trace.events, receipt: trace.receipt('verify and execute cadence bytecode', result) };

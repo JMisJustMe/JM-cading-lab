@@ -35,7 +35,7 @@ export const Kading = {
     const graphs = program.body.cadences.map(cadence => {
       const nodes = cadence.beats.map((beat, index) => ({ id: `${cadence.name}:beat:${index}`, ...beat }));
       if (cadence.recovery) nodes.push({ id: `${cadence.name}:recovery`, ...cadence.recovery });
-      const edges = cadence.beats.slice(0, -1).map((beat, index) => ({ from: `${cadence.name}:beat:${index}`, to: `${cadence.name}:beat:${index + 1}`, kind: 'cadence' }));
+      const edges = cadence.beats.slice(0, -1).flatMap((beat, index) => beat.action.type === 'halt' ? [] : [{ from: `${cadence.name}:beat:${index}`, to: `${cadence.name}:beat:${index + 1}`, kind: 'cadence' }]);
       if (cadence.recovery) cadence.beats.forEach((beat, index) => beat.guard && edges.push({ from: `${cadence.name}:beat:${index}`, to: `${cadence.name}:recovery`, kind: 'guard-failed' }));
       return { type: 'KCadenceGraph', cadence: cadence.name, entry: nodes[0].id, nodes, edges };
     });
@@ -59,6 +59,7 @@ export const Kading = {
       applyAction(beat.action, state, services, trace);
       completed.push(beat.name);
       trace.emit('beat.completed', { cadence: cadence.name, beat: beat.name, stateDigest: digest(state) });
+      if (beat.action.type === 'halt') break;
     }
     return { type: 'KadingOutcome', cadence: cadence.name, completed, recovered: false, state, trace: trace.events, receipt: trace.receipt('execute keyed cadence', state) };
   },

@@ -3,6 +3,7 @@ import { Trace, applyAction, blocks, digest, evaluate, getPath, lines, need, par
 const TYPE_CHECKS = {
   text: value => typeof value === 'string',
   number: value => typeof value === 'number' && Number.isFinite(value),
+  integer: Number.isSafeInteger,
   bool: value => typeof value === 'boolean',
   object: value => value && typeof value === 'object' && !Array.isArray(value),
   list: value => Array.isArray(value)
@@ -15,7 +16,7 @@ export const Codifying = {
       const requirements = [];
       const emissions = [];
       for (const line of lines(block.body)) {
-        const field = line.match(/^field\s+([A-Za-z_][\w.-]*)\s*:\s*(text|number|bool|object|list)(?:\s*=\s*(.+))?$/);
+        const field = line.match(/^field\s+([A-Za-z_][\w.-]*)\s*:\s*(text|number|integer|bool|object|list)(?:\s*=\s*(.+))?$/);
         if (field) { fields.push({ type: 'CodexField', name: field[1], valueType: field[2], defaultValue: field[3] === undefined ? undefined : valueOf(field[3]) }); continue; }
         const require = line.match(/^require\s+(.+)$/);
         if (require) { requirements.push(parseExpr(require[1])); continue; }
@@ -77,7 +78,11 @@ export const Kocodifying = {
       for (const line of lines(block.body)) {
         const l = line.match(/^left\s+([A-Za-z_][\w.-]*)$/); if (l) { left = l[1]; continue; }
         const r = line.match(/^right\s+([A-Za-z_][\w.-]*)$/); if (r) { right = r[1]; continue; }
-        const bind = line.match(/^bind\s+left\.([A-Za-z_][\w.]*)\s*<->\s*right\.([A-Za-z_][\w.]*)$/); if (bind) { maps.push({ left: bind[1], right: bind[2] }); continue; }
+        const bind = line.match(/^bind\s+left\.([A-Za-z_][\w.]*)\s*<->\s*right\.([A-Za-z_][\w.]*)(?:\s+conflict\s+(left|right|reject))?$/);
+        if (bind) {
+          maps.push({ left: bind[1], right: bind[2], ...(bind[3] ? { conflict: bind[3] } : {}) });
+          continue;
+        }
         const c = line.match(/^conflict\s+(left|right|reject)$/); if (c) { conflict = c[1]; continue; }
         const recover = line.match(/^recover\s+(rollback|commit)$/); if (recover) recovery = recover[1];
       }
@@ -93,7 +98,10 @@ export const Kocodifying = {
       graphs: program.bindings.map(binding => ({
         type: 'BidirectionalBindingGraph', name: binding.name, leftIdentity: binding.left, rightIdentity: binding.right,
         nodes: binding.maps.flatMap((map, index) => [{ id: `${binding.name}:left:${index}`, side: 'left', path: map.left }, { id: `${binding.name}:right:${index}`, side: 'right', path: map.right }]),
-        edges: binding.maps.map((map, index) => ({ from: `${binding.name}:left:${index}`, to: `${binding.name}:right:${index}`, kind: 'bidirectional' })),
+        edges: binding.maps.map((map, index) => ({
+          from: `${binding.name}:left:${index}`, to: `${binding.name}:right:${index}`, kind: 'bidirectional',
+          ...(map.conflict ? { conflict: map.conflict } : {})
+        })),
         conflict: binding.conflict, recovery: binding.recovery
       }))
     };
@@ -106,13 +114,14 @@ export const Kocodifying = {
     const trace = new Trace('Kocodifying');
     const conflicts = [];
     for (const map of binding.maps) {
+      const policy = map.conflict ?? binding.conflict;
       const lv = getPath(left, map.left);
       const rv = getPath(right, map.right);
       if (lv !== undefined && rv !== undefined && stable(lv) !== stable(rv)) conflicts.push({ map, left: lv, right: rv });
-      if (lv !== undefined && (rv === undefined || binding.conflict === 'left')) setPath(right, map.right, structuredClone(lv));
-      else if (rv !== undefined && (lv === undefined || binding.conflict === 'right')) setPath(left, map.left, structuredClone(rv));
+      if (lv !== undefined && (rv === undefined || policy === 'left')) setPath(right, map.right, structuredClone(lv));
+      else if (rv !== undefined && (lv === undefined || policy === 'right')) setPath(left, map.left, structuredClone(rv));
       else if (lv === undefined && rv === undefined) continue;
-      else if (stable(lv) !== stable(rv) && binding.conflict === 'reject') {
+      else if (stable(lv) !== stable(rv) && policy === 'reject') {
         trace.emit('binding.conflict', { map, left: lv, right: rv });
         if (binding.recovery === 'rollback') return { type: 'CoCodexSync', name, status: 'rolled-back', left: leftInput, right: rightInput, conflicts, trace: trace.events, receipt: trace.receipt('reject conflicting co-codification', conflicts) };
         need(false, 'KOCODIFY_CONFLICT', `Kocodifying conflict at ${map.left} <-> ${map.right}.`);

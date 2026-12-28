@@ -347,6 +347,39 @@ check('41 J’MP groups equivalent states while retaining guards and case order'
   return { outcomes, invalid: rejects(() => JMP.parse(source.replace('["open", "ajar"]', '[]')), 'JMP_INVALID_CASE_GROUP') };
 });
 
+check('42 Codifying distinguishes safe integer slots from numeric slots', () => {
+  const source = `codex Counter {
+    field count: integer = 0
+    field weight: number = 0.5
+  }`;
+  const result = Codifying.execute(source, 'Counter', { count: -2 });
+  expect(result.runtime.record.count === -2 && result.runtime.record.weight === 0.5, 'Integer or number materialisation failed.');
+  for (const count of [1.5, '2', Number.MAX_SAFE_INTEGER + 1]) {
+    rejects(() => Codifying.execute(source, 'Counter', { count }), 'CODIFY_TYPE_MISMATCH');
+  }
+  return result.runtime.record;
+});
+
+check('43 Kocodifying honours field ownership and rolls back a later conflict', () => {
+  const source = `cocode Pair {
+    left Signal
+    right Partner
+    bind left.points <-> right.points conflict left
+    bind left.label <-> right.label conflict right
+    bind left.lock <-> right.lock
+    conflict reject
+    recover rollback
+  }`;
+  const left = { points: 3, label: 'left', lock: true };
+  const right = { points: 1, label: 'right', lock: true };
+  const accepted = Kocodifying.execute(source, 'Pair', left, right);
+  expect(accepted.runtime.left.label === 'right' && accepted.runtime.right.points === 3, 'Per-binding ownership was lost.');
+  expect(accepted.ir.graphs[0].edges[1].conflict === 'right', 'Graph lost per-binding ownership.');
+  const rejected = Kocodifying.execute(source, 'Pair', left, { ...right, lock: false }).runtime;
+  expect(rejected.status === 'rolled-back' && rejected.left.label === 'left' && rejected.right.points === 1, 'Rollback leaked earlier updates.');
+  return accepted.runtime;
+});
+
 const failed = checks.filter(item => !item.passed);
 const receipt = {
   schema: 'jm.sovereign-batch-two.conformance/1.0',

@@ -153,6 +153,8 @@ export function parseExpr(source) {
   }
   if (text.startsWith('(') && text.endsWith(')')) return parseExpr(text.slice(1, -1));
   if (text.startsWith('not ')) return { type: 'not', value: parseExpr(text.slice(4)) };
+  const membership = text.match(/^([A-Za-z_][\w.]*)\s+in\s+(.+)$/s);
+  if (membership) return { type: 'compare', path: membership[1], op: 'in', right: comparisonRight(membership[2]) };
   const comparison = text.match(/^(.+?)\s*(==|!=|>=|<=|>|<)\s*(.+)$/s);
   if (comparison) return { type: 'compare', path: comparison[1].trim(), op: comparison[2], right: comparisonRight(comparison[3]) };
   const call = text.match(/^([A-Za-z_][\w.]*)\((.*)\)$/s);
@@ -170,6 +172,7 @@ export function evaluate(expression, facts = {}, functions = {}) {
     case 'compare': {
       const left = getPath(facts, expression.path);
       const right = expression.right?.kind === 'path' ? getPath(facts, expression.right.value) : expression.right?.value;
+      if (expression.op === 'in') return Array.isArray(right) && right.includes(left);
       return ({ '==': left === right, '!=': left !== right, '>': left > right, '<': left < right, '>=': left >= right, '<=': left <= right })[expression.op];
     }
     default: throw new NativeError('UNKNOWN_EXPRESSION', `Unknown native expression ${expression.type}.`);

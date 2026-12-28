@@ -88,10 +88,18 @@ export class GameCodingRuntime {
     }
     return outcomes;
   }
-  combo(name) {
+  combo(name, { stopOnFailure = false } = {}) {
     const combo = this.program.combos.find(candidate => candidate.name === name);
     need(combo, 'GC_UNKNOWN_COMBO', `Unknown Game-CODING combo ${name}.`);
-    const outcomes = combo.steps.map(step => this.trigger(step));
+    const outcomes = [];
+    for (const step of combo.steps) {
+      const outcome = this.trigger(step);
+      outcomes.push(outcome);
+      if (stopOnFailure && !outcome.applied) {
+        this.trace.emit('combo.held', { name, step, outcomes });
+        return outcomes;
+      }
+    }
     this.trace.emit('combo.completed', { name, outcomes });
     return outcomes;
   }

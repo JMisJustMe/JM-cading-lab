@@ -27,13 +27,18 @@ export const Cading = {
         .concat([{ from: 'speakuals', to: 'landing', kind: 'land' }, { from: 'landing', to: 'completion', kind: 'complete' }])
     };
   },
-  execute(source, state = {}) {
+  execute(source, state = {}, { variant } = {}) {
     const ast = this.parse(source);
     const ir = this.lower(ast);
     const runtime = structuredClone(state);
     const trace = new Trace('Cading');
+    need(variant === undefined || ast.variants.includes(variant), 'CAD_UNKNOWN_VARIANT', `Unknown Cading variant ${variant}.`);
     trace.emit('source.read', { variants: ast.variants, operators: ast.operators });
     runtime.cading = { source: ast.source, landing: ast.landing, completion: ast.completion };
+    if (variant !== undefined) {
+      runtime.cading.selectedVariant = variant;
+      trace.emit('variant.selected', { variant });
+    }
     setPath(runtime, ast.landing, true);
     trace.emit('speakuals.landed', { landing: ast.landing });
     trace.emit('fullstopped', { landing: ast.landing });
@@ -65,7 +70,17 @@ export const Quadze = {
   parse(source) {
     const clean = String(source ?? '').replace(/#[^\n]*/g, '').replace(/\/\/[^\n]*/g, '').trim();
     need(clean, 'QUADZE_EMPTY', 'Quadze source is empty.');
-    const bodies = blocks(clean, 'body').map(block => ({ type: 'QuaBody', name: block.name, localTime: qInt(block.body,'local_time',0), membrane: membrane(block.body), routes: qList(block.body,'routes') }));
+    const bodies = blocks(clean, 'body').map(block => {
+      const budgetField = block.body.match(/\bbudget\s*:\s*([^\s}]*)/);
+      const budget = budgetField ? Number(budgetField[1]) : null;
+      need(!budgetField || (/^\d+$/.test(budgetField[1]) && Number.isSafeInteger(budget)), 'QUADZE_BAD_BUDGET',
+        `${block.name} requires a nonnegative safe integer budget.`);
+      return {
+        type: 'QuaBody', name: block.name, localTime: qInt(block.body,'local_time',0),
+        membrane: membrane(block.body), routes: qList(block.body,'routes'),
+        ...(budget !== null ? { budget } : {})
+      };
+    });
     const routes = blocks(clean, 'route').map(block => ({ type: 'QuaRoute', name: block.name, cost: qInt(block.body,'cost'), apply: qId(block.body,'apply') }));
     const keepers = blocks(clean, 'keeper').map(block => {
       const match = block.body.match(/\brule\s*:\s*allow_if\s+([A-Za-z_][\w.-]*)\.local_time\s*(>=|<=|==|!=|>|<)\s*(-?\d+)/i);
@@ -101,7 +116,10 @@ export const Quadze = {
     const state = structuredClone(initial);
     const trace = new Trace('Quadze');
     state.quadze ??= {};
-    for (const body of ast.bodies) state.quadze[body.name] = { localTime: body.localTime, membrane: body.membrane.kind, crossed: 0, restored: 0 };
+    for (const body of ast.bodies) state.quadze[body.name] = {
+      localTime: body.localTime, membrane: body.membrane.kind, crossed: 0, restored: 0,
+      ...(body.budget !== undefined ? { remainingBudget: body.budget } : {})
+    };
     const actions = {
       increment_state: target => { state.quadze[target].localTime += 1; },
       cross_boundary: target => { state.quadze[target].crossed += 1; },
@@ -109,9 +127,18 @@ export const Quadze = {
     };
     const executions = [];
     for (const body of ast.bodies) {
+      const local = state.quadze[body.name];
       for (const routeName of body.routes) {
         const route = ast.routes.find(candidate => candidate.name === routeName);
         need(actions[route.apply], 'QUADZE_UNKNOWN_APPLY', `Unknown Quadze apply ${route.apply}.`);
+        if (body.budget !== undefined) {
+          need(Number.isSafeInteger(route.cost) && route.cost >= 0, 'QUADZE_BAD_BUDGETED_COST', `Budgeted route ${route.name} requires a nonnegative safe integer cost.`);
+          if (route.cost > local.remainingBudget) {
+            trace.emit('route.budget-held', { body: body.name, route: route.name, cost: route.cost, remainingBudget: local.remainingBudget });
+            continue;
+          }
+          local.remainingBudget -= route.cost;
+        }
         actions[route.apply](body.name);
         const execution = { body: body.name, route: route.name, cost: route.cost, apply: route.apply };
         executions.push(execution);
@@ -147,7 +174,8 @@ export const Speakuals = {
   },
   execute(source, state = {}) {
     const ast = this.parse(source), ir = this.lower(ast), runtime = structuredClone(state), trace = new Trace('Speakuals');
-    setPath(runtime, ast.landing, getPath(runtime, ast.left) ?? ast.left);
+    const value = getPath(runtime, ast.left);
+    setPath(runtime, ast.landing, value === undefined ? ast.left : structuredClone(value));
     trace.emit('relation.landed', { left: ast.left, landing: ast.landing });
     return { ast, ir, state: runtime, trace: trace.events, receipt: trace.receipt('land a source relation without losing either side', runtime) };
   }

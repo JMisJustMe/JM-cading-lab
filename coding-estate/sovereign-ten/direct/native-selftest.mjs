@@ -247,6 +247,72 @@ check('27 JM32 executes all declared actions in a matched policy clause', () => 
   });
 });
 
+check('28 TraceBox selects immutable windows from the existing route proof', () => {
+  const language = languageChain(FLOWTALK_SOURCE, JMLOGIC_SOURCE, JM32_SOURCE, structuredClone(INITIAL_FACTS), services);
+  const route = routeProofChain(ROUTESCRIPT_SOURCE, REALITY_CONTACT_SOURCE, DINGS_SOURCE, language.policy.runtime.state, services);
+  const store = new TraceBoxRuntime();
+  store.create('Door');
+  for (const event of route.trace) store.append('Door', event);
+  const first = route.trace.findIndex(event => event.type === 'step.enter');
+  expect(first >= 0, 'Existing route did not produce an entry event.');
+  const where = { type: 'step.enter', 'payload.id': route.trace[first].payload.id };
+  const matches = store.queryWindow('Door', { start: first, end: first + 1, where });
+  expect(matches.length === 1 && store.queryWindow('Door', { end: first, where }).length === 0, 'Window or nested filter selected the wrong events.');
+  matches[0].payload.id = 'changed';
+  expect(store.queryWindow('Door', { where }).length === 1, 'Window result mutated trace custody.');
+  return rejects(() => store.queryWindow('Door', { start: 2, end: 1 }), 'TB_INVALID_WINDOW');
+});
+
+check('29 RouteScript and RouteVM carry typed recovery through RouteOS', () => {
+  const source = `route DoorRecovery {
+    start:
+      call contact()
+      onError -> fallback
+      onError DOOR_BUSY -> retry
+      end
+    retry:
+      outcome = "retry"
+      end
+    fallback:
+      outcome = "held"
+      end
+  }`;
+  const graph = RouteScript.lower(RouteScript.parse(source)).graphs[0];
+  const bytecode = RouteVM.compile(graph);
+  expect(bytecode.instructions.some(item => item.operands[2] === 'DOOR_BUSY'), 'RouteVM bytecode lost the error code.');
+  return [['DOOR_BUSY', 'retry'], ['MISSING', 'held']].map(([code, expected]) => {
+    const os = new RouteOS();
+    os.registerRoute(graph.routeName, bytecode, graph, {
+      contact() { throw Object.assign(new Error(code), { code }); }
+    });
+    const result = os.callService(graph.routeName, {});
+    expect(result.state.outcome === expected, 'Wrong recovery selected through RouteOS.');
+    return result.state.outcome;
+  });
+});
+
+check('30 Reality Contact validates required signals before the existing proof chain', () => {
+  const source = REALITY_CONTACT_SOURCE.replace('  map(type', '  require signal.value\n  map(type');
+  const language = languageChain(FLOWTALK_SOURCE, JMLOGIC_SOURCE, JM32_SOURCE, structuredClone(INITIAL_FACTS), services);
+  const state = language.policy.runtime.state;
+  const route = routeProofChain(ROUTESCRIPT_SOURCE, source, DINGS_SOURCE, state, services);
+  expect(route.contact.runtime.records[0].mappedSignal.state === 'open', 'Declared signal was lost during adaptation.');
+  expect(route.ding.runtime.length === 1, 'Valid signal did not complete the proof chain.');
+  return rejects(() => routeProofChain(ROUTESCRIPT_SOURCE, source.replace(', value="open"', ''), DINGS_SOURCE, state, services),
+    'RC_MISSING_SIGNAL_FIELD');
+});
+
+check('31 Game-CODING can stop a combo when a prerequisite mechanic is held', () => {
+  const source = GAME_CODING_SOURCE.replace('steps = [OpenDoor]', 'steps = [CloseDoor, OpenDoor]');
+  const ast = GameCoding.parse(source);
+  const held = new GameCodingRuntime(ast, { door: { authorized: true, state: 'closed' } });
+  expect(held.combo('UnlockAndOpen', {stopOnFailure:true}).length === 1, 'Held combo did not stop.');
+  expect(held.result().state.door.state === 'closed', 'Later mechanic ran after a held prerequisite.');
+  const accepted = new GameCodingRuntime(ast, { door: { authorized: true, state: 'open' } });
+  expect(accepted.combo('UnlockAndOpen', {stopOnFailure:true}).every(step => step.applied), 'Valid ordered combo was interrupted.');
+  return [held.result().state.door.state, accepted.result().state.door.state];
+});
+
 const failed = checks.filter(check => !check.passed);
 const receipt = {
   schema: 'jm.sovereign-ten.conformance/1.0',

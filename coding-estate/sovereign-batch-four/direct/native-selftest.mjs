@@ -52,4 +52,32 @@ check('44 Hybrid Auto-Compiler selects browser target',()=>{const r=HybridAutoCo
 check('45 Hybrid Auto-Compiler rejects missing source',()=>rejects(()=>HybridAutoCompiler.execute(C.HYBRID_SOURCE,{}),'HYBRID_SOURCE_MISSING'));
 check('46 Continuous twenty-body route completes',()=>{let state={door:{requested:false,state:'closed'}};const f=FlowTalkBodyRoute.execute(C.FLOW_BODY_SOURCE,{state:'calm',utterance:'open now'},state);state=f.state;const g=CommandGlyphs.execute(C.COMMAND_GLYPH_SOURCE,'!',state);state=g.state;const m=MirrorPairFingerLaw.execute(C.MIRROR_SOURCE,{left:'intent.openDoor',right:'press'});const p=PrayerHands.execute(C.PRAYER_SOURCE,{handA:'left',handB:'right',forceA:5,forceB:5});const cold=ColdDingJoin.execute(C.COLD_JOIN_SOURCE,{trace:{id:'T1'},ding:{id:'D1'}});const rec=RECORP.execute('RECORP! Door',{bodies:{Door:{parts:['source','trace'],state:'scattered'}}});const mebl=MEBL.execute(C.MEBL_SOURCE,['Request']);const bow=BowAndTied.execute(C.BOW_SOURCE);const emp=Empiramid.execute(C.EMP_SOURCE,{evidence:'sensor.open',traceThing:'door.open'});const pat=PatTurn.execute(C.PAT_SOURCE);const star=JMStar.execute(C.STAR_SOURCE,{hinge:'door.threshold',truth:'authorised'});const prom=RoutePromiseMembrane.execute(C.PROMISE_SOURCE,{'door.open':()=>state.door.state});const bug=BUGG.execute(C.BUGG_SOURCE,{symptom:'stuck'});const bio=BioDing.execute(C.BIO_SOURCE,{source:'sensor.door',signal:'open',state:'confirmed'});const gates=BuildGates.execute(C.GATES_SOURCE,allGates);const delivery=OneBodyDelivery.execute(C.DELIVERY_SOURCE,{'door.cad':C.CADING_SOURCE,'door.receipt':'pass','OPEN_FIRST.md':'open'});const pad=new CadenPad();const pn=pad.open(C.PAD_SOURCE);pad.test(pn,{fullstop:s=>s.endsWith('.✓'),landing:s=>s.includes('=')});const ps=pad.save(pn);const ir=CadingIR.execute(C.IR_SOURCE);const comp=CadingCompiler.execute(C.CADING_SOURCE);const hybrid=HybridAutoCompiler.execute(C.HYBRID_SOURCE,{'door.cad':C.CADING_SOURCE});expect(state.door.requested&&state.door.state==='open','door');expect(m.state.identitiesPreserved&&p.state.stable&&ColdDingJoin.verify(cold.state),'bridges');expect(rec.state.bodies.Door.state==='grouped'&&mebl.state.active.includes('Opened'),'logic');expect(!bow.state.merged&&emp.state.whatness==='door.open'&&pat.state.usable&&star.state.sameEstate,'membranes');expect(prom.state.alive&&bug.state.status==='recovered'&&BioDing.verify(bio.state),'proof');expect(gates.state.status==='PASS'&&delivery.state.recoverable&&ps.state.testResults.every(x=>x.passed),'delivery');expect(ir.state.identityPreserved&&comp.output.target==='javascript'&&hybrid.state.target==='javascript','toolchain');return{finalState:state,digests:[f,g,m,p,cold,rec,mebl,bow,emp,pat,star,prom,bug,bio,gates,delivery,ps,ir,comp,hybrid].map(x=>x.receipt?.resultDigest??x.state?.digest)};});
 check('47 Continuous route is deterministic',()=>{const run=()=>({pat:PatTurn.execute(C.PAT_SOURCE).state,star:JMStar.execute(C.STAR_SOURCE,{hinge:'door.threshold',truth:'authorised'}).state,hybrid:HybridAutoCompiler.execute(C.HYBRID_SOURCE,{'door.cad':C.CADING_SOURCE}).state});const a=run(),b=run();expect(stable(a)===stable(b),'determinism');return a;});
+check('48 Body Route aliases, measured glyphs, and paired contact agree on the door route', () => {
+  const source=C.FLOW_BODY_SOURCE.replace('utterance = "open now"','utterance = "open now"\n  aliases = ["open please"]');
+  const flow=FlowTalkBodyRoute.execute(source,{state:'calm',utterance:'open please'},{door:{}});
+  const command=CommandGlyphs.execute(C.COMMAND_GLYPH_SOURCE,'!',flow.state,{pressure:'high'});
+  const prayerSource=C.PRAYER_SOURCE.replace('max_delta = 1','max_delta = 1\n  min_total = 8');
+  const contact={handA:'left',handB:'right',forceA:5,forceB:5};
+  const prayer=PrayerHands.execute(prayerSource,contact);
+  expect(prayer.state.nextRoute===command.state.nextRoute && command.state.door.state==='open','Embodied door route did not complete.');
+  rejects(()=>CommandGlyphs.execute(C.COMMAND_GLYPH_SOURCE,'!',flow.state,{pressure:'soft'}),'CMDGLYPH_PRESSURE_MISMATCH');
+  rejects(()=>PrayerHands.execute(prayerSource,{...contact,forceA:2,forceB:2}),'PRAYER_FORCE_LOW');
+  return prayer.state;
+});
+
+check('49 CadenPad restoration and IR slicing feed locked RECORP routing', () => {
+  const pad=new CadenPad();
+  const name=pad.open(C.PAD_SOURCE);
+  pad.edit(name,'temporary');
+  const restored=pad.restore(name,1);
+  const compiled=CadingCompiler.execute(restored,'javascript');
+  expect(compiled.output.target==='javascript','Restored source did not compile.');
+  const ir=CadingIR.sliceFrom(C.IR_SOURCE+'\nnode spare kind=source value="spare"','source0');
+  expect(ir.nodes.length===2 && !ir.nodes.some(node=>node.id==='spare'),'IR slice included an unrelated node.');
+  const initial={bodies:{Door:{parts:ir.nodes,state:'scattered'}}};
+  rejects(()=>RECORP.execute('RECORP→ Door',initial,{requireLocked:true}),'RECORP_LOCK_REQUIRED');
+  const locked=RECORP.execute('RECORP.lock Door',initial);
+  return RECORP.execute('RECORP→ Door',locked.state,{requireLocked:true}).state.nextRoute;
+});
+
 const failed=checks.filter(x=>!x.passed);const receipt={schema:'jm.sovereign-batch-four.conformance/1.0',bodies:['FlowTalk Body Route','Command Glyphs','Mirror-Pair Finger Law','Prayer Hands / Paired Contact Logic','Cold Ding Join','RECORP','MEBL / Event-Body Logic','BowAndTied','Empiramid','PatTurn','JM Star','RoutePromiseMembrane','BUGG / Error Library','BioDing','Build Gates','OneBody Delivery','CadenPad','Cading IR / OneBody IR','Cading Compiler','Hybrid Auto-Compiler'],passed:checks.length-failed.length,failed:failed.length,checks,digest:digest(checks)};console.log(JSON.stringify(receipt,null,2));if(failed.length)process.exitCode=1;

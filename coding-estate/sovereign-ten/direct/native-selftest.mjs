@@ -194,6 +194,26 @@ check('24 JMLogic preserves grouped guards and quoted logical words', () => {
   });
 });
 
+check('25 JMLogic membership drives the existing JM32 door policy', () => {
+  const source = JMLOGIC_SOURCE.replace('user.hasKey == true', 'user.role in allowedRoles and user.hasKey in [true]');
+  const outcomes = [];
+  for (const [role, allowedRoles, hasKey, expected] of [
+    ['keeper', ['keeper', 'steward'], true, true],
+    ['guest', ['keeper', 'steward'], true, false],
+    ['keeper', 'keeper', true, false],
+    ['keeper', ['keeper'], 1, false]
+  ]) {
+    const facts = structuredClone(INITIAL_FACTS);
+    facts.user = { ...facts.user, role, hasKey };
+    facts.allowedRoles = allowedRoles;
+    const result = languageChain(FLOWTALK_SOURCE, source, JM32_SOURCE, facts, services);
+    expect(result.logic.runtime.decisions[0].matched === expected, 'Wrong membership decision.');
+    expect(Boolean(result.policy.runtime.state.door.authorized) === expected, 'JM32 door policy lost the membership decision.');
+    outcomes.push(expected);
+  }
+  return outcomes;
+});
+
 const failed = checks.filter(check => !check.passed);
 const receipt = {
   schema: 'jm.sovereign-ten.conformance/1.0',

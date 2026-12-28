@@ -214,6 +214,39 @@ check('25 JMLogic membership drives the existing JM32 door policy', () => {
   return outcomes;
 });
 
+check('26 FlowTalk resolves transitive priorities before handing off to JM32', () => {
+  const flow = `utterance "open the door"
+    as intent unlockDoor(target="door")
+    alt: intent inspectDoor(target="door")
+    alt: intent openDoor(target="door")
+    openDoor < inspectDoor
+    inspectDoor < unlockDoor`;
+  const result = languageChain(flow, JMLOGIC_SOURCE, JM32_SOURCE, structuredClone(INITIAL_FACTS), services);
+  expect(result.flow.resolution.intent.name === 'openDoor', 'Transitive priority resolved to the wrong intent.');
+  expect(result.policy.runtime.state.door.authorized === true, 'Chosen intent failed the existing JM32 policy route.');
+  return {
+    intent: result.flow.resolution.intent.name,
+    cycle: rejects(() => FlowTalk.execute(flow + '\n    unlockDoor < openDoor'), 'FT_PRIORITY_CYCLE')
+  };
+});
+
+check('27 JM32 executes all declared actions in a matched policy clause', () => {
+  const policy = JM32_SOURCE
+    .replace('oblige door.authorized = true', 'oblige door.authorized = true\n    oblige door.reviewed = true')
+    .replace('sanction deny', 'sanction deny\n    sanction door.reviewed = true');
+  return [true, false].map(hasKey => {
+    const facts = structuredClone(INITIAL_FACTS);
+    facts.user.hasKey = hasKey;
+    const { policy: result } = languageChain(FLOWTALK_SOURCE, JMLOGIC_SOURCE, policy, facts, services);
+    expect(result.runtime.state.door.reviewed === true, 'Matched clause skipped its second action.');
+    expect(Boolean(result.runtime.state.door.authorized) === hasKey, 'Door policy returned the wrong decision.');
+    const decisions = result.runtime.decisions.map(item => item.decision);
+    const kind = hasKey ? 'oblige' : 'sanction';
+    expect(decisions.join(',') === `${kind},${kind}`, 'Policy actions did not produce two decisions in order.');
+    return decisions;
+  });
+});
+
 const failed = checks.filter(check => !check.passed);
 const receipt = {
   schema: 'jm.sovereign-ten.conformance/1.0',

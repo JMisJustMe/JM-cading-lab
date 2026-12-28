@@ -59,11 +59,20 @@ export const FlowTalk = {
 
   resolve(graph) {
     need(graph?.type === 'FTInterpretationGraph', 'FT_INVALID_GRAPH', 'FlowTalk resolver requires FTInterpretationGraph.');
-    const rank = new Map(graph.nodes.map((node, index) => [node.id, index * 100]));
+    const incoming = new Map(graph.nodes.map(node => [node.id, 0]));
+    const outgoing = new Map(graph.nodes.map(node => [node.id, []]));
     for (const edge of graph.edges.filter(edge => edge.kind === 'ambiguity')) {
-      rank.set(edge.from, Math.min(rank.get(edge.from), rank.get(edge.to) - 1));
+      outgoing.get(edge.from).push(edge.to);
+      incoming.set(edge.to, incoming.get(edge.to) + 1);
     }
-    const chosen = [...graph.nodes].sort((left, right) => rank.get(left.id) - rank.get(right.id) || left.id.localeCompare(right.id))[0];
+    let chosen;
+    for (let index = 0; index < graph.nodes.length; index += 1) {
+      const next = graph.nodes.find(node => incoming.get(node.id) === 0);
+      need(next, 'FT_PRIORITY_CYCLE', 'FlowTalk intent priorities contain a cycle.');
+      chosen ??= next;
+      incoming.delete(next.id);
+      for (const target of outgoing.get(next.id)) incoming.set(target, incoming.get(target) - 1);
+    }
     return { type: 'FTResolution', chosenIntentId: chosen.id, intent: chosen.intent, reasons: ['declared-intent', ...graph.edges.filter(edge => edge.to === chosen.id || edge.from === chosen.id).map(edge => edge.kind)], digest: digest({ graph, chosen: chosen.id }) };
   },
 
@@ -142,10 +151,14 @@ export const JM32 = {
       const clauses = blocks(policy.body, 'clause').map(clause => {
         const condition = clause.body.match(/\bwhen\s+([^\n]+)/);
         need(condition, 'JM32_MISSING_WHEN', `JM32 clause ${clause.name} requires when.`);
-        const obligation = clause.body.match(/^\s*oblige\s+(.+)$/m);
-        const sanction = clause.body.match(/^\s*sanction\s+(.+)$/m);
+        const [obligation = null, ...additionalObligations] = [...clause.body.matchAll(/^\s*oblige\s+(.+)$/gm)].map(match => parseAction(match[1]));
+        const [sanction = null, ...additionalSanctions] = [...clause.body.matchAll(/^\s*sanction\s+(.+)$/gm)].map(match => parseAction(match[1]));
         need(obligation || sanction, 'JM32_MISSING_EFFECT', `JM32 clause ${clause.name} requires oblige or sanction.`);
-        return { type: 'JM32Clause', name: clause.name, condition: parseExpr(condition[1]), obligation: obligation ? parseAction(obligation[1]) : null, sanction: sanction ? parseAction(sanction[1]) : null };
+        return {
+          type: 'JM32Clause', name: clause.name, condition: parseExpr(condition[1]), obligation, sanction,
+          ...(additionalObligations.length ? { additionalObligations } : {}),
+          ...(additionalSanctions.length ? { additionalSanctions } : {})
+        };
       });
       need(clauses.length > 0, 'JM32_NO_CLAUSES', `JM32 policy ${policy.name} requires clauses.`);
       return { type: 'JM32Policy', name: policy.name, clauses };
@@ -185,12 +198,16 @@ export const JM32 = {
       }
     }
     for (const item of matched.filter(item => item.clause.obligation)) {
-      applyAction(item.clause.obligation, state, services, trace);
-      decisions.push({ policyName: item.policy.name, clauseName: item.clause.name, decision: 'oblige', action: item.clause.obligation });
+      for (const action of [item.clause.obligation, ...(item.clause.additionalObligations ?? [])]) {
+        applyAction(action, state, services, trace);
+        decisions.push({ policyName: item.policy.name, clauseName: item.clause.name, decision: 'oblige', action });
+      }
     }
     for (const item of matched.filter(item => item.clause.sanction)) {
-      applyAction(item.clause.sanction, state, services, trace);
-      decisions.push({ policyName: item.policy.name, clauseName: item.clause.name, decision: 'sanction', action: item.clause.sanction });
+      for (const action of [item.clause.sanction, ...(item.clause.additionalSanctions ?? [])]) {
+        applyAction(action, state, services, trace);
+        decisions.push({ policyName: item.policy.name, clauseName: item.clause.name, decision: 'sanction', action });
+      }
     }
     for (const guard of program.guards) {
       const passes = evaluate(guard.condition, state, services);

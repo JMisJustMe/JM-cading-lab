@@ -380,6 +380,25 @@ check('43 Kocodifying honours field ownership and rolls back a later conflict', 
   return accepted.runtime;
 });
 
+check('44 Kading and CadenVM agree on explicit halt and terminal recovery', () => {
+  const source = `kading EarlyExit {
+    cadence Select {
+      beat stop when ready do halt
+      beat later when fallback do late = true
+      recover blocked do blocked = true
+    }
+  }`;
+  return [true, false].map(ready => {
+    const state = { ready, fallback: true };
+    const kading = Kading.execute(source, 'Select', state).runtime;
+    const caden = CadenVM.executeSource(source, 'Select', state).runtime;
+    expect(stable(kading.state) === stable(caden.state) && kading.recovered === caden.recovered, 'Cadence and compiled VM diverged.');
+    expect(!Object.hasOwn(caden.state, 'late'), 'Execution resumed after halt or guard failure.');
+    expect(Boolean(caden.state.halted) === ready && Boolean(caden.state.blocked) === !ready, 'Wrong terminal cadence result.');
+    return caden.state;
+  });
+});
+
 const failed = checks.filter(item => !item.passed);
 const receipt = {
   schema: 'jm.sovereign-batch-two.conformance/1.0',

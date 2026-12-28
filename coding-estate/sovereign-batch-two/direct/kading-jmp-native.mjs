@@ -78,7 +78,17 @@ export const JMP = {
       for (const line of lines(block.body)) {
         const match = line.match(/^case\s+(.+?)(?:\s+when\s+(.+?))?\s*->\s*(.+?)(?:\s+do\s+(.+))?$/);
         if (match) {
-          cases.push({ type: 'JMPCase', value: valueOf(match[1]), guard: match[2] ? parseExpr(match[2]) : null, target: valueOf(match[3]), action: match[4] ? parseAction(match[4]) : null });
+          const group = match[1].match(/^any\s+(\[.*)$/);
+          const value = valueOf(group ? group[1] : match[1]);
+          if (group) {
+            need(Array.isArray(value) && value.length > 0 && value.every(item => item === null || ['string', 'number', 'boolean'].includes(typeof item)),
+              'JMP_INVALID_CASE_GROUP', 'J’MP case any requires a nonempty list of scalar values.');
+          }
+          cases.push({
+            type: 'JMPCase', value, ...(group ? { match: 'any' } : {}),
+            guard: match[2] ? parseExpr(match[2]) : null,
+            target: valueOf(match[3]), action: match[4] ? parseAction(match[4]) : null
+          });
           continue;
         }
         const other = line.match(/^else\s*->\s*(.+?)(?:\s+do\s+(.+))?$/);
@@ -100,7 +110,10 @@ export const JMP = {
           ...map.cases.map((item, index) => ({ id: `${map.name}:case:${index}`, kind: 'case', ...item })),
           ...(map.fallback ? [{ id: `${map.name}:fallback`, kind: 'fallback', ...map.fallback }] : [])
         ],
-        edges: map.cases.map((item, index) => ({ from: `${map.name}:source`, to: `${map.name}:case:${index}`, kind: 'guarded-jump', value: item.value, guard: item.guard }))
+        edges: map.cases.map((item, index) => ({
+          from: `${map.name}:source`, to: `${map.name}:case:${index}`, kind: 'guarded-jump',
+          value: item.value, guard: item.guard, ...(item.match ? { match: item.match } : {})
+        }))
       }))
     };
   },
@@ -110,7 +123,10 @@ export const JMP = {
     const next = structuredClone(state);
     const trace = new Trace('J’MP');
     const sourceValue = getPath(next, map.from);
-    let selected = map.cases.find(item => item.value === sourceValue && (!item.guard || evaluate(item.guard, next, services))) ?? map.fallback;
+    const selected = map.cases.find(item => {
+      const matches = item.match === 'any' ? item.value.includes(sourceValue) : item.value === sourceValue;
+      return matches && (!item.guard || evaluate(item.guard, next, services));
+    }) ?? map.fallback;
     need(selected, 'JMP_NO_JUMP', `No J’MP transition matched ${map.name}.`);
     if (selected.action) applyAction(selected.action, next, services, trace);
     trace.emit('jump.selected', { map: map.name, from: sourceValue, target: selected.target });

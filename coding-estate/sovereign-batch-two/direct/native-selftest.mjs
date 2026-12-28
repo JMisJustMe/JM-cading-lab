@@ -327,6 +327,26 @@ check('40 Polyglot Bridge keeps explicit values and required-mapping rollback', 
   return rejects(() => PolyglotBridge.parse(source.replace('{"present":false}', 'invalid')), 'BRIDGE_INVALID_FALLBACK');
 });
 
+check('41 J’MP groups equivalent states while retaining guards and case order', () => {
+  const source = `jumpmap DoorJump {
+    from door.state
+    case any ["open", "ajar"] when door.authorized == true -> "entered" do door.entered = true
+    case "open" -> "waiting"
+    else -> "blocked"
+  }`;
+  const outcomes = [];
+  for (const [state, authorized, target] of [
+    ['open', true, 'entered'], ['ajar', true, 'entered'],
+    ['open', false, 'waiting'], ['ajar', false, 'blocked'], ['closed', true, 'blocked']
+  ]) {
+    const result = JMP.execute(source, 'DoorJump', { door: { state, authorized } });
+    expect(result.runtime.target === target, `Wrong grouped jump for ${state}/${authorized}.`);
+    expect(result.ir.graphs[0].edges[0].match === 'any', 'Jump graph lost grouped matching.');
+    outcomes.push(result.runtime.target);
+  }
+  return { outcomes, invalid: rejects(() => JMP.parse(source.replace('["open", "ajar"]', '[]')), 'JMP_INVALID_CASE_GROUP') };
+});
+
 const failed = checks.filter(item => !item.passed);
 const receipt = {
   schema: 'jm.sovereign-batch-two.conformance/1.0',

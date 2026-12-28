@@ -1,4 +1,4 @@
-import { Trace, applyAction, argsOf, blocks, digest, evaluate, need, parseAction, parseExpr, stable, valueOf } from './native-core.mjs';
+import { Trace, applyAction, argsOf, blocks, digest, evaluate, getPath, need, parseAction, parseExpr, stable, valueOf } from './native-core.mjs';
 
 export const RouteScript = {
   parse(source) {
@@ -18,8 +18,8 @@ export const RouteScript = {
         const branch = line.match(/^branch\s+(.+?)\s*->\s*([A-Za-z_][\w.-]*)$/);
         if (branch) current.statements.push({ type: 'branch', condition: parseExpr(branch[1]), target: branch[2] });
         else {
-          const recovery = line.match(/^onError\s*->\s*([A-Za-z_][\w.-]*)$/);
-          if (recovery) current.statements.push({ type: 'recovery', target: recovery[1] });
+          const recovery = line.match(/^onError(?:\s+([A-Za-z_][\w.-]*))?\s*->\s*([A-Za-z_][\w.-]*)$/);
+          if (recovery) current.statements.push({ type: 'recovery', target: recovery[2], ...(recovery[1] ? { code: recovery[1] } : {}) });
           else current.statements.push(parseAction(line));
         }
       }
@@ -44,7 +44,10 @@ export const RouteScript = {
         route.steps.forEach((step, index) => {
           for (const statement of step.statements) {
             if (statement.type === 'branch') edges.push({ from: `${route.name}:${step.label}`, to: `${route.name}:${statement.target}`, kind: 'branch', condition: statement.condition });
-            else if (statement.type === 'recovery') edges.push({ from: `${route.name}:${step.label}`, to: `${route.name}:${statement.target}`, kind: 'recovery' });
+            else if (statement.type === 'recovery') edges.push({
+              from: `${route.name}:${step.label}`, to: `${route.name}:${statement.target}`,
+              kind: 'recovery', ...(statement.code ? { code: statement.code } : {})
+            });
             else if (statement.type === 'goto') edges.push({ from: `${route.name}:${step.label}`, to: `${route.name}:${statement.value}`, kind: 'normal' });
           }
           if (!step.statements.some(statement => ['branch', 'goto', 'end'].includes(statement.type)) && index + 1 < route.steps.length) edges.push({ from: `${route.name}:${step.label}`, to: `${route.name}:${route.steps[index + 1].label}`, kind: 'normal' });
@@ -72,9 +75,12 @@ export const RouteScript = {
       } catch (error) { failed = error; }
       const outgoing = graph.edges.filter(edge => edge.from === current);
       if (failed) {
-        const recovery = outgoing.find(edge => edge.kind === 'recovery');
+        const code = failed.code ?? failed.name;
+        const recoveries = outgoing.filter(edge => edge.kind === 'recovery');
+        const recovery = recoveries.find(edge => edge.code === code && edge.code !== undefined)
+          ?? recoveries.find(edge => edge.code === undefined);
         if (!recovery) throw failed;
-        trace.emit('recovery.followed', { from: current, to: recovery.to, code: failed.code ?? failed.name });
+        trace.emit('recovery.followed', { from: current, to: recovery.to, code });
         current = recovery.to;
         continue;
       }
@@ -104,7 +110,10 @@ export const RouteVM = {
       instructions.push({ opcode: RVM_OPCODES.STEP, operands: [node.id] });
       for (const action of node.actions) instructions.push({ opcode: action.type === 'end' ? RVM_OPCODES.END : RVM_OPCODES.ACTION, operands: [action] });
       for (const edge of graph.edges.filter(edge => edge.from === node.id)) {
-        instructions.push({ opcode: edge.kind === 'branch' ? RVM_OPCODES.BRANCH : edge.kind === 'recovery' ? RVM_OPCODES.RECOVER : RVM_OPCODES.GOTO, operands: [edge.to, edge.condition ?? null] });
+        instructions.push({
+          opcode: edge.kind === 'branch' ? RVM_OPCODES.BRANCH : edge.kind === 'recovery' ? RVM_OPCODES.RECOVER : RVM_OPCODES.GOTO,
+          operands: [edge.to, edge.condition ?? null, ...(edge.code ? [edge.code] : [])]
+        });
       }
       instructions.push({ opcode: RVM_OPCODES.TRACE, operands: ['compiled.step', { node: node.id }] });
     }
@@ -180,10 +189,14 @@ export const RealityContact = {
       const channel = block.body.match(/\bchannel\s*=\s*(.+)/);
       const capability = block.body.match(/\bcapability\s*=\s*(.+)/);
       const map = block.body.match(/\bmap\s*\(([^)]*)\)/);
+      const requiredSignalFields = [...block.body.matchAll(/^\s*require\s+signal\.([A-Za-z_][\w.-]*)\s*$/gm)].map(match => match[1]);
       need(channel && capability, 'RC_INVALID_ADAPTER', `Reality Contact adapter ${block.name} requires channel and capability.`);
       const mappings = {};
       if (map) for (const pair of map[1].split(',')) { const match = pair.trim().match(/^([\w.-]+)\s*->\s*([\w.-]+)$/); if (match) mappings[match[1]] = match[2]; }
-      return { type: 'RCAdapter', name: block.name, channel: valueOf(channel[1]), capability: valueOf(capability[1]), mappings };
+      return {
+        type: 'RCAdapter', name: block.name, channel: valueOf(channel[1]), capability: valueOf(capability[1]), mappings,
+        ...(requiredSignalFields.length ? { requiredSignalFields } : {})
+      };
     });
     need(evidences.length > 0, 'RC_NO_EVIDENCE', 'Reality Contact requires evidence.');
     return { type: 'RCProgram', evidences, adapters };
@@ -212,6 +225,10 @@ export const RealityContact = {
     const trace = new Trace('Reality Contact');
     const records = program.evidences.map(evidence => {
       const adapter = program.adapters.find(candidate => candidate.channel === evidence.source);
+      for (const field of adapter?.requiredSignalFields ?? []) {
+        need(Object.hasOwn(evidence.signal, field), 'RC_MISSING_SIGNAL_FIELD',
+          `Reality Contact adapter ${adapter.name} requires signal field ${field}.`, { evidence: evidence.id, field });
+      }
       const mapped = { ...evidence.signal };
       if (adapter) for (const [from, to] of Object.entries(adapter.mappings)) if (from in evidence.signal) mapped[to] = evidence.signal[from];
       const record = { ...evidence, mappedSignal: mapped, evidenceDigest: digest({ source: evidence.source, signal: mapped, context: evidence.context, claim: evidence.claim }) };
@@ -248,6 +265,14 @@ export class TraceBoxRuntime {
   create(traceId) { need(!this.traces.has(traceId), 'TB_DUPLICATE_TRACE', `Trace ${traceId} already exists.`); this.traces.set(traceId, []); return traceId; }
   append(traceId, event) { need(this.traces.has(traceId), 'TB_UNKNOWN_TRACE', `Unknown trace ${traceId}.`); const stored = { index: this.traces.get(traceId).length, ...event }; stored.digest = digest(stored); this.traces.get(traceId).push(stored); return stored; }
   query(traceId, filters = {}) { need(this.traces.has(traceId), 'TB_UNKNOWN_TRACE', `Unknown trace ${traceId}.`); return this.traces.get(traceId).filter(event => Object.entries(filters).every(([key, value]) => event[key] === value)); }
+  queryWindow(traceId, { start = 0, end, where = {} } = {}) {
+    need(this.traces.has(traceId), 'TB_UNKNOWN_TRACE', `Unknown trace ${traceId}.`);
+    need(Number.isSafeInteger(start) && start >= 0 && (end === undefined || (Number.isSafeInteger(end) && end >= start)),
+      'TB_INVALID_WINDOW', 'TraceBox requires a nonnegative start and an exclusive end at or after it.');
+    const filters = Object.entries(where);
+    const events = this.traces.get(traceId).slice(start, end);
+    return structuredClone(events.filter(event => filters.every(([path, value]) => getPath(event, path) === value)));
+  }
   replay(traceId) { need(this.traces.has(traceId), 'TB_UNKNOWN_TRACE', `Unknown trace ${traceId}.`); return structuredClone(this.traces.get(traceId)); }
   import(program) { for (const trace of program.traces) { if (!this.traces.has(trace.id)) this.create(trace.id); for (const event of trace.events) this.append(trace.id, event); } return this; }
 }

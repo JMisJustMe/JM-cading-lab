@@ -107,6 +107,131 @@ check('51 Continuous route is deterministic',()=>{
   const a=run(),b=run();expect(stable(a)===stable(b),'Continuous route was not deterministic.');return a;
 });
 
+check('52 Quadze budgets route costs before the existing RouteFrame handoff', () => {
+  const frameSource = ROUTE_FRAME_SOURCE.replace('door.authorized == true', 'quadze.Alpha.crossed > 0');
+  const outcomes = [];
+  for (const [budget, expected, remaining] of [[1, 'locked', 0], [3, 'open', 0]]) {
+    const source = QUADZE_SOURCE.replace('  local_time: 3', `  local_time: 3\n  budget: ${budget}`);
+    const quadze = Quadze.execute(source, structuredClone(INITIAL_STATE));
+    const result = RouteFrame.execute(frameSource, quadze.state);
+    expect(result.state.door.state === expected, 'RouteFrame received the wrong outcome.');
+    expect(quadze.state.quadze.Alpha.remainingBudget === remaining, 'Quadze budget was charged incorrectly.');
+    expect(quadze.state.quadze.Beta.restored === 1, 'Alpha budget affected independent body Beta.');
+    outcomes.push(result.state.door.state);
+  }
+  return outcomes;
+});
+
+check('53 Speakuals carries explicit null to the existing RouteFrame', () => {
+  const frame = ROUTE_FRAME_SOURCE.replace('door.authorized == true', 'door.authorized == null');
+  const original = { source: { decision: null }, door: {} };
+  const relation = Speakuals.execute('source.decision = door.authorized.✓', original);
+  const landing = RouteFrame.execute(frame, relation.state);
+  expect(relation.state.door.authorized === null && landing.state.door.state === 'open', 'Explicit null was lost in the receiving route.');
+  const source = { source: { decision: { status: 'held' } } };
+  const copied = Speakuals.execute('source.decision = door.authorized.✓', source).state;
+  copied.door.authorized.status = 'changed';
+  expect(copied.source.decision.status === 'held' && source.source.decision.status === 'held', 'Landing was aliased to the source.');
+  return landing.state.door;
+});
+
+check('54 PunctBody recognises an ordered completion sequence on a Cading route', () => {
+  const cading = Cading.execute(CADING_SOURCE);
+  const input = `! ${cading.ast.raw}`;
+  const proven = PunctBody.matchSequence(PUNCT_BODY_SOURCE, 'PROVEN', input);
+  expect(proven.matched && proven.events.map(event => event.name).join(',') === 'PRESS,FULL', 'Ordered punctuation proof did not land.');
+  expect(!PunctBody.matchSequence(PUNCT_BODY_SOURCE, 'PROVEN', `${cading.ast.raw} !`).matched, 'Reversed punctuation qualified.');
+  return proven;
+});
+
+check('55 StateField selects an independent field before the RouteFrame handoff', () => {
+  const source = `field Window {
+    state closed
+    state open
+    transition Open closed -> open
+  }` + STATE_FIELD_SOURCE;
+  const state = { fields: { Window: 'closed', Door: 'closed' }, door: { authorized: true } };
+  const result = StateField.execute(source, 'Open', state, 'Door');
+  expect(result.state.fields.Door === 'open' && result.state.fields.Window === 'closed', 'Field-local transition leaked into a sibling.');
+  const frame = ROUTE_FRAME_SOURCE.replace('door.authorized == true', 'door.state == "open"');
+  expect(RouteFrame.execute(frame, result.state).state.door.state === 'open', 'Existing RouteFrame lost the selected field state.');
+  return rejects(() => StateField.execute(source, 'Open', state, 'Missing'), 'STATEFIELD_UNKNOWN_FIELD');
+});
+
+check('56 RouteFrame actions can advance to a verified next step', () => {
+  const source = ROUTE_FRAME_SOURCE.replace('step start goto check', 'step start do door.authorized = true then goto check');
+  const result = RouteFrame.execute(source, { door: { authorized: false } });
+  expect(result.state.door.state === 'open', 'Continuation lost the applied action.');
+  expect(result.ir.graphs[0].edges.some(edge => edge.from === 'Door:start' && edge.to === 'Door:check'), 'Continuation was missing from the graph.');
+  return result.state.door;
+});
+
+check('57 ContactBand carries an explicit in-range fallback to RouteFrame', () => {
+  const source = CONTACT_BAND_SOURCE.replace('  zone hard 8..10 route reject', '  zone hard 8..10 route reject\n  otherwise route inspect');
+  const frame = ROUTE_FRAME_SOURCE.replace('door.authorized == true', 'nextRoute == "open"');
+  const results = [[3.5, 'locked'], [5, 'open']].map(([pressure, expected]) => {
+    const band = ContactBand.execute(source, pressure);
+    expect(band.ir.graphs[0].fallback === 'inspect', 'Band graph lost fallback.');
+    const result = RouteFrame.execute(frame, band.state);
+    expect(result.state.door.state === expected, 'Existing route did not receive the pressure classification.');
+    return result.state.door.state;
+  });
+  rejects(() => ContactBand.execute(source, 11), 'BAND_PRESSURE_OUTSIDE');
+  return results;
+});
+
+check('58 Named contact produces the matching JickMa consequence', () => {
+  const source = CONTACT_CODE_SOURCE + CONTACT_CODE_SOURCE.replace('DoorPress','WindowPress').replace('target = door','target = window').replace('door.state','window.state');
+  const contact = ContactCode.execute(source,{target:'window',pressure:5,hold:250},{},'WindowPress');
+  const readers = JICKMA_SOURCE + JICKMA_SOURCE.replace('DoorGift','WindowGift').replaceAll('door.','window.');
+  const result = JickMa.execute(readers,{before:'window.closed',contact:'press'});
+  expect(contact.state.window.state === 'open' && result.state.sideAf === 'window.open', 'Named contact or reader selected the wrong body.');
+  rejects(() => ContactCode.execute(source,{target:'window',pressure:Infinity,hold:250},{},'WindowPress'),'CC_INVALID_MEASUREMENT');
+  return result.state;
+});
+
+check('59 Mudra hold bounds and Mood Drills resolve distinct practice inputs', () => {
+  const drills = MOOD_DRILLS_SOURCE + MOOD_DRILLS_SOURCE.replace(/drill\s+\w+/,'drill Deep').replace(/intensity\s*=\s*\d+/,'intensity = 5').replace(/shift\s*=\s*\w+/,'shift = settled');
+  const practice = MoodDrills.execute(drills,{mood:'low',intensity:5});
+  expect(practice.state.after === 'settled', 'More specific drill was skipped.');
+  const source = MUDRA_SOURCE.replace('hold = 2','hold = 2\n  max_hold = 4');
+  const mudra = MudraCode.execute(source,{shape:'open',hold:practice.state.completed.length});
+  expect(mudra.state.bodyState === 'ready', 'Bounded held route did not complete.');
+  rejects(() => MudraCode.execute(source,{shape:'open',hold:5}),'MUDRA_HOLD_LONG');
+  return mudra.state;
+});
+
+check('60 MorseMinus sequence and ZeroGrip carry measured routes without invalid force', () => {
+  const signals = MorseMinus.executeSequence(MORSE_MINUS_SOURCE,['--- PAUSE -','- gap -']);
+  expect(signals.routes.map(item=>item.nextRoute).join(',') === 'door.open,door.inspect', 'Signal order was lost.');
+  const soft = MorseMinusZeroGrip.execute(ZERO_GRIP_SOURCE,{hinge:'0+0',signal:'-',force:1});
+  const route = ROUTE_FRAME_SOURCE.replace('door.authorized == true','nextRoute == "door.softOpen"');
+  expect(RouteFrame.execute(route,soft.state).state.door.state === 'open', 'RouteFrame did not receive the soft route.');
+  rejects(() => MorseMinusZeroGrip.execute(ZERO_GRIP_SOURCE,{hinge:'0+0',signal:'-',force:-1}),'MMZG_INVALID_FORCE');
+  return signals.routes;
+});
+
+check('61 Formula-Born Code and Noncoding-Code preserve eligible route meaning', () => {
+  const formula = FORMULA_BORN_SOURCE.replace('from = DoorWord','from = DoorWord\n  require_state = ready');
+  const born = FormulaBornCode.execute(formula);
+  const glyph = GlyphBody.execute(GLYPH_BODY_SOURCE,born.state.glyph);
+  const source = NONCODING_SOURCE.replace('form = gesture','form = voice') + NONCODING_SOURCE.replace('OpenSignal','GestureSignal');
+  const matched = NoncodingCode.execute(source,null,{meaning:'open door',form:'gesture'});
+  expect(matched.state.signal === 'GestureSignal' && matched.state.nextRoute === glyph.state.nextRoute, 'Gesture and glyph route meaning diverged.');
+  rejects(() => FormulaBornCode.execute(formula.replace('state = "ready"','state = "held"')),'FBC_STATE_MISMATCH');
+  rejects(() => NoncodingCode.execute(source,null,{meaning:'open door',form:'unavailable'}),'NCC_UNKNOWN_SIGNAL');
+  return matched.state;
+});
+
+check('62 Cading selects a declared source variant for the existing Speakuals handoff', () => {
+  const source='open, open-door = intent.openDoor.✓';
+  const selected=Cading.execute(source,{}, {variant:'open-door'});
+  const spoke=Speakuals.execute('cading.selectedVariant = door.requestedVariant.✓',selected.state);
+  expect(spoke.state.door.requestedVariant==='open-door' && spoke.state.intent.openDoor===true,'Variant did not survive the Speakuals landing.');
+  rejects(()=>Cading.execute(source,{}, {variant:'unknown'}),'CAD_UNKNOWN_VARIANT');
+  return spoke.state.door;
+});
+
 const failed=checks.filter(item=>!item.passed);
 const receipt={schema:'jm.sovereign-batch-three.conformance/1.0',bodies:['Cading','Quadze','Speakuals','Mark-Level Syntax','TBS.String','TokenBody','PunctBody','GlyphBody','RouteFrame','StateField','ContactBand','FormulaGate','Formula-Born Code','Noncoding-Code','ContactCode','MorseMinus','MorseMinus ZeroGrip','Mudra Code','JickMa / JickMah','Mood Drills'],passed:checks.length-failed.length,failed:failed.length,checks,digest:digest(checks)};
 console.log(JSON.stringify(receipt,null,2));

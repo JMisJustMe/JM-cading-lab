@@ -18,12 +18,36 @@ export class CadenPad{
  open(source){const ast=this.parse(source),pad=ast.pads[0];this.projects.set(pad.name,{...pad,history:[pad.source],testResults:[]});this.trace.emit('pad.opened',{name:pad.name,language:pad.language});return pad.name;}
  edit(name,next){const p=this.projects.get(name);need(p,'PAD_UNKNOWN',name);p.source=next;p.history.push(next);this.trace.emit('pad.edited',{name,revision:p.history.length});}
  test(name,runners={}){const p=this.projects.get(name);need(p,'PAD_UNKNOWN',name);p.testResults=p.tests.map(test=>({test,passed:typeof runners[test]==='function'&&Boolean(runners[test](p.source))}));need(p.testResults.every(r=>r.passed),'PAD_TEST_FAILED','CadenPad test failed.',p.testResults);this.trace.emit('pad.tested',{name,results:p.testResults});return p.testResults;}
+ restore(name, revision){
+   const project=this.projects.get(name);
+   need(project,'PAD_UNKNOWN',name);
+   need(Number.isSafeInteger(revision)&&revision>=1&&revision<=project.history.length,'PAD_REVISION_UNKNOWN',revision);
+   project.source=project.history[revision-1];
+   project.history.push(project.source);
+   project.testResults=[];
+   this.trace.emit('pad.restored',{name,fromRevision:revision,revision:project.history.length});
+   return project.source;
+ }
  save(name){const p=this.projects.get(name);need(p,'PAD_UNKNOWN',name);const state={name,savepack:p.savepack,source:p.source,history:p.history,testResults:p.testResults,digest:digest(p)};this.trace.emit('pad.saved',state);return{state,trace:this.trace.events,receipt:this.trace.receipt('edit test and save coding body without losing history',state)};}
 }
 
 export const CadingIR={
  parse(source){const nodes=[];const links=[];for(const line of String(source).split(/\r?\n/).map(v=>v.trim()).filter(Boolean)){let m=line.match(/^node\s+([A-Za-z_][\w.-]*)\s+kind=([A-Za-z_][\w.-]*)\s+value=(.+)$/);if(m){nodes.push({id:m[1],kind:m[2],value:valueOf(m[3])});continue;}m=line.match(/^link\s+([A-Za-z_][\w.-]*)\s*->\s*([A-Za-z_][\w.-]*)\s+kind=([A-Za-z_][\w.-]*)$/);if(m){links.push({from:m[1],to:m[2],kind:m[3]});continue;}throw Object.assign(new Error(`Invalid Cading IR line ${line}`),{code:'IR_BAD_LINE'});}need(nodes.length,'IR_NO_NODES','Cading IR requires nodes.');const ids=new Set(nodes.map(n=>n.id));links.forEach(l=>need(ids.has(l.from)&&ids.has(l.to),'IR_UNKNOWN_NODE',`${l.from}->${l.to}`));return{type:'CadingIRProgram',nodes,links};},
  lower(ast){return{schema:'jm.cading.ir/1.0',nodes:ast.nodes,links:ast.links,hash:digest(ast)};},
+ sliceFrom(source, entry) {
+   const ast=this.parse(source);
+   need(ast.nodes.some(node=>node.id===entry),'IR_UNKNOWN_NODE',entry);
+   const seen=new Set([entry]);
+   const frontier=[entry];
+   for(let index=0;index<frontier.length;index+=1){
+     for(const link of ast.links.filter(item=>item.from===frontier[index])){
+       if(seen.has(link.to))continue;
+       seen.add(link.to);
+       frontier.push(link.to);
+     }
+   }
+   return this.lower({...ast,nodes:ast.nodes.filter(node=>seen.has(node.id)),links:ast.links.filter(link=>seen.has(link.from)&&seen.has(link.to))});
+ },
  execute(source){const ast=this.parse(source),ir=this.lower(ast),trace=new Trace('Cading IR / OneBody IR');const state={nodeCount:ir.nodes.length,linkCount:ir.links.length,hash:ir.hash,identityPreserved:true};trace.emit('ir.verified',state);return{ast,ir,state,trace:trace.events,receipt:trace.receipt('verify identity-preserving neutral body structure',state)};}
 };
 

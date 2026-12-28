@@ -59,6 +59,15 @@ export const PunctBody = {
   lower(ast){
     return {type:'PunctEffectGraph',nodes:ast.puncts.map(p=>({id:`punct:${p.name}`,...p})).concat(ast.sequences.map(s=>({id:`sequence:${s.name}`,...s}))),edges:ast.sequences.flatMap(s=>s.members.map(m=>({from:`punct:${m}`,to:`sequence:${s.name}`,kind:'member'})))};
   },
+  matchSequence(source, name, input) {
+    const parsed = this.execute(source, input);
+    const sequence = parsed.ast.sequences.find(item => item.name === name);
+    need(sequence?.members.length, 'PUNCT_UNKNOWN_SEQUENCE', `Unknown or empty PunctBody sequence ${name}.`);
+    const start = parsed.events.findIndex((_, index) =>
+      sequence.members.every((member, offset) => parsed.events[index + offset]?.name === member)
+    );
+    return { name, matched: start >= 0, events: start < 0 ? [] : parsed.events.slice(start, start + sequence.members.length) };
+  },
   execute(source,input){
     const ast=this.parse(source),ir=this.lower(ast),trace=new Trace('PunctBody'),events=[];
     const defs=[...ast.puncts].sort((a,b)=>String(b.symbol).length-String(a.symbol).length);
@@ -105,6 +114,8 @@ export const RouteFrame = {
         if(m){steps.push({name:m[1],kind:'goto',target:m[2]});continue;}
         m=line.match(/^step\s+([A-Za-z_][\w.-]*)\s+when\s+(.+?)\s+goto\s+([A-Za-z_][\w.-]*)\s+else\s+([A-Za-z_][\w.-]*)$/);
         if(m){steps.push({name:m[1],kind:'branch',condition:m[2],target:m[3],otherwise:m[4]});continue;}
+        m=line.match(/^step\s+([A-Za-z_][\w.-]*)\s+do\s+(.+?)\s+then\s+goto\s+([A-Za-z_][\w.-]*)$/);
+        if(m){steps.push({name:m[1],kind:'action',action:parseAction(m[2]),end:false,target:m[3]});continue;}
         m=line.match(/^step\s+([A-Za-z_][\w.-]*)\s+do\s+(.+?)(?:\s+end)?$/);
         if(m){steps.push({name:m[1],kind:'action',action:parseAction(m[2]),end:/\s+end$/.test(line)});continue;}
         throw Object.assign(new Error(`Invalid RouteFrame line ${line}`),{code:'FRAME_BAD_STEP'});
@@ -118,7 +129,23 @@ export const RouteFrame = {
     need(frames.length,'FRAME_NONE','RouteFrame requires frame.');
     return {type:'RouteFrameProgram',frames};
   },
-  lower(ast){return {type:'RouteFrameGraphSet',graphs:ast.frames.map(frame=>({name:frame.name,entry:`${frame.name}:${frame.entry}`,nodes:frame.steps.map(step=>({id:`${frame.name}:${step.name}`,...step})),edges:frame.steps.flatMap(step=>step.kind==='goto'?[{from:`${frame.name}:${step.name}`,to:`${frame.name}:${step.target}`,kind:'goto'}]:step.kind==='branch'?[{from:`${frame.name}:${step.name}`,to:`${frame.name}:${step.target}`,kind:'true',condition:step.condition},{from:`${frame.name}:${step.name}`,to:`${frame.name}:${step.otherwise}`,kind:'false',condition:step.condition}]:[])}))};},
+  lower(ast){
+    return {
+      type:'RouteFrameGraphSet',
+      graphs:ast.frames.map(frame=>({
+        name:frame.name,entry:`${frame.name}:${frame.entry}`,
+        nodes:frame.steps.map(step=>({id:`${frame.name}:${step.name}`,...step})),
+        edges:frame.steps.flatMap(step=>{
+          const from=`${frame.name}:${step.name}`;
+          if(step.kind==='branch') return [
+            {from,to:`${frame.name}:${step.target}`,kind:'true',condition:step.condition},
+            {from,to:`${frame.name}:${step.otherwise}`,kind:'false',condition:step.condition}
+          ];
+          return step.target ? [{from,to:`${frame.name}:${step.target}`,kind:'goto'}] : [];
+        })
+      }))
+    };
+  },
   execute(source,initial={}){
     const ast=this.parse(source),ir=this.lower(ast),frame=ast.frames[0],trace=new Trace('RouteFrame'),state=structuredClone(initial);
     let current=frame.entry,count=0;
@@ -128,7 +155,7 @@ export const RouteFrame = {
       trace.emit('step.enter',{frame:frame.name,step:current});
       if(step.kind==='goto')current=step.target;
       else if(step.kind==='branch'){const pass=evalCondition(step.condition,state);trace.emit('branch.checked',{condition:step.condition,pass});current=pass?step.target:step.otherwise;}
-      else{applyAction(step.action,state,trace);if(step.end)state.ended=true;current=null;}
+      else{applyAction(step.action,state,trace);if(step.end)state.ended=true;current=step.target??null;}
     }
     const result={frame:frame.name,state,transitions:count};
     return {ast,ir,...result,trace:trace.events,receipt:trace.receipt('execute framed route with visible entry and branches',result)};
@@ -153,8 +180,10 @@ export const StateField = {
     return {type:'StateFieldProgram',fields};
   },
   lower(ast){return {type:'StateTransitionGraphSet',graphs:ast.fields.map(field=>({name:field.name,nodes:field.states.map(state=>({id:`${field.name}:${state}`,state})),edges:field.transitions.map(t=>({from:`${field.name}:${t.from}`,to:`${field.name}:${t.to}`,name:t.name,condition:t.condition}))}))};},
-  execute(source,transitionName,initial={}){
-    const ast=this.parse(source),ir=this.lower(ast),field=ast.fields[0],trace=new Trace('StateField'),state=structuredClone(initial);
+  execute(source,transitionName,initial={},fieldName){
+    const ast=this.parse(source),ir=this.lower(ast),trace=new Trace('StateField'),state=structuredClone(initial);
+    const field=fieldName === undefined ? ast.fields[0] : ast.fields.find(item=>item.name===fieldName);
+    need(field,'STATEFIELD_UNKNOWN_FIELD',`Unknown StateField ${fieldName}.`);
     state.fields??={};state.fields[field.name]??=field.states[0];
     const transition=field.transitions.find(t=>t.name===transitionName);need(transition,'STATEFIELD_UNKNOWN_TRANSITION',transitionName);
     need(state.fields[field.name]===transition.from,'STATEFIELD_WRONG_FROM',`Expected ${transition.from}.`);
@@ -171,19 +200,22 @@ export const ContactBand = {
       const range=block.body.match(/\brange\s+(-?\d+(?:\.\d+)?)\.\.(-?\d+(?:\.\d+)?)/);
       need(range,'BAND_RANGE_REQUIRED',`Band ${block.name} requires range.`);
       const zones=[...block.body.matchAll(/\bzone\s+([A-Za-z_][\w.-]*)\s+(-?\d+(?:\.\d+)?)\.\.(-?\d+(?:\.\d+)?)\s+route\s+([A-Za-z_][\w.-]*)/g)].map(m=>({name:m[1],min:Number(m[2]),max:Number(m[3]),route:m[4]}));
+      const fallback=block.body.match(/^\s*otherwise\s+route\s+([A-Za-z_][\w.-]*)\s*$/m)?.[1];
       need(zones.length,'BAND_ZONES_REQUIRED',`Band ${block.name} requires zones.`);
       const min=Number(range[1]),max=Number(range[2]);
       zones.forEach(zone=>need(zone.min>=min&&zone.max<=max&&zone.min<=zone.max,'BAND_ZONE_RANGE',zone.name));
-      return {type:'ContactBand',name:block.name,min,max,zones};
+      return {type:'ContactBand',name:block.name,min,max,zones,...(fallback?{fallback}:{})};
     });
     need(bands.length,'BAND_NONE','ContactBand requires band.');
     return {type:'ContactBandProgram',bands};
   },
-  lower(ast){return {type:'ContactBandGraphSet',graphs:ast.bands.map(b=>({name:b.name,range:[b.min,b.max],nodes:b.zones.map(z=>({id:`zone:${z.name}`,...z})),edges:b.zones.map(z=>({from:`pressure:${z.min}-${z.max}`,to:`route:${z.route}`,kind:z.name}))}))};},
+  lower(ast){return {type:'ContactBandGraphSet',graphs:ast.bands.map(b=>({name:b.name,range:[b.min,b.max],nodes:b.zones.map(z=>({id:`zone:${z.name}`,...z})),edges:b.zones.map(z=>({from:`pressure:${z.min}-${z.max}`,to:`route:${z.route}`,kind:z.name})),...(b.fallback?{fallback:b.fallback}:{})}))};},
   execute(source,pressure){
     const ast=this.parse(source),ir=this.lower(ast),band=ast.bands[0],trace=new Trace('ContactBand');
     need(Number(pressure)>=band.min&&Number(pressure)<=band.max,'BAND_PRESSURE_OUTSIDE',pressure);
-    const zone=band.zones.find(z=>Number(pressure)>=z.min&&Number(pressure)<=z.max);need(zone,'BAND_GAP',`No zone for ${pressure}.`);
+    const zone=band.zones.find(z=>Number(pressure)>=z.min&&Number(pressure)<=z.max)
+      ?? (band.fallback ? {name:'fallback',route:band.fallback} : undefined);
+    need(zone,'BAND_GAP',`No zone for ${pressure}.`);
     const state={band:band.name,pressure:Number(pressure),zone:zone.name,nextRoute:zone.route};
     trace.emit('pressure.classified',state);
     return {ast,ir,state,trace:trace.events,receipt:trace.receipt('classify contact pressure into route band',state)};

@@ -16,7 +16,7 @@ export class CodeHand{
  parse(source){const hands=blocks(source,'codehand').map(b=>{const d=assignments(b.body);const operators=listOf(d.operators).map(String);need(d.arena&&d.world&&operators.length&&d.console&&d.cold_ding,'CODEHAND_CORE',`CodeHand ${b.name} incomplete.`);return{name:b.name,arena:d.arena,world:d.world,operators,console:d.console,coldDing:d.cold_ding};});need(hands.length,'CODEHAND_NONE','CodeHand requires codehand.');return{type:'CodeHandProgram',hands};}
  open(source){const ast=this.parse(source),h=ast.hands[0];this.worlds.set(h.world,{...h,state:{},commands:[]});this.trace.emit('world.opened',{world:h.world,arena:h.arena});return h.world;}
  operate(world,operator,payload){const w=this.worlds.get(world);need(w,'CODEHAND_WORLD_UNKNOWN',world);need(w.operators.includes(operator),'CODEHAND_OPERATOR_UNKNOWN',operator);w.commands.push({operator,payload});setPath(w.state,operator,payload);this.trace.emit('operator.applied',{world,operator,payload});}
- close(world){const w=this.worlds.get(world);need(w,'CODEHAND_WORLD_UNKNOWN',world);const state={world,arena:w.arena,state:w.state,commands:w.commands,coldDing:w.coldDing,digest:digest(w)};this.trace.emit('cold.ding',state);return{state,trace:this.trace.events,receipt:this.trace.receipt('author and operate world through connected hand and Cold Ding',state)};}
+ close(world){const w=this.worlds.get(world);need(w,'CODEHAND_WORLD_UNKNOWN',world);const state={world,arena:w.arena,state:structuredClone(w.state),commands:structuredClone(w.commands),coldDing:w.coldDing,digest:digest(w)};this.trace.emit('cold.ding',state);return{state,trace:structuredClone(this.trace.events),receipt:this.trace.receipt('author and operate world through connected hand and Cold Ding',state)};}
 }
 
 export const ChoiceBox={
@@ -41,9 +41,51 @@ export class JMQGraft{
  rollback(registry){const g=this.grafts.pop();need(g,'GRAFT_NO_ROLLBACK','No graft to rollback.');registry[g.host]=g.hostBefore;this.trace.emit('graft.rolled.back',{name:g.name});return registry;}
 }
 
-export const OSCoding={
- parse(source){const systems=blocks(source,'os').map(b=>{const d=assignments(b.body);const services=listOf(d.services).map(String);const permissions=listOf(d.permissions).map(String);need(d.entry&&services.length&&permissions.length&&d.event_loop&&d.recovery,'OS_CORE',`OS ${b.name} incomplete.`);return{name:b.name,entry:d.entry,services,permissions,eventLoop:d.event_loop,recovery:d.recovery};});need(systems.length,'OS_NONE','OS_CODING requires os.');return{type:'OSCodingProgram',systems};},
- execute(source,request,services){const ast=this.parse(source),os=ast.systems[0];need(os.permissions.includes(request.permission),'OS_PERMISSION_DENIED',request.permission);need(os.services.includes(request.service),'OS_SERVICE_UNKNOWN',request.service);need(typeof services[request.service]==='function','OS_SERVICE_MISSING',request.service);const outcome=services[request.service](request.payload);const state={os:os.name,entry:os.entry,eventLoop:os.eventLoop,service:request.service,permission:request.permission,outcome,recovery:os.recovery};const trace=new Trace('OS_CODING');trace.emit('service.dispatched',state);return{ast,state,trace:trace.events,receipt:trace.receipt('author operating service route state permission and recovery',state)};}
+export const OSCoding = {
+  parse(source) {
+    const systems = blocks(source, 'os').map(block => {
+      const data = assignments(block.body);
+      const services = listOf(data.services).map(String);
+      const permissions = listOf(data.permissions).map(String);
+      need(data.entry && services.length && permissions.length && data.event_loop && data.recovery,
+        'OS_CORE', `OS ${block.name} incomplete.`);
+      const recoveryService = data.recovery_service;
+      need(recoveryService === undefined || services.includes(recoveryService),
+        'OS_RECOVERY_SERVICE_UNKNOWN', 'Recovery service must be declared.');
+      return {
+        name: block.name, entry: data.entry, services, permissions, eventLoop: data.event_loop, recovery: data.recovery,
+        ...(recoveryService === undefined ? {} : { recoveryService })
+      };
+    });
+    need(systems.length, 'OS_NONE', 'OS_CODING requires os.');
+    return { type: 'OSCodingProgram', systems };
+  },
+  execute(source, request, services) {
+    const ast = this.parse(source);
+    const os = ast.systems[0];
+    need(os.permissions.includes(request.permission), 'OS_PERMISSION_DENIED', request.permission);
+    need(os.services.includes(request.service), 'OS_SERVICE_UNKNOWN', request.service);
+    need(typeof services[request.service] === 'function', 'OS_SERVICE_MISSING', request.service);
+    const trace = new Trace('OS_CODING');
+    let outcome;
+    let recovered;
+    try {
+      outcome = services[request.service](request.payload);
+    } catch (error) {
+      if (!os.recoveryService || request.service === os.recoveryService) throw error;
+      need(typeof services[os.recoveryService] === 'function', 'OS_RECOVERY_SERVICE_MISSING', os.recoveryService);
+      const failure = { service: request.service, code: error?.code ?? error?.name ?? 'UNKNOWN' };
+      outcome = services[os.recoveryService]({ payload: request.payload, failure });
+      recovered = { service: os.recoveryService, failure };
+      trace.emit('service.recovered', recovered);
+    }
+    const state = {
+      os: os.name, entry: os.entry, eventLoop: os.eventLoop, service: request.service, permission: request.permission,
+      outcome, recovery: os.recovery, ...(recovered ? { recovered } : {})
+    };
+    trace.emit('service.dispatched', state);
+    return { ast, state, trace: trace.events, receipt: trace.receipt('author operating service route state permission and recovery', state) };
+  }
 };
 
 export const WakeForge={

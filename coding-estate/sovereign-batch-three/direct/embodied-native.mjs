@@ -10,7 +10,8 @@ export const FormulaBornCode = {
     const formulas=blocks(source,'formula').map(block=>{
       const data=assignments(block.body);
       need(data.from&&data.glyph&&data.route,'FBC_FORMULA_CORE',`Formula ${block.name} requires from, glyph and route.`);
-      return {type:'FBCFormula',name:block.name,from:data.from,glyph:data.glyph,route:data.route};
+      return {type:'FBCFormula',name:block.name,from:data.from,glyph:data.glyph,route:data.route,
+        ...(data.require_state===undefined?{}:{requireState:data.require_state})};
     });
     need(wordbodies.length&&formulas.length,'FBC_CORE','Formula-Born Code requires wordbody and formula.');
     const names=new Set(wordbodies.map(item=>item.name)); formulas.forEach(item=>need(names.has(item.from),'FBC_UNKNOWN_WORD_BODY',item.from));
@@ -21,6 +22,8 @@ export const FormulaBornCode = {
     const ast=this.parse(source),ir=this.lower(ast),trace=new Trace('Formula-Born Code');
     const formula=name?ast.formulas.find(item=>item.name===name):ast.formulas[0];need(formula,'FBC_UNKNOWN_FORMULA',name);
     const word=ast.wordbodies.find(item=>item.name===formula.from);
+    need(formula.requireState===undefined||word.state===formula.requireState,'FBC_STATE_MISMATCH',
+      `Formula ${formula.name} requires state ${formula.requireState}.`);
     const command={word:word.word,image:word.image,state:word.state,glyph:formula.glyph,nextRoute:formula.route};
     trace.emit('wordbody.read',word);trace.emit('commandglyph.born',command);
     return {ast,ir,state:command,trace:trace.events,receipt:trace.receipt('turn word-image-state formula into command glyph',command)};
@@ -38,9 +41,12 @@ export const NoncodingCode = {
     return {type:'NCCProgram',signals};
   },
   lower(ast){return {type:'NCCMeaningSignalGraph',nodes:ast.signals.flatMap(s=>[{id:`meaning:${s.name}`,kind:'meaning',value:s.meaning},{id:`signal:${s.name}`,kind:s.form,value:s.name},{id:`action:${s.name}`,kind:'action',value:s.action}]),edges:ast.signals.flatMap(s=>[{from:`meaning:${s.name}`,to:`signal:${s.name}`,kind:'signal'},{from:`signal:${s.name}`,to:`action:${s.name}`,kind:'action'}])};},
-  execute(source,name=null){
+  execute(source,name=null,selection={}){
     const ast=this.parse(source),ir=this.lower(ast),trace=new Trace('Noncoding-Code');
-    const signal=name?ast.signals.find(item=>item.name===name):ast.signals[0];need(signal,'NCC_UNKNOWN_SIGNAL',name);
+    const mayUse=item=>(selection.meaning===undefined||item.meaning===selection.meaning)
+      &&(selection.form===undefined||item.form===selection.form);
+    const signal=ast.signals.find(item=>(!name||item.name===name)&&mayUse(item));
+    need(signal,'NCC_UNKNOWN_SIGNAL',name??selection.meaning);
     const state={meaning:signal.meaning,form:signal.form,signal:signal.name,nextRoute:signal.action};
     trace.emit('meaning.signalled',state);trace.emit('action.routed',{route:signal.action});
     return {ast,ir,state,trace:trace.events,receipt:trace.receipt('carry meaning through non-typed signal into action',state)};
@@ -61,11 +67,16 @@ export const ContactCode = {
     return {type:'CCProgram',contacts};
   },
   lower(ast){return {type:'CCContactGraph',nodes:ast.contacts.map(c=>({id:`contact:${c.name}`,...c})),edges:ast.contacts.map(c=>({from:`pressure:${c.pressure.op}${c.pressure.value}`,to:`contact:${c.name}`,kind:`hold:${c.hold.op}${c.hold.value}`}))};},
-  execute(source,input={},initial={}){
-    const ast=this.parse(source),ir=this.lower(ast),contact=ast.contacts[0],trace=new Trace('ContactCode'),state=structuredClone(initial);
+  execute(source,input={},initial={},contactName){
+    const ast=this.parse(source),ir=this.lower(ast),trace=new Trace('ContactCode'),state=structuredClone(initial);
+    const contact=contactName===undefined ? ast.contacts[0] : ast.contacts.find(item=>item.name===contactName);
+    need(contact,'CC_UNKNOWN_CONTACT',contactName);
     const compare=(left,rule)=>({'==':left===rule.value,'>=':left>=rule.value,'<=':left<=rule.value,'>':left>rule.value,'<':left<rule.value})[rule.op];
     need(input.target===contact.target,'CC_WRONG_TARGET',input.target);
-    const passed=compare(Number(input.pressure),contact.pressure)&&compare(Number(input.hold),contact.hold);
+    const pressure=Number(input.pressure), hold=Number(input.hold);
+    need(Number.isFinite(pressure)&&Number.isFinite(hold)&&pressure>=0&&hold>=0,
+      'CC_INVALID_MEASUREMENT','Contact requires finite nonnegative pressure and duration.');
+    const passed=compare(pressure,contact.pressure)&&compare(hold,contact.hold);
     trace.emit('contact.measured',{...input,passed});
     if(passed)applyAction(contact.effect,state,trace);
     return {ast,ir,state,passed,trace:trace.events,receipt:trace.receipt('turn contact pressure and duration into state change',state)};
@@ -86,6 +97,19 @@ export const MorseMinus = {
     return {type:'MMProgram',mappings};
   },
   lower(ast){return {type:'MMSignalRouteGraph',nodes:ast.mappings.map(m=>({id:`morse:${m.name}`,...m})),edges:ast.mappings.map(m=>({from:`signal:${m.pattern}`,to:`route:${m.route}`,kind:'minimal'}))};},
+  executeSequence(source, signals) {
+    need(Array.isArray(signals)&&signals.length>0,'MM_EMPTY_SEQUENCE','MorseMinus requires at least one signal.');
+    const ast=this.parse(source);
+    const routes=signals.map(signal=>{
+      const pattern=normalMorse(signal);
+      const mapping=ast.mappings.find(item=>item.pattern===pattern);
+      need(mapping,'MM_UNKNOWN_SIGNAL',pattern);
+      return {signal:pattern,meaning:mapping.name,nextRoute:mapping.route};
+    });
+    const trace=new Trace('MorseMinus');
+    routes.forEach(route=>trace.emit('minimal.signal.read',route));
+    return {ast,routes,trace:trace.events,receipt:trace.receipt('resolve an ordered sequence of minimal routes',routes)};
+  },
   execute(source,signal){
     const ast=this.parse(source),ir=this.lower(ast),trace=new Trace('MorseMinus'),pattern=normalMorse(signal);
     const mapping=ast.mappings.find(item=>item.pattern===pattern);need(mapping,'MM_UNKNOWN_SIGNAL',pattern);
@@ -110,7 +134,9 @@ export const MorseMinusZeroGrip = {
     const ast=this.parse(source),ir=this.lower(ast),route=ast.routes[0],trace=new Trace('MorseMinus ZeroGrip');
     need(input.hinge===route.hinge,'MMZG_BAD_HINGE',input.hinge);
     need(normalMorse(input.signal)===route.signal,'MMZG_BAD_SIGNAL',input.signal);
-    need(Number(input.force)<=route.maxForce,'MMZG_OVERPRESSURE',input.force);
+    const force=Number(input.force);
+    need(Number.isFinite(force)&&force>=0,'MMZG_INVALID_FORCE',input.force);
+    need(force<=route.maxForce,'MMZG_OVERPRESSURE',input.force);
     const state={hinge:route.hinge,signal:route.signal,force:Number(input.force),grip:'zero',nextRoute:route.route};
     trace.emit('soft.route.accepted',state);
     return {ast,ir,state,trace:trace.events,receipt:trace.receipt('route command without overpressure',state)};
@@ -122,7 +148,11 @@ export const MudraCode = {
     const mudras=blocks(source,'mudra').map(block=>{
       const data=assignments(block.body);
       need(data.shape&&data.hold!=null&&data.route&&data.state,'MUDRA_CORE',`Mudra ${block.name} requires shape, hold, route and state.`);
-      return {type:'Mudra',name:block.name,shape:data.shape,hold:Number(data.hold),route:data.route,state:data.state};
+      const hold=Number(data.hold), maxHold=data.max_hold===undefined ? undefined : Number(data.max_hold);
+      need(Number.isFinite(hold)&&hold>=0&&(maxHold===undefined||(Number.isFinite(maxHold)&&maxHold>=hold)),
+        'MUDRA_HOLD_RANGE','Mudra requires finite, ordered hold bounds.');
+      return {type:'Mudra',name:block.name,shape:data.shape,hold,route:data.route,state:data.state,
+        ...(maxHold===undefined?{}:{maxHold})};
     });
     need(mudras.length,'MUDRA_NONE','Mudra Code requires mudra.');
     return {type:'MudraProgram',mudras};
@@ -130,7 +160,9 @@ export const MudraCode = {
   lower(ast){return {type:'MudraGestureGraph',nodes:ast.mudras.map(m=>({id:`mudra:${m.name}`,...m})),edges:ast.mudras.map(m=>({from:`shape:${m.shape}`,to:`route:${m.route}`,kind:`hold:${m.hold}`}))};},
   execute(source,input){
     const ast=this.parse(source),ir=this.lower(ast),mudra=ast.mudras.find(m=>m.shape===input.shape);need(mudra,'MUDRA_UNKNOWN_SHAPE',input.shape);
-    need(Number(input.hold)>=mudra.hold,'MUDRA_HOLD_SHORT',input.hold);
+    const hold=Number(input.hold);
+    need(Number.isFinite(hold)&&hold>=mudra.hold,'MUDRA_HOLD_SHORT',input.hold);
+    need(mudra.maxHold===undefined||hold<=mudra.maxHold,'MUDRA_HOLD_LONG',input.hold);
     const trace=new Trace('Mudra Code'),state={mudra:mudra.name,shape:mudra.shape,held:Number(input.hold),bodyState:mudra.state,nextRoute:mudra.route};
     trace.emit('gesture.completed',state);
     return {ast,ir,state,trace:trace.events,receipt:trace.receipt('turn held hand shape into routed state command',state)};
@@ -149,8 +181,9 @@ export const JickMa = {
   },
   lower(ast){return {type:'JickMaTransformGraph',nodes:ast.readers.flatMap(r=>[{id:`before:${r.name}`,value:r.before},{id:`contact:${r.name}`,value:r.contact},{id:`trace:${r.name}`,value:r.trace},{id:`gift:${r.name}`,value:r.gift},{id:`after:${r.name}`,value:r.after}]),edges:ast.readers.flatMap(r=>[{from:`before:${r.name}`,to:`contact:${r.name}`,kind:'touch'},{from:`contact:${r.name}`,to:`trace:${r.name}`,kind:'reveal'},{from:`trace:${r.name}`,to:`gift:${r.name}`,kind:'transform'},{from:`gift:${r.name}`,to:`after:${r.name}`,kind:'become'}])};},
   execute(source,input){
-    const ast=this.parse(source),ir=this.lower(ast),reader=ast.readers[0],trace=new Trace('JickMa / JickMah');
-    need(input.before===reader.before&&input.contact===reader.contact,'JICKMA_CONTACT_MISMATCH','JickMa before/contact mismatch.');
+    const ast=this.parse(source),ir=this.lower(ast),trace=new Trace('JickMa / JickMah');
+    const reader=ast.readers.find(item=>input.before===item.before&&input.contact===item.contact);
+    need(reader,'JICKMA_CONTACT_MISMATCH','JickMa before/contact mismatch.');
     const state={sideBe:reader.before,contact:reader.contact,trace:reader.trace,gift:reader.gift,sideAf:reader.after};
     trace.emit('contact.read',{before:reader.before,contact:reader.contact});trace.emit('gift.formed',{trace:reader.trace,gift:reader.gift,after:reader.after});
     return {ast,ir,state,trace:trace.events,receipt:trace.receipt('read contact and transform trace into gift and after-state',state)};
@@ -170,8 +203,13 @@ export const MoodDrills = {
   },
   lower(ast){return {type:'MoodShiftGraph',nodes:ast.drills.flatMap(d=>[{id:`mood:${d.name}`,value:d.mood},{id:`drill:${d.name}`,steps:d.steps},{id:`shift:${d.name}`,value:d.shift}]),edges:ast.drills.flatMap(d=>[{from:`mood:${d.name}`,to:`drill:${d.name}`,kind:`intensity:${d.intensity}`},{from:`drill:${d.name}`,to:`shift:${d.name}`,kind:'practice'},{from:`shift:${d.name}`,to:`route:${d.route}`,kind:'route'}])};},
   execute(source,input){
-    const ast=this.parse(source),ir=this.lower(ast),drill=ast.drills.find(d=>d.mood===input.mood);need(drill,'MOOD_UNKNOWN',input.mood);
-    need(Number(input.intensity)>=drill.intensity,'MOOD_INTENSITY_LOW',input.intensity);
+    const ast=this.parse(source),ir=this.lower(ast);
+    const candidates=ast.drills.filter(item=>item.mood===input.mood);
+    need(candidates.length,'MOOD_UNKNOWN',input.mood);
+    const intensity=Number(input.intensity);
+    const drill=candidates.filter(item=>Number.isFinite(intensity)&&intensity>=item.intensity)
+      .sort((left,right)=>right.intensity-left.intensity)[0];
+    need(drill,'MOOD_INTENSITY_LOW',input.intensity);
     const trace=new Trace('Mood Drills'),completed=[];
     for(const step of drill.steps){completed.push(step);trace.emit('drill.step',{step,index:completed.length-1});}
     const state={before:drill.mood,intensity:Number(input.intensity),completed,after:drill.shift,nextRoute:drill.route};

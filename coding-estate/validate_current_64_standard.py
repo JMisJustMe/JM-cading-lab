@@ -48,15 +48,34 @@ if len(names) != len(set(names)):
     errors.append("duplicate current64 body names")
 
 source_rows = inherited.get("identity") or []
-source_names = [row[3] for row in source_rows]
-if len(source_names) != 61:
-    errors.append(f"inherited source expected 61 identities, got {len(source_names)}")
-if names[:61] != source_names:
-    errors.append("current64 identities 1..61 do not exactly match role-qualified inherited authority")
+if len(source_rows) != 61:
+    errors.append(f"inherited source expected 61 identities, got {len(source_rows)}")
+if inherited.get("schema") != "jm.role-qualified-coding-census/1.1":
+    errors.append("inherited census schema mismatch")
 
-post = names[61:]
-if post != ["JM JudgeMaker","JM JangleMonitor","JM JourMaze"]:
-    errors.append(f"post-census identities mismatch: {post!r}")
+identity_fields = ("code_id", "historical_census_id", "slug", "name", "origin")
+expected_identities = {}
+for index, row in enumerate(source_rows, 1):
+    if not isinstance(row, list) or len(row) != 4:
+        errors.append(f"inherited identity {index} must have exactly four fields")
+        continue
+    expected_identities[index] = [*row, "INHERITED_ROLE_QUALIFIED_61"]
+
+post_census_identities = [
+    [62, None, "jm-judgemaker", "JM JudgeMaker", "POST_CENSUS_NEW_BODY"],
+    [63, None, "jm-janglemonitor", "JM JangleMonitor", "POST_CENSUS_NEW_BODY"],
+    [64, None, "jm-jourmaze", "JM JourMaze", "POST_CENSUS_NEW_BODY"],
+]
+expected_identities.update((row[0], row) for row in post_census_identities)
+for index, identity in enumerate(ids, 1):
+    expected = expected_identities.get(index)
+    if expected is None or not isinstance(identity, dict):
+        continue
+    if expected[0] != index:
+        errors.append(f"invalid inherited code_id at position {index}: {expected[0]!r}")
+    for field, value in zip(identity_fields, expected):
+        if field not in identity or identity[field] != value:
+            errors.append(f"identity {index} {field} expected {value!r}, got {identity.get(field)!r}")
 
 for name in names:
     if name not in standard_text:

@@ -125,14 +125,33 @@ function comparisonRight(raw) {
   return isPath ? { kind: 'path', value: text } : { kind: 'literal', value: valueOf(text) };
 }
 
+function findLogical(text, operator) {
+  let depth = 0;
+  let quote = '';
+  const marker = ` ${operator} `;
+  for (let index = 0; index <= text.length - marker.length; index += 1) {
+    const char = text[index];
+    if (quote) {
+      if (char === '\\') index += 1;
+      else if (char === quote) quote = '';
+      continue;
+    }
+    if (char === '"' || char === "'") quote = char;
+    else if ('([{'.includes(char)) depth += 1;
+    else if (')]}'.includes(char)) depth -= 1;
+    else if (depth === 0 && text.slice(index, index + marker.length) === marker) return index;
+  }
+  return -1;
+}
+
 export function parseExpr(source) {
-  const text = String(source).trim().replace(/^\((.*)\)$/s, '$1').trim();
+  const text = String(source).trim();
   need(text, 'EMPTY_EXPRESSION', 'Native expression cannot be empty.');
   for (const operator of ['or', 'and']) {
-    const marker = ` ${operator} `;
-    const index = text.indexOf(marker);
-    if (index > -1) return { type: operator, left: parseExpr(text.slice(0, index)), right: parseExpr(text.slice(index + marker.length)) };
+    const index = findLogical(text, operator);
+    if (index > -1) return { type: operator, left: parseExpr(text.slice(0, index)), right: parseExpr(text.slice(index + operator.length + 2)) };
   }
+  if (text.startsWith('(') && text.endsWith(')')) return parseExpr(text.slice(1, -1));
   if (text.startsWith('not ')) return { type: 'not', value: parseExpr(text.slice(4)) };
   const comparison = text.match(/^(.+?)\s*(==|!=|>=|<=|>|<)\s*(.+)$/s);
   if (comparison) return { type: 'compare', path: comparison[1].trim(), op: comparison[2], right: comparisonRight(comparison[3]) };

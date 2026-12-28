@@ -239,7 +239,57 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add downloads/AILatheo_Creation_v3_0_alpha.apk downloads/AILATHEO_RECEIVER_BUILD_PROOF.json
-          if (-not (git diff --cached --quiet)) {
-            git commit -m "Publish verified AILatheo v3 APK [skip ci]"
+          git diff --cached --quiet
+          $staged = $LASTEXITCODE
+          if ($staged -eq 0) { return }
+          if ($staged -ne 1) { throw 'APK_PUBLICATION_STAGING_CHECK_FAILED' }
+
+          $sourceHead = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0) { throw 'APK_PUBLICATION_SOURCE_HEAD_FAILED' }
+          git commit -m "Publish verified AILatheo v3 APK [skip ci]"
+          if ($LASTEXITCODE -ne 0) { throw 'APK_PUBLICATION_COMMIT_FAILED' }
+          $publicationParent = $sourceHead
+          $allowedReceiptChanges = @(
+            'registry/apps-tools-cp11-live-carriage-receipt.json',
+            'registry/source-to-living-governance-outcome-v1.0.json'
+          )
+
+          # The exact signed artifact stays unchanged. Advance only over the
+          # two known proof receipts; any other intervening commit content holds.
+          for ($attempt = 1; $attempt -le 3; $attempt++) {
+            git fetch --no-tags origin main
+            if ($LASTEXITCODE -ne 0) { throw 'APK_PUBLICATION_FETCH_FAILED' }
+            $remoteHead = (git rev-parse FETCH_HEAD).Trim()
+            if ($LASTEXITCODE -ne 0) { throw 'APK_PUBLICATION_REMOTE_HEAD_FAILED' }
+            git merge-base --is-ancestor $sourceHead $remoteHead
+            if ($LASTEXITCODE -ne 0) { throw 'APK_PUBLICATION_SOURCE_ANCESTRY_HOLD' }
+            $changed = @(git log --format= --name-only -m "$sourceHead..$remoteHead" --)
+            if ($LASTEXITCODE -ne 0) { throw 'APK_PUBLICATION_CHANGED_PATHS_FAILED' }
+            $unexpected = @($changed | Where-Object { $_ -and $_ -cnotin $allowedReceiptChanges })
+            if ($unexpected.Count -ne 0) {
+              throw "APK_PUBLICATION_CONCURRENT_CHANGE_HOLD: $($unexpected -join ', ')"
+            }
+            if ($remoteHead -ne $publicationParent) {
+              git rebase --onto $remoteHead $publicationParent
+              if ($LASTEXITCODE -ne 0) {
+                git rebase --abort
+                throw 'APK_PUBLICATION_REBASE_HOLD'
+              }
+              $publicationParent = $remoteHead
+            }
+            $proofPath = 'downloads/AILATHEO_RECEIVER_BUILD_PROOF.json'
+            $apkPath = 'downloads/AILatheo_Creation_v3_0_alpha.apk'
+            foreach ($path in @($apkPath, $proofPath)) {
+              $expected = (Get-FileHash -LiteralPath (Join-Path $artifact (Split-Path $path -Leaf)) -Algorithm SHA256).Hash
+              $actual = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
+              if ($expected -ne $actual) { throw "APK_PUBLICATION_ARTIFACT_CHANGED: $path" }
+            }
             git push origin HEAD:main
+            if ($LASTEXITCODE -eq 0) {
+              Write-Host "AILATHEO_APK_PUBLICATION_PASS attempt=$attempt"
+              return
+            }
+            # A fresh fetch on the next iteration revalidates ancestry and
+            # every intervening path. Never force-push, reset remote, or retry forever.
           }
+          throw 'APK_PUBLICATION_RETRY_LIMIT_HOLD'

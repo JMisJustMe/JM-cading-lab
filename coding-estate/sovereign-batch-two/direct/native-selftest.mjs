@@ -253,6 +253,46 @@ check('36 Exported runtime-chain API preserves the full compiler/VM bridge', () 
   return result;
 });
 
+check('37 Kading and CadenVM agree on nested compound guards', () => {
+  const source = `kading Guarded {
+    cadence Select {
+      beat select when (ready) and ((enabled or fallback)) do selected = true
+      recover skip do selected = false
+    }
+  }`;
+  const outcomes = [];
+  for (const ready of [false, true]) {
+    for (const enabled of [false, true]) {
+      for (const fallback of [false, true]) {
+        const state = { ready, enabled, fallback };
+        const expected = ready && (enabled || fallback);
+        const kading = Kading.execute(source, 'Select', state).runtime.state.selected;
+        const caden = CadenVM.executeSource(source, 'Select', state).runtime.state.selected;
+        expect(kading === expected && caden === expected, `Grouped guard failed for ${stable(state)}.`);
+        outcomes.push(expected);
+      }
+    }
+  }
+  return outcomes;
+});
+
+check('38 FormeULA exponentiation drives the existing door cadence', () => {
+  const source = `forme DoorForce(input) {
+    bind curve = input ** 2 ** 2
+    bind coefficient = -2 ** 2 * 2 + 2 ** -1
+    yield clamp(curve + coefficient, 0, 10)
+  }`;
+  const formula = FormeULA.execute(source, 'DoorForce', { input: 2 }).runtime;
+  expect(formula.scope.curve === 16, 'Exponentiation must associate from the right.');
+  expect(formula.scope.coefficient === -7.5 && formula.value === 8.5, 'Exponentiation precedence failed.');
+  const state = structuredClone(INITIAL_STATE);
+  state.door.force = formula.value;
+  const root = RootMethod.execute(ROOT_METHOD_SOURCE, 'AuthorizeDoor', state, services).runtime;
+  const result = CadenVM.executeSource(KADING_SOURCE, 'OpenDoor', root.state, services).runtime;
+  expect(result.state.door.state === 'open' && result.state.door.force === 8.5, 'Door cadence did not carry the computed force.');
+  return result.state;
+});
+
 const failed = checks.filter(item => !item.passed);
 const receipt = {
   schema: 'jm.sovereign-batch-two.conformance/1.0',

@@ -27,7 +27,7 @@ function formeBlocks(source) {
 
 function tokenizeFormula(text) {
   const tokens = [];
-  const re = /\s*(\d+(?:\.\d+)?|[A-Za-z_][\w.]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|==|!=|>=|<=|[()+\-*/%,<>])/gy;
+  const re = /\s*(\d+(?:\.\d+)?|[A-Za-z_][\w.]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\*\*|==|!=|>=|<=|[()+\-*/%,<>])/gy;
   let index = 0;
   while (index < text.length) {
     re.lastIndex = index;
@@ -61,7 +61,10 @@ function parseFormulaExpression(text) {
   }
   function unary() {
     if (tokens[index] === '-') { index += 1; return { type: 'unary', op: '-', value: unary() }; }
-    return primary();
+    const base = primary();
+    if (tokens[index] !== '**') return base;
+    index += 1;
+    return { type: 'binary', op: '**', left: base, right: unary() };
   }
   function product() {
     let left = unary();
@@ -103,6 +106,7 @@ function evalFormula(node, scope, functions) {
   if (node.type === 'binary') {
     const left = evalFormula(node.left, scope, functions);
     const right = evalFormula(node.right, scope, functions);
+    if (node.op === '**') return left ** right;
     return ({ '+': () => left + right, '-': () => left - right, '*': () => left * right, '/': () => left / right, '%': () => left % right, '==': () => left === right, '!=': () => left !== right, '>': () => left > right, '<': () => left < right, '>=': () => left >= right, '<=': () => left <= right })[node.op]();
   }
   throw new Error(`Unknown FormeULA node ${node.type}`);

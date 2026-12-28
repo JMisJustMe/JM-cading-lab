@@ -145,13 +145,13 @@ function findLogical(text, operator) {
 }
 
 export function parseExpr(source) {
-  let text = String(source).trim();
+  const text = String(source).trim();
   need(text, 'EMPTY_EXPRESSION', 'Native expression cannot be empty.');
-  if (text.startsWith('(') && text.endsWith(')')) text = text.slice(1, -1).trim();
   for (const operator of ['or', 'and']) {
     const index = findLogical(text, operator);
     if (index > -1) return { type: operator, left: parseExpr(text.slice(0, index)), right: parseExpr(text.slice(index + operator.length + 2)) };
   }
+  if (text.startsWith('(') && text.endsWith(')')) return parseExpr(text.slice(1, -1));
   if (text.startsWith('not ')) return { type: 'not', value: parseExpr(text.slice(4)) };
   const comparison = text.match(/^(.+?)\s*(==|!=|>=|<=|>|<|in)\s*(.+)$/s);
   if (comparison) return { type: 'compare', path: comparison[1].trim(), op: comparison[2], right: comparisonRight(comparison[3]) };

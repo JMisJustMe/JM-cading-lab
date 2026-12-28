@@ -176,6 +176,24 @@ check('23 Continuous ten-body native route completes', () => {
   return { languageDigest: language.digest, routeDigest: route.digest, gameDigest: game.digest, finalState: game.dispatch.state, serviceCalls: serviceSet.calls };
 });
 
+check('24 JMLogic preserves grouped guards and quoted logical words', () => {
+  const source = `rule Select {
+    when (ready) and ((label == "rock or roll") or fallback)
+    then selected = true
+  }`;
+  const cases = [
+    { ready: true, label: 'rock or roll', fallback: false, expected: true },
+    { ready: true, label: 'quiet', fallback: true, expected: true },
+    { ready: true, label: 'quiet', fallback: false, expected: false },
+    { ready: false, label: 'rock or roll', fallback: true, expected: false }
+  ];
+  return cases.map(({ expected, ...facts }) => {
+    const state = JMLogic.execute(source, facts).runtime.state;
+    expect(Boolean(state.selected) === expected, `Grouped rule failed for ${stable(facts)}.`);
+    return Boolean(state.selected);
+  });
+});
+
 const failed = checks.filter(check => !check.passed);
 const receipt = {
   schema: 'jm.sovereign-ten.conformance/1.0',

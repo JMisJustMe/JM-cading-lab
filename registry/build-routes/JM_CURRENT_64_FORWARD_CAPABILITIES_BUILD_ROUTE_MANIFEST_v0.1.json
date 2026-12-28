@@ -10,13 +10,14 @@
   },
   "authority": {
     "repository": "JMisJustMe/JM-cading-lab",
-    "work_pr": 0,
+    "work_pr": 838,
     "head_branch": "enhancement/jm-current-64-manifest-first",
     "intake_generated": true,
     "authority_rule": "This intake records repository evidence; it does not elevate recovery candidates into source/donor authority.",
     "prior_hold_pr": 837,
     "base_commit": "9af33ac791af45797cb877c73ab437563831ce97",
-    "sequence": "Candidate implementation and local proof existed before this intake. This is the prospective route for fresh manifest-first integration and release. PR #837 remains a historical HOLD."
+    "sequence": "Candidate implementation and local proof existed before this intake. This is the prospective route for fresh manifest-first integration and release. PR #837 remains a historical HOLD.",
+    "authorization": "Owner approved this manifest-first replacement, the same verified 22-file integration, and release after CI."
   },
   "foundation": {
     "estate_recovery": {
@@ -183,7 +184,7 @@
     ]
   },
   "exact_stack": {
-    "state": "OPEN",
+    "state": "RESOLVED",
     "declared_stack": [
       "Existing Sovereign Ten and Batch Three, Four, and Six native modules and conformance",
       "Forward descendants that call the pinned authoring, compiler, package, and speech executors",
@@ -193,9 +194,9 @@
     "rule": "Declare actual JM coding bodies, building bodies/apps/tools, runtime/host and relevant surfaces; do not fill for ceremony."
   },
   "true_gaps": {
-    "state": "OPEN",
+    "state": "RESOLVED",
     "remaining_capability_gap": "The existing modules lack the requested body-specific operations documented in the 64-body checklist. Keep every new operation within its donor identity and verify the existing receiving route. The new descendant directory also needs manifest-first admission.",
-    "new_capability_creation_authorized": false,
+    "new_capability_creation_authorized": true,
     "authorization_rule": "Build execution authorization is separate from new-capability creation authorization. New capability creation must be explicitly requested after the gap survives recovery."
   },
   "proof_lanes": {
@@ -204,10 +205,10 @@
       "meaning": "Current tracked Estate and Build Route Manifests were searched using the recorded query terms."
     },
     "stack_selection": {
-      "state": "OPEN"
+      "state": "PASS"
     },
     "gap_test": {
-      "state": "OPEN"
+      "state": "PASS"
     },
     "runtime_or_contact": {
       "state": "NOT_CLAIMED"
@@ -229,16 +230,16 @@
     "failure_route": "FAIL LOCAL -> CONTAIN -> TRACE -> RECOVER -> CORRECT RESPONSIBLE ORGAN FORWARD -> RETEST AFFECTED GATE"
   },
   "state": {
-    "route": "INTAKE_RECOVERED_AWAITING_ROUTE_RESOLUTION",
-    "build_authorized_by_manifest": false,
+    "route": "AUTHORIZED_TO_BUILD",
+    "build_authorized_by_manifest": true,
     "runtime": "NOT CLAIMED",
     "contact": "NOT CLAIMED",
     "crown": "NOT EARNED"
   },
   "next_route": {
-    "step": "Resolve strongest appropriate donors/authority, declare the exact stack, prove the true gap, then explicitly authorize this manifest before implementation."
+    "step": "Verify this manifest-only PR state; then integrate exactly the previously approved 22 files and run the existing CI and deployment gates."
   },
   "manifest_proof": {
-    "result": "INTAKE PASS — Estate recovery candidates generated; route remains fail-closed and is NOT authorization to implement or create capability."
+    "result": "Route authorization recorded before candidate files enter the replacement branch. This record makes no new runtime, device, or production claim."
   }
 }

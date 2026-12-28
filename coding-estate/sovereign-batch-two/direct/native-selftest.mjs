@@ -423,6 +423,18 @@ check('45 Root Method selects among separate methods and hands off to CadenVM', 
   });
 });
 
+check('46 JMVM stores a stack value for the existing Polyglot recipient', () => {
+  const jmvm = JMVM_SOURCE.replace('  instruction LOAD door.state', '  instruction LOAD door.state\n  instruction STORE door.observedState');
+  const bridge = POLYGLOT_BRIDGE_SOURCE.replace('  preserve identity', '  map source.door.observedState -> target.facts.observedState\n  preserve identity');
+  const result = runtimeChain({
+    root: ROOT_METHOD_SOURCE, kading: KADING_SOURCE, prime: PRIMEBODY_SOURCE, jmvm, bridge
+  }, structuredClone(INITIAL_STATE), services);
+  expect(result.vm.stack.length === 0 && result.vm.state.door.observedState === 'open', 'STORE did not move the stack value into state.');
+  expect(result.bridge.target.facts.observedState === 'open', 'Polyglot recipient lost the stored value.');
+  const invalid = jmvm.replace('  instruction LOAD door.state\n', '');
+  return rejects(() => JMVM.execute(invalid, 'DoorMachine'), 'JMVM_STACK_UNDERFLOW');
+});
+
 const failed = checks.filter(item => !item.passed);
 const receipt = {
   schema: 'jm.sovereign-batch-two.conformance/1.0',

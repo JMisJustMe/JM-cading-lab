@@ -53,7 +53,7 @@ export const THEOPrimeBody = {
   }
 };
 
-export const JMVM_OPCODES = Object.freeze({ CONST: 0x21, LOAD: 0x22, SET: 0x23, CALL: 0x24, ASSERT: 0x25, TRACE: 0x26, DING: 0x27, HALT: 0xff });
+export const JMVM_OPCODES = Object.freeze({ CONST: 0x21, LOAD: 0x22, SET: 0x23, CALL: 0x24, ASSERT: 0x25, TRACE: 0x26, DING: 0x27, STORE: 0x28, HALT: 0xff });
 
 export const JMVM = {
   parse(source) {
@@ -62,7 +62,7 @@ export const JMVM = {
       const instructions = [];
       for (const line of lines(block.body)) {
         const constant = line.match(/^const\s+([A-Za-z_][\w.-]*)\s*=\s*(.+)$/); if (constant) { constants[constant[1]] = valueOf(constant[2]); continue; }
-        const instruction = line.match(/^instruction\s+(CONST|LOAD|SET|CALL|ASSERT|TRACE|DING|HALT)(?:\s+(.+))?$/);
+        const instruction = line.match(/^instruction\s+(CONST|LOAD|SET|CALL|ASSERT|TRACE|DING|STORE|HALT)(?:\s+(.+))?$/);
         if (instruction) instructions.push({ type: 'JMVMInstructionAST', op: instruction[1], raw: instruction[2] ?? '' });
       }
       need(instructions.length && instructions.at(-1).op === 'HALT', 'JMVM_HALT_REQUIRED', `JMVM machine ${block.name} must end with HALT.`);
@@ -79,6 +79,9 @@ export const JMVM = {
         let operands = [];
         if (instruction.op === 'SET') {
           const match = instruction.raw.match(/^([A-Za-z_][\w.]*)\s*=\s*(.+)$/); need(match, 'JMVM_BAD_SET', 'JMVM SET requires path = value.'); operands = [match[1], valueOf(match[2])];
+        } else if (instruction.op === 'STORE') {
+          need(/^[A-Za-z_][\w]*(?:\.[A-Za-z_][\w]*)*$/.test(instruction.raw), 'JMVM_BAD_STORE', 'JMVM STORE requires a state path.');
+          operands = [instruction.raw];
         } else if (instruction.op === 'CALL') {
           const match = instruction.raw.match(/^([A-Za-z_][\w.]*)\((.*)\)$/); need(match, 'JMVM_BAD_CALL', 'JMVM CALL requires function(args).'); operands = [match[1], match[2].split(',').map(item => valueOf(item.trim())).filter(item => item !== null)];
         } else if (instruction.op === 'ASSERT') operands = [parseExpr(instruction.raw)];
@@ -110,6 +113,10 @@ export const JMVM = {
       if (opcode === JMVM_OPCODES.CONST) stack.push(bytecode.header.constants[operands[0]]);
       else if (opcode === JMVM_OPCODES.LOAD) stack.push(getPath(state, operands[0]));
       else if (opcode === JMVM_OPCODES.SET) setPath(state, operands[0], structuredClone(operands[1]));
+      else if (opcode === JMVM_OPCODES.STORE) {
+        need(stack.length > 0, 'JMVM_STACK_UNDERFLOW', 'JMVM STORE requires a stack value.');
+        setPath(state, operands[0], structuredClone(stack.pop()));
+      }
       else if (opcode === JMVM_OPCODES.CALL) {
         need(typeof services[operands[0]] === 'function', 'JMVM_UNKNOWN_SERVICE', `Unknown JMVM service ${operands[0]}.`);
         stack.push(services[operands[0]](...operands[1], state));

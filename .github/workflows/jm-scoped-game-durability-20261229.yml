@@ -1,0 +1,701 @@
+name: Scoped Game Live durability bridge carrier
+
+on:
+  push:
+    branches: [jm-live-game-bridge-carrier-20261229]
+    paths: ['.github/workflows/jm-scoped-game-durability-20261229.yml']
+
+concurrency:
+  group: jmisjustme-estate-sovereign-integrated-v1
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  deploy-and-prove:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Check out current source authority
+        uses: actions/checkout@v6
+        with:
+          ref: 7fdec632e95ddccef3e6301cfd103e474da9aba7
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Reconstruct governed carrier bodies from source authority
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/jm_carrier_registry.py --registry carrier-control/registry.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          receipt=json.loads(Path('_carrier_outputs/JM-CARRIER-REGISTRY-RECEIPT.json').read_text())
+          assert receipt['status']=='DING'
+          nav=[x for x in receipt['results'] if x['id']=='navigator']
+          assert len(nav)==1
+          assert nav[0]['body_sha256']=='b41d03fdc5a4fd9545ed30beac5477e70a54ddf479bb580f4650333a41387569'
+          assert nav[0]['direct_https']['runtime_reconstruction'] is False
+          print('JM3232 NAVIGATOR CARRIER DING',nav[0]['body_sha256'])
+          PY
+
+      - name: Prove source authority and integration contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 governance/estate-integration/verify_sovereign_integration_v1.py
+          python3 governance/enforce_source_to_living.py check --root .
+          python3 governance/verify_estate_classification.py --root .
+          node --check navigator/estate-integration/bridge.js
+          node --check estate-return-route.js
+          node --check unified-browser/jm-ailatheo-consequence-return-v1.js
+          node --check unified-browser/jm-games-beyond-return-v1.js
+          node --check functions/api/estate-contact.js
+          node --input-type=module --check < functions/api/owner/vault.js
+          node --check estate-owner-vault.js
+          node tools/test-owner-vault-v0.1.mjs
+          node --check unified-browser/jm-cloud-workspace-client.mjs
+          node --check unified-browser/jm-ailatheo-cloud-contact.mjs
+          node navigator/mcp-public-v1/test.mjs
+          node tests/ailatheo-customer-entitlement.mjs
+          python3 -m json.tool navigator/estate-integration/public-registry.json >/dev/null
+          python3 -m json.tool navigator/stringline.json >/dev/null
+          python3 -m json.tool registry/jm3232-navigator.json >/dev/null
+
+      - name: Assemble one deterministic public Estate from current source
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf cloudflare-estate
+          mkdir -p cloudflare-estate/registry
+
+          for file in \
+            index.html estate-app.js estate-accessibility.js estate-head-public-consumer.js estate-return-route.js \
+            estate.css estate-accessibility.css icon.svg manifest.webmanifest sw.js \
+            author-home-door.js robots.txt sitemap.xml llms.txt 404.html cading.html \
+            ecostate-visual-v1.css ecostate-interaction-v1.js \
+            ecostate-personality-v2.css ecostate-personality-v2.js \
+            ecostate-authored-v3.css ecostate-authored-v3.js \
+            ecostate-contact-v4.css ecostate-contact-v4.js \
+            ecostate-gripcube-v5.css ecostate-gripcube-v5.js \
+            ecostate-griprail-v6.css ecostate-griprail-v6.js; do
+            [ ! -f "$file" ] || cp "$file" cloudflare-estate/
+          done
+
+          for dir in access api-hub apps author books career coding-estate unified-browser ailatheo ailatheo-lineage ai-federation earn-now estate fresh-app-lab games-beyond lyrics market-lab mmzg-runtime-v0.6 navigator recent recovery shims-reader theory visual-story; do
+            [ ! -d "$dir" ] || cp -a "$dir" "cloudflare-estate/$dir"
+          done
+
+          # CP11: publish ONLY the four explicitly recovered, public-safe
+          # executable Apps & Tools workroom shells into the ORIGINAL Estate.
+          # Never copy the full estate-publication directory: it contains
+          # private/source-side records and custody material.
+          env_src='estate-publication/apps-tools-convergence'
+          env_dst="cloudflare-estate/$env_src"
+          mkdir -p "$env_dst"
+          for file in index.html JM_CAPABILITY_ENVIRONMENT_v0_1.css JM_CAPABILITY_ENVIRONMENT_RUNTIME_v0_1.js JM_APPS_TOOLS_SHARED_PACKET_SPINE_v0_1.js; do
+            test -s "$env_src/$file"
+            cp "$env_src/$file" "$env_dst/$file"
+            cmp "$env_src/$file" "$env_dst/$file"
+          done
+          for env in evidence-governance creation-publication contact-practice route-ftr; do
+            test -s "$env_src/$env/index.html"
+            mkdir -p "$env_dst/$env"
+            cp "$env_src/$env/index.html" "$env_dst/$env/index.html"
+            cmp "$env_src/$env/index.html" "$env_dst/$env/index.html"
+          done
+          if [ "$(find "$env_dst" -type f | wc -l | tr -d ' ')" != 8 ]; then
+            echo 'CP11 allowlist violation: unexpected files in published workrooms' >&2
+            exit 1
+          fi
+          # The rest of the source carriage remains in GitHub custody;
+          # the canonical Cloudflare carrier serves only governed bodies.
+          mkdir -p cloudflare-estate/assets
+          cp -a assets/ecostate-v3 cloudflare-estate/assets/ecostate-v3
+          rm -rf cloudflare-estate/navigator/source-authority
+          rm -f cloudflare-estate/navigator/carrier-plan.json
+
+          if [ -d money-menu ]; then
+            mkdir -p cloudflare-estate/money-menu
+            for file in index.html STATUS.md PUBLICATION_RECEIPT.json; do
+              [ ! -f "money-menu/$file" ] || cp "money-menu/$file" "cloudflare-estate/money-menu/$file"
+            done
+            # This existing enquiry page is linked by the live Money Menu.
+            # Publish only its customer-facing body, not operations/outreach files.
+            if [ -f money-menu/launch/index.html ]; then
+              mkdir -p cloudflare-estate/money-menu/launch
+              cp money-menu/launch/index.html cloudflare-estate/money-menu/launch/index.html
+            fi
+          fi
+
+          # Overlay one contextual return-route organ on public front doors only.
+          # The source bodies remain sovereign; this is carrier navigation, not body replacement.
+          python3 - <<'PY'
+          from pathlib import Path
+          marker='data-jm-context-return-route="v0.1"'
+          tag='<script defer src="/estate-return-route.js" data-jm-context-return-route="v0.1"></script>'
+          targets=[
+              'index.html','access/index.html','career/index.html','recovery/index.html',
+              'money-menu/index.html','games-beyond/index.html','author/index.html',
+              'navigator/index.html','apps/index.html','books/index.html','theory/index.html',
+              'lyrics/index.html','market-lab/index.html','visual-story/index.html','recent/index.html'
+          ]
+          for rel in targets:
+              path=Path('cloudflare-estate')/rel
+              if not path.exists():
+                  continue
+              text=path.read_text(encoding='utf-8')
+              if marker in text:
+                  continue
+              if '</body>' not in text.lower():
+                  raise SystemExit(f'Context-return target has no body close: {rel}')
+              idx=text.lower().rfind('</body>')
+              text=text[:idx]+tag+'\n'+text[idx:]
+              path.write_text(text,encoding='utf-8')
+          PY
+
+          for file in \
+            estate-map.json estate-head-public-current.json theory-wing.json lyrics-house.json \
+            public-release-current.json jm3232-navigator.json \
+            estate-classification-authority-v1.0.json estate-classification-integrity-receipt-v1.0.json \
+            portal-engine-access-line-authority.json; do
+            [ ! -f "registry/$file" ] || cp "registry/$file" "cloudflare-estate/registry/$file"
+          done
+
+          cat > cloudflare-estate/_headers <<'EOF'
+          /*
+            X-Content-Type-Options: nosniff
+            Referrer-Policy: strict-origin-when-cross-origin
+            Permissions-Policy: camera=(), microphone=(self), geolocation=()
+            Cache-Control: no-cache, must-revalidate
+          /sw.js
+            Cache-Control: no-store, no-cache, must-revalidate
+            Service-Worker-Allowed: /
+          /navigator/*
+            Cache-Control: no-store, no-cache, must-revalidate
+          /access/*
+            Cache-Control: no-store, no-cache, must-revalidate
+          /api-hub/*
+            Cache-Control: no-store, no-cache, must-revalidate
+          /apps/*
+            Cache-Control: no-store, no-cache, must-revalidate
+          /books/*
+            Cache-Control: no-store, no-cache, must-revalidate
+          /career/*
+            Cache-Control: no-store, no-cache, must-revalidate
+          /unified-browser/*
+            Cache-Control: no-store, no-cache, must-revalidate
+          /ailatheo/*
+            Cache-Control: no-store, no-cache, must-revalidate
+          /api/ailatheo*
+            Cache-Control: no-store, no-cache, must-revalidate
+          /theory/*
+            Cache-Control: no-store, no-cache, must-revalidate
+          /visual-story/*
+            Cache-Control: no-store, no-cache, must-revalidate
+          /lyrics/*
+            Cache-Control: no-store, no-cache, must-revalidate
+          /recovery/*
+            Cache-Control: no-store, no-cache, must-revalidate
+          /games-beyond/*
+            Cache-Control: no-store, no-cache, must-revalidate
+          /market-lab/*
+            Cache-Control: no-store, no-cache, must-revalidate
+          EOF
+
+          cat > cloudflare-estate/_redirects <<'EOF'
+          /unified-browser /unified-browser/OPEN_FIRST_AILATHEO_UNIFIED_BROWSER_CIRCUIT_v0_1.html 200
+          /unified-browser/ /unified-browser/OPEN_FIRST_AILATHEO_UNIFIED_BROWSER_CIRCUIT_v0_1.html 200
+          /ailatheo /ailatheo/index.html 200
+          /ailatheo/ /ailatheo/index.html 200
+          /navigator /navigator/index.html 200
+          /navigator/ /navigator/index.html 200
+          /access /access/index.html 200
+          /access/ /access/index.html 200
+          /api-hub /api-hub/index.html 200
+          /api-hub/ /api-hub/index.html 200
+          /apps /apps/index.html 200
+          /apps/ /apps/index.html 200
+          /books /books/index.html 200
+          /books/ /books/index.html 200
+          /career /career/index.html 200
+          /career/ /career/index.html 200
+          /theory /theory/index.html 200
+          /theory/ /theory/index.html 200
+          /lyrics /lyrics/index.html 200
+          /lyrics/ /lyrics/index.html 200
+          /recovery /recovery/index.html 200
+          /recovery/ /recovery/index.html 200
+          /games-beyond /games-beyond/index.html 200
+          /games-beyond/ /games-beyond/index.html 200
+          /market-lab /market-lab/index.html 200
+          /market-lab/ /market-lab/index.html 200
+          /author /author/index.html 200
+          /author/ /author/index.html 200
+          /recent /recent/index.html 200
+          /recent/ /recent/index.html 200
+          /visual-story /visual-story/index.html 200
+          /visual-story/ /visual-story/index.html 200
+          /* /index.html 200
+          EOF
+
+      - name: Prove assembled Estate before deployment
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s cloudflare-estate/index.html
+          test -s cloudflare-estate/api-hub/index.html
+          test -s cloudflare-estate/api-hub/visual/index.html
+          test -s cloudflare-estate/api-hub/visual/foundation-catalog.json
+          grep -Fq 'data-jm-foundations="cp03"' cloudflare-estate/api-hub/visual/index.html
+          grep -Fq 'data-jm-koco-house="v2"' cloudflare-estate/api-hub/visual/index.html
+          grep -Fq 'data-jm-api-house="v1"' cloudflare-estate/api-hub/index.html
+          test -s cloudflare-estate/estate-return-route.js
+          grep -Fq 'JM.EstateReturnRoute/0.1' cloudflare-estate/estate-return-route.js
+          grep -Fq 'data-jm-context-return-route="v0.1"' cloudflare-estate/career/index.html
+          grep -Fq 'data-jm-context-return-route="v0.1"' cloudflare-estate/recovery/index.html
+          grep -Fq 'data-jm-context-return-route="v0.1"' cloudflare-estate/money-menu/index.html
+          grep -Fq 'data-jm-context-return-route="v0.1"' cloudflare-estate/games-beyond/index.html
+          grep -Fq 'data-jm-context-return-route="v0.1"' cloudflare-estate/author/index.html
+          test -s cloudflare-estate/unified-browser/jm-games-beyond-return-v1.js
+          grep -Fq 'JM.GamesBeyond.IndependentHouseProof/1' cloudflare-estate/unified-browser/jm-games-beyond-return-v1.js
+          grep -Fq 'data-jm-games-return="federation"' cloudflare-estate/unified-browser/OPEN_FIRST_AILATHEO_LIVING_FEDERATION_v1_0.html
+          grep -Fq 'data-jm-games-return="games-house"' cloudflare-estate/games-beyond/index.html
+          test -s cloudflare-estate/unified-browser/jm-ailatheo-consequence-return-v1.js
+          grep -Fq 'JM.AILatheo.ReceiverReturn/1' cloudflare-estate/unified-browser/jm-ailatheo-consequence-return-v1.js
+          grep -Fq 'JM.AILatheo.NativeSixReceiverReadback/1' cloudflare-estate/unified-browser/jm-ailatheo-consequence-return-v1.js
+          grep -Fq 'EXECUTE SIX JM NATIVE CODING RECEIVERS' cloudflare-estate/unified-browser/jm-ailatheo-consequence-return-v1.js
+          grep -Fq 'data-jm-relay="federation"' cloudflare-estate/unified-browser/OPEN_FIRST_AILATHEO_LIVING_FEDERATION_v1_0.html
+          grep -Fq 'data-jm-relay="workbench"' cloudflare-estate/unified-browser/OPEN_FIRST_AILATHEO_CREATION_WORKBENCH_v3_0_ALPHA.html
+          test -s cloudflare-estate/unified-browser/OPEN_FIRST_AILATHEO_UNIFIED_BROWSER_CIRCUIT_v0_1.html
+          grep -Fq "AILATHEO_VISIBLE_CIRCUIT_DING" cloudflare-estate/unified-browser/OPEN_FIRST_AILATHEO_UNIFIED_BROWSER_CIRCUIT_v0_1.html
+          test -s cloudflare-estate/ailatheo/index.html
+          grep -Fq "Build it." cloudflare-estate/ailatheo/index.html
+          grep -Fq "Creator checkout only opens when the server confirms the entitlement rail is ready." cloudflare-estate/ailatheo/index.html
+          test -s functions/api/ailatheo.js
+          grep -Fq "JM.AILatheoCustomer/0.1" functions/api/ailatheo.js
+          grep -Fq "localStorage.setItem" cloudflare-estate/unified-browser/OPEN_FIRST_AILATHEO_UNIFIED_BROWSER_CIRCUIT_v0_1.html
+          test -s cloudflare-estate/navigator/index.html
+          test -s cloudflare-estate/navigator/stringline.json
+          test -s cloudflare-estate/navigator/estate-integration/index.html
+          grep -Fq 'Edit registered source (GitHub)' cloudflare-estate/navigator/estate-integration/index.html
+          grep -Fq 'sourceContacts:x.sourceContacts.map' cloudflare-estate/navigator/estate-integration/index.html
+          grep -Fq 'Edit existing workroom source (GitHub)' cloudflare-estate/navigator/estate-integration/index.html
+          grep -Fq 'APP_SOURCE_CONTACTS=' cloudflare-estate/apps/index.html
+          grep -Fq 'Only explicitly recovered, exact-version public carrier files' cloudflare-estate/apps/index.html
+          grep -Fq 'Edit this game in existing Games & Beyond' cloudflare-estate/navigator/estate-integration/index.html
+          test -s cloudflare-estate/games-beyond/app.js
+          grep -Fq 'openRequestedSourceEditor()' cloudflare-estate/games-beyond/app.js
+          grep -Fq 'jm-edit' cloudflare-estate/games-beyond/app.js
+          grep -Fq "if(new URLSearchParams(location.search).has('jm-edit'))return;" cloudflare-estate/games-beyond/catalogue-v0-6-core-loader.js
+          test -s cloudflare-estate/games-beyond/payload-manifest.json
+          for file in futarized-v1-2.html fight-clash-v0-4.html aiming-run-v0-1a.html drag-aim-loop-kernel-v0-9-9.html loopit-glyphplay-gameforge-boundary-rejoin-node.html playform-v0-1.html; do
+            test -s "cloudflare-estate/games-beyond/bodies/$file"
+          done
+          grep -Fq "'Owner custody','JM Owner Vault" cloudflare-estate/navigator/estate-integration/index.html
+          test -s cloudflare-estate/navigator/estate-integration/public-registry.json
+          test -s cloudflare-estate/navigator/estate-integration/bridge.js
+          test -s cloudflare-estate/access/index.html
+          test -s cloudflare-estate/apps/index.html
+          grep -Fq 'data-cp11="four-original-workrooms"' cloudflare-estate/apps/index.html
+          test -s cloudflare-estate/estate-publication/apps-tools-convergence/JM_APPS_TOOLS_SHARED_PACKET_SPINE_v0_1.js
+          grep -Fq 'PACKET_BUS_FORMAT_HOLD' cloudflare-estate/estate-publication/apps-tools-convergence/JM_APPS_TOOLS_SHARED_PACKET_SPINE_v0_1.js
+          test -s cloudflare-estate/estate-publication/apps-tools-convergence/JM_CAPABILITY_ENVIRONMENT_RUNTIME_v0_1.js
+          grep -Fq 'PROTECTED_EXISTING_STATE_HOLD' cloudflare-estate/estate-publication/apps-tools-convergence/JM_CAPABILITY_ENVIRONMENT_RUNTIME_v0_1.js
+          for env in evidence-governance creation-publication contact-practice route-ftr; do
+            test -s "cloudflare-estate/estate-publication/apps-tools-convergence/$env/index.html"
+          done
+          test -s cloudflare-estate/apps/jm-agi-lab-runtime-console-v1/index.html
+          test -s cloudflare-estate/apps/jm-agi-lab-runtime-console-v1/styles.css
+          test -s cloudflare-estate/apps/jm-agi-lab-runtime-console-v1/runtime-core.mjs
+          test -s cloudflare-estate/apps/jm-agi-lab-runtime-console-v1/app.mjs
+          echo '634b43d2a6e4117e7a35f4a2706fd2bced3951b2b8446647a4f4d0aec08c4147  cloudflare-estate/apps/jm-agi-lab-runtime-console-v1/index.html' | sha256sum -c -
+          echo 'dde8332ef7aa497495542af81356dd1023c181ca10da91f9bc59ff6535c2fa15  cloudflare-estate/apps/jm-agi-lab-runtime-console-v1/styles.css' | sha256sum -c -
+          echo 'fefb51860eb4520ea4fcd2b1ad09c6b149be6500da40ba9aba1e029d213e8d26  cloudflare-estate/apps/jm-agi-lab-runtime-console-v1/runtime-core.mjs' | sha256sum -c -
+          echo 'c0fbc303c5385b40ae27ce299f3d4e4e7b15e50c5a4305374884090df3ab69f6  cloudflare-estate/apps/jm-agi-lab-runtime-console-v1/app.mjs' | sha256sum -c -
+          grep -Fq 'Contact.<br>Change.<br>Return.' cloudflare-estate/apps/jm-agi-lab-runtime-console-v1/index.html
+          grep -Fq 'verifyReloadChallenge' cloudflare-estate/apps/jm-agi-lab-runtime-console-v1/runtime-core.mjs
+          grep -Fq '__JM_RUNTIME_DEBUG__' cloudflare-estate/apps/jm-agi-lab-runtime-console-v1/app.mjs
+          test -s cloudflare-estate/books/index.html
+          test -s cloudflare-estate/career/index.html
+          test -s cloudflare-estate/theory/index.html
+          test -s cloudflare-estate/theory/publications/jm-theory-estate-public-safe-v1/index.html
+          test -s cloudflare-estate/theory/publications/jm-theory-estate-public-safe-v1/JM_THEORY_ESTATE_PUBLIC_SAFE_EDITION_v1_0.md
+          echo '6af903409d97e853ae77519d672fac32fe9fb5384774a7f1c113c9c501a4b8b8  cloudflare-estate/theory/publications/jm-theory-estate-public-safe-v1/index.html' | sha256sum -c -
+          echo '2f42acf027db5847e1cc4ebeebf2b23281381f3f07871da8358bffb88b3001ea  cloudflare-estate/theory/publications/jm-theory-estate-public-safe-v1/JM_THEORY_ESTATE_PUBLIC_SAFE_EDITION_v1_0.md' | sha256sum -c -
+          grep -Fq 'LITERATURE CONTACT COMPLETE ≠ EMPIRICAL VALIDATION COMPLETE.' cloudflare-estate/theory/publications/jm-theory-estate-public-safe-v1/index.html
+          grep -Fq 'BODY ≠ CARRIER. CARRIER ≠ NEW CREATION.' cloudflare-estate/theory/publications/jm-theory-estate-public-safe-v1/index.html
+          test -s cloudflare-estate/visual-story/index.html
+          test -s cloudflare-estate/visual-story/ftr-the-massive-push/issue-01/index.html
+          test -s cloudflare-estate/visual-story/ftr-the-massive-push/issue-01/reader.css
+          test -s cloudflare-estate/visual-story/ftr-the-massive-push/issue-01/reader.js
+          echo 'd62085ec9a6f3a81292bf8b8f3cd5d74dd764b131e81a6029483c9655ff1659c  cloudflare-estate/visual-story/ftr-the-massive-push/issue-01/index.html' | sha256sum -c -
+          echo '27a53b46b0c3e262b23f592ce6e076782d1c314093afbe466310b9b40d979477  cloudflare-estate/visual-story/ftr-the-massive-push/issue-01/reader.css' | sha256sum -c -
+          # FTR source ancestry stays exact: frozen 11,501-byte original,
+          # inherited CP01 340-byte phone fix, plus scoped CP02 187-byte tablet fix.
+          # The original FLAZ manifest and CP01 are preserved, not overwritten.
+          python3 - <<'PY'
+          from pathlib import Path
+          from hashlib import sha256
+          path=Path('cloudflare-estate/visual-story/ftr-the-massive-push/issue-01/reader.css')
+          full=path.read_bytes()
+          historical=full[:11501]
+          cp01=full[11501:11841]
+          cp02=full[11841:]
+          assert len(full)==12028 and len(cp01)==340 and len(cp02)==187, (len(full),len(cp01),len(cp02))
+          assert sha256(historical).hexdigest()=='d650efda89c91dcae6f7b8a41cc9d15fbb04a40ca6ab028baaea9a48b8a7b45c', 'Frozen FTR CSS ancestry changed'
+          assert sha256(full[:11841]).hexdigest()=='5ba19a86cedef6c3f331da848f64cc1e8ea2eba4ef9408ea905d345f735aba51', 'FTR CP01 verified handheld descendant changed'
+          assert sha256(full).hexdigest()=='27a53b46b0c3e262b23f592ce6e076782d1c314093afbe466310b9b40d979477', 'FTR CP02 tablet descendant changed'
+          assert cp01.startswith(b'\n/* CP01 handheld overflow repair:'), 'Not the acknowledged FTR CP01 repair'
+          assert b'.topbar{flex-wrap:wrap}' in cp01 and b'.issue-hero h1{font-size:clamp(' in cp01
+          assert cp02.startswith(b'/* CP02: fluid Fold landscape issue-title fit;') and b'@media(min-width:641px)' in cp02
+          print('FTR CSS DESCENDANTS PASS: frozen 11,501-byte source + CP01 340-byte phone fix + CP02 187-byte Fold landscape fix')
+          PY
+          echo 'f77b6c4467e6ce0b9ebaba7ac1a10a16ec1fee5c79b819c17b1ec42a148a835f  cloudflare-estate/visual-story/ftr-the-massive-push/issue-01/reader.js' | sha256sum -c -
+          grep -Fq 'BACKGROUND<br>NOISE' cloudflare-estate/visual-story/ftr-the-massive-push/issue-01/index.html
+          grep -Fq 'Reader ≠ source authority.' cloudflare-estate/visual-story/ftr-the-massive-push/issue-01/index.html
+          grep -Fq 'DON’T CROWN IT' cloudflare-estate/visual-story/ftr-the-massive-push/issue-01/reader.js
+          grep -Fq 'FTR WILL RETURN' cloudflare-estate/visual-story/ftr-the-massive-push/issue-01/reader.js
+          test -s cloudflare-estate/lyrics/index.html
+          test -s cloudflare-estate/recovery/index.html
+          test -s cloudflare-estate/games-beyond/index.html
+          # Preserve the existing MMZG body exactly; the carrier must not synthesize or rewrite it.
+          for file in index.html mmzg_runtime_core_v0_6.js manifest.webmanifest service_worker.js; do
+            test -s "cloudflare-estate/mmzg-runtime-v0.6/$file"
+            cmp -s "mmzg-runtime-v0.6/$file" "cloudflare-estate/mmzg-runtime-v0.6/$file" || { echo "MMZG source/body byte mismatch: $file"; exit 1; }
+          done
+          echo "MMZG v0.6 original 4/4 bodies preserved byte-for-byte in assembled carrier"
+          test -s cloudflare-estate/market-lab/index.html
+          test -s cloudflare-estate/ecostate-gripcube-v5.css
+          test -s cloudflare-estate/ecostate-gripcube-v5.js
+          test -s cloudflare-estate/ecostate-griprail-v6.css
+          test -s cloudflare-estate/ecostate-griprail-v6.js
+
+          grep -Fq 'ecostate-gripcube-v5.css' cloudflare-estate/index.html
+          grep -Fq 'ecostate-gripcube-v5.js' cloudflare-estate/index.html
+          grep -Fq 'JMGripCube' cloudflare-estate/ecostate-gripcube-v5.js
+          grep -Fq '.eco-gripcube' cloudflare-estate/ecostate-gripcube-v5.css
+          grep -Fq 'ecostate-griprail-v6.css' cloudflare-estate/index.html
+          grep -Fq 'ecostate-griprail-v6.js' cloudflare-estate/index.html
+          grep -Fq 'JMGripRail' cloudflare-estate/ecostate-griprail-v6.js
+          grep -Fq '.griprail-track' cloudflare-estate/ecostate-griprail-v6.css
+          grep -Fq 'ecostate-griprail-v6.js' cloudflare-estate/money-menu/index.html
+          grep -Fq 'ecostate-griprail-v6.js' cloudflare-estate/earn-now/index.html
+          grep -Fq 'JM3232 UNIFIED BROWSER' cloudflare-estate/navigator/index.html
+          grep -Fq 'v1.5.2 · AIRBORNE' cloudflare-estate/navigator/index.html
+          grep -Fq 'data-jm-airborne-canonical-door="v1.5.2"' cloudflare-estate/navigator/index.html
+          grep -Fq 'estate-sovereign-integration' cloudflare-estate/navigator/stringline.json
+          grep -Fq 'JM.Estate.PublicNervousSystem/1' cloudflare-estate/navigator/estate-integration/public-registry.json
+          grep -Fq 'One Estate.' cloudflare-estate/navigator/estate-integration/index.html
+          grep -Fq 'Save private revision &amp; verify readback' cloudflare-estate/estate-app.js
+          grep -Fq 'RESTORE TO DEVICE' cloudflare-estate/estate-app.js
+          grep -Fq 'Prove private save → reload → recovery' cloudflare-estate/estate-app.js
+          grep -Fq 'CP08_CLEANUP_NOT_AUTHORISED' cloudflare-estate/estate-app.js
+          grep -Fq 'Previous mounted bodies remain unchanged.' cloudflare-estate/estate-app.js
+          grep -Fq 'No existing body was removed.' cloudflare-estate/estate-app.js
+          grep -Fq 'data-jm-estate-integration="v1"' cloudflare-estate/navigator/index.html
+          grep -Fq 'data-jm-estate-integration="v1"' cloudflare-estate/apps/index.html
+          grep -Fq 'data-jm-estate-integration="v1"' cloudflare-estate/lyrics/index.html
+          grep -Fq 'data-jm-estate-integration="v1"' cloudflare-estate/recovery/index.html
+          grep -Fq 'JM Theory Multihub v0.20.1' cloudflare-estate/theory/index.html
+          ! grep -Fq 'JM Theory Multihub v0.4 — Touch Repair' cloudflare-estate/theory/index.html
+          grep -Fq 'Games&Beyond' cloudflare-estate/games-beyond/index.html
+          grep -Fq 'JM Market Ecosystem Lab' cloudflare-estate/market-lab/index.html
+          grep -Fq 'jm-cloud-contact-server-v05.onrender.com/market' cloudflare-estate/market-lab/index.html
+          grep -Fq 'One door.' cloudflare-estate/access/index.html
+          grep -Fq '56 ≠ 98 ≠ 45' cloudflare-estate/books/index.html
+          grep -Fq 'Career &amp; Collaboration' cloudflare-estate/career/index.html
+          grep -Fq 'Private employment information and recipient-specific gifts are intentionally not published here.' cloudflare-estate/career/index.html
+          grep -Fq '../apps/' cloudflare-estate/career/index.html
+          grep -Fq 'FIRST WATCHABLE SCENE' cloudflare-estate/visual-story/index.html
+
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          graphics=Path('assets/ecostate-v3')
+          published=Path('cloudflare-estate/assets/ecostate-v3')
+          manifest=json.loads((graphics/'manifest.json').read_text())
+          for name in [manifest['mark'],*manifest['heroes'].values()]:
+              assert (published/name).read_bytes()==(graphics/name).read_bytes(), name
+          assert 'Discover, Play, Create & Enquire' in Path('cloudflare-estate/money-menu/launch/index.html').read_text()
+          print('Assembled authored graphics and enquiry body PASS')
+          r=json.loads(Path('cloudflare-estate/navigator/estate-integration/public-registry.json').read_text())
+          assert r['schema']=='JM.Estate.PublicNervousSystem/1'
+          assert r['canonical_root']=='https://jmisjustme-estate.pages.dev/'
+          p=r['privacy_boundary']
+          assert p['contains_private_owner_data'] is False
+          assert p['contains_owner_write_endpoint'] is False
+          assert p['contains_mutable_owner_state'] is False
+          print('Assembled integration registry boundary PASS')
+          PY
+
+      - name: Verify only the approved bridge delta from the prior Cloudflare production commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git diff --name-only abd2653777dc6d8611879890ca289e7467ecd6e2 7fdec632e95ddccef3e6301cfd103e474da9aba7)" = functions/api/owner/cloud-durability.js
+          echo '48ae8f23d6193a5a05d26675553de2e970e37a67540c24b15e1d816ed98ff365  functions/api/owner/cloud-durability.js' | sha256sum -c -
+
+      - name: Deploy deterministic Estate to the existing canonical Cloudflare project
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy cloudflare-estate --project-name=jmisjustme-estate --branch=main
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Prove published MMZG v0.6 source bytes after Estate deployment
+        shell: bash
+        run: |
+          set -euo pipefail
+          base='https://jmisjustme-estate.pages.dev/mmzg-runtime-v0.6'
+          for file in index.html mmzg_runtime_core_v0_6.js manifest.webmanifest service_worker.js; do
+            expected="$(sha256sum "mmzg-runtime-v0.6/$file" | cut -d' ' -f1)"
+            delivered=0
+            for attempt in $(seq 1 20); do
+              code="$(curl -sSL --max-time 20 --connect-timeout 8 -H 'Cache-Control: no-cache' -o "$RUNNER_TEMP/mmzg-public-response" -w '%{http_code}' "$base/$file?jm-mmzg-proof=$GITHUB_RUN_ID-$attempt" || true)"
+              if [ "$code" = 200 ]; then
+                received="$(sha256sum "$RUNNER_TEMP/mmzg-public-response" | cut -d' ' -f1)"
+                if [ "$received" = "$expected" ]; then
+                  delivered=1
+                  echo "MMZG PUBLIC PASS $file SHA-256=$received"
+                  break
+                fi
+              fi
+              sleep 3
+            done
+            [ "$delivered" = 1 ] || { echo "MMZG PUBLIC HOLD $file (missing or mismatched)"; exit 1; }
+          done
+          echo 'MMZG_PUBLIC_CANONICAL_SOURCE_PARITY=PASS_4_OF_4'
+
+      - name: Prove canonical Estate source and shared nervous system
+        shell: bash
+        run: |
+          set -euo pipefail
+          node - <<'NODE'
+          const base='https://jmisjustme-estate.pages.dev';
+          const checks=[
+            ['/', 'ecostate-gripcube-v5.js'],
+            ['/', 'ecostate-griprail-v6.js'],
+            ['/estate-return-route.js', 'JM.EstateReturnRoute/0.1'],
+            ['/ecostate-gripcube-v5.js', 'JMGripCube'],
+            ['/ecostate-gripcube-v5.css', '.eco-gripcube'],
+            ['/ecostate-griprail-v6.js', 'JMGripRail'],
+            ['/ecostate-griprail-v6.css', '.griprail-track'],
+            ['/money-menu/', 'ecostate-griprail-v6.js'],
+            ['/money-menu/launch/', 'Discover, Play, Create & Enquire'],
+            ['/assets/ecostate-v3/hero-front-door.svg', '<svg'],
+            ['/assets/ecostate-v3/jm-ecostate-mark.svg', '<svg'],
+            ['/earn-now/', 'ecostate-griprail-v6.js'],
+            ['/unified-browser/', 'AILATHEO_VISIBLE_CIRCUIT_DING'],
+            ['/unified-browser/jm-ailatheo-consequence-return-v1.js', 'JM.AILatheo.ReceiverReturn/1'],
+            ['/unified-browser/jm-games-beyond-return-v1.js', 'JM.GamesBeyond.IndependentHouseProof/1'],
+            ['/unified-browser/OPEN_FIRST_AILATHEO_LIVING_FEDERATION_v1_0.html', 'data-jm-games-return="federation"'],
+            ['/games-beyond/', 'data-jm-games-return="games-house"'],
+            ['/unified-browser/jm-ailatheo-consequence-return-v1.js', 'JM.AILatheo.NativeSixReceiverReadback/1'],
+            ['/unified-browser/OPEN_FIRST_AILATHEO_LIVING_FEDERATION_v1_0.html', 'data-jm-relay="federation"'],
+            ['/unified-browser/OPEN_FIRST_AILATHEO_CREATION_WORKBENCH_v3_0_ALPHA.html', 'data-jm-relay="workbench"'],
+            ['/ailatheo/', 'Build it.'],
+            ['/api/ailatheo?action=status', 'JM.AILatheoCustomer/0.1'],
+            ['/api/owner/vault?mode=status', 'SAME_SOURCE_INSTANCE_AND_BYTES_ONLY'],
+            ['/api/owner/vault?mode=status', 'PRIVATE_VERSIONED_SOURCE_READBACK_WITH_ANCESTOR_CUSTODY'],
+            ['/estate-app.js', 'RESTORE TO DEVICE'],
+            ['/estate-app.js', 'JM.OwnerVault.AuthenticatedDeviceProof/0.1'],
+            ['/estate-app.js', 'CP08_CLEANUP_NOT_AUTHORISED'],
+            ['/estate-app.js', 'Previous mounted bodies remain unchanged.'],
+            ['/estate-app.js', 'No existing body was removed.'],
+            ['/navigator/', 'v1.5.2 · AIRBORNE'],
+            ['/navigator/stringline.json', 'estate-sovereign-integration'],
+            ['/navigator/estate-integration/', 'One Estate.'],
+            ['/navigator/estate-integration/', 'Edit registered source (GitHub)'],
+            ['/navigator/estate-integration/', 'sourceContacts:x.sourceContacts.map'],
+            ['/apps/', 'APP_SOURCE_CONTACTS='],
+            ['/apps/', 'data-cp11="four-original-workrooms"'],
+            ['/estate-publication/apps-tools-convergence/evidence-governance/index.html', 'JM_ENV_CONFIG'],
+            ['/estate-publication/apps-tools-convergence/creation-publication/index.html', 'JM_ENV_CONFIG'],
+            ['/estate-publication/apps-tools-convergence/contact-practice/index.html', 'JM_ENV_CONFIG'],
+            ['/estate-publication/apps-tools-convergence/route-ftr/index.html', 'JM_ENV_CONFIG'],
+            ['/estate-publication/apps-tools-convergence/JM_APPS_TOOLS_SHARED_PACKET_SPINE_v0_1.js', 'PACKET_BUS_FORMAT_HOLD'],
+            ['/estate-publication/apps-tools-convergence/JM_CAPABILITY_ENVIRONMENT_RUNTIME_v0_1.js', 'PROTECTED_EXISTING_STATE_HOLD'],
+            ['/navigator/estate-integration/', 'Edit this game in existing Games & Beyond'],
+            ['/games-beyond/app.js', 'openRequestedSourceEditor'],
+            ['/navigator/estate-integration/', 'Owner custody'],
+            ['/navigator/estate-integration/public-registry.json', 'JM.Estate.PublicNervousSystem/1'],
+            ['/access/', 'One door.'],
+            ['/apps/', 'data-jm-estate-integration="v1"'],
+            ['/books/', '56 ≠ 98 ≠ 45'],
+            ['/career/', 'data-jm-context-return-route="v0.1"'],
+            ['/recovery/', 'data-jm-context-return-route="v0.1"'],
+            ['/money-menu/', 'data-jm-context-return-route="v0.1"'],
+            ['/games-beyond/', 'data-jm-context-return-route="v0.1"'],
+            ['/author/', 'data-jm-context-return-route="v0.1"'],
+            ['/theory/', 'JM Theory Multihub v0.20.1'],
+            ['/lyrics/', 'data-jm-estate-integration="v1"'],
+            ['/recovery/', 'data-jm-estate-integration="v1"'],
+            ['/games-beyond/', 'Games&Beyond'],
+            ['/market-lab/', 'JM Market Ecosystem Lab'],
+            ['/visual-story/', 'FIRST WATCHABLE SCENE'],
+          ];
+          let pending=checks.slice();
+          for(let attempt=1;attempt<=60 && pending.length;attempt++){
+            const next=[];
+            for(const [path,needle] of pending){
+              try{
+                const joiner=path.includes('?')?'&':'?';
+                const r=await fetch(base+path+joiner+'sovereign-proof='+process.env.GITHUB_RUN_ID+'-'+attempt,{headers:{'cache-control':'no-cache','user-agent':'JM-Sovereign-Integrated-Deploy/1'}});
+                const text=await r.text();
+                if(r.ok&&text.includes(needle)){console.log('LIVE PASS',path,r.status,needle)}
+                else {console.log('WAIT',path,r.status,'needle',text.includes(needle));next.push([path,needle])}
+              }catch(e){console.log('WAIT',path,String(e?.message||e));next.push([path,needle])}
+            }
+            pending=next;
+            if(pending.length) await new Promise(r=>setTimeout(r,3000));
+          }
+          if(pending.length) throw new Error('Canonical Estate live proof failed: '+pending.map(x=>x[0]).join(', '));
+          NODE
+
+      - name: Prove exact manufactured Theory carrier on canonical Estate
+        shell: bash
+        run: |
+          set -euo pipefail
+          base='https://jmisjustme-estate.pages.dev'
+          html='/theory/publications/jm-theory-estate-public-safe-v1/index.html'
+          md='/theory/publications/jm-theory-estate-public-safe-v1/JM_THEORY_ESTATE_PUBLIC_SAFE_EDITION_v1_0.md'
+          passed=0
+          for attempt in $(seq 1 60); do
+            curl -fsSL -H 'Cache-Control: no-cache' "$base$html?factory-proof=$GITHUB_RUN_ID-$attempt" -o "$RUNNER_TEMP/theory.html" || true
+            curl -fsSL -H 'Cache-Control: no-cache' "$base$md?factory-proof=$GITHUB_RUN_ID-$attempt" -o "$RUNNER_TEMP/theory.md" || true
+            hs="$(sha256sum "$RUNNER_TEMP/theory.html" 2>/dev/null | awk '{print $1}' || true)"
+            ms="$(sha256sum "$RUNNER_TEMP/theory.md" 2>/dev/null | awk '{print $1}' || true)"
+            hb="$(wc -c < "$RUNNER_TEMP/theory.html" 2>/dev/null | tr -d ' ' || true)"
+            mb="$(wc -c < "$RUNNER_TEMP/theory.md" 2>/dev/null | tr -d ' ' || true)"
+            if [ "$hs" = '6af903409d97e853ae77519d672fac32fe9fb5384774a7f1c113c9c501a4b8b8' ] \
+              && [ "$ms" = '2f42acf027db5847e1cc4ebeebf2b23281381f3f07871da8358bffb88b3001ea' ] \
+              && [ "$hb" = '10940' ] && [ "$mb" = '10632' ] \
+              && grep -Fq 'LITERATURE CONTACT COMPLETE ≠ EMPIRICAL VALIDATION COMPLETE.' "$RUNNER_TEMP/theory.html" \
+              && grep -Fq 'BODY ≠ CARRIER. CARRIER ≠ NEW CREATION.' "$RUNNER_TEMP/theory.html" \
+              && grep -Fq 'Empirical validation transferred:** **NO' "$RUNNER_TEMP/theory.md"; then
+              echo "THEORY FACTORY CLOUDFLARE EXACT LIVE PASS"
+              passed=1
+              break
+            fi
+            sleep 3
+          done
+          test "$passed" = '1'
+
+      - name: Prove exact manufactured FTR comic carrier on canonical Estate
+        shell: bash
+        run: |
+          set -euo pipefail
+          base='https://jmisjustme-estate.pages.dev'
+          route='/visual-story/ftr-the-massive-push/issue-01'
+          passed=0
+          for attempt in $(seq 1 60); do
+            curl -fsSL -H 'Cache-Control: no-cache' "$base$route/index.html?ftr-factory-proof=$GITHUB_RUN_ID-$attempt" -o "$RUNNER_TEMP/ftr-index.html" || true
+            curl -fsSL -H 'Cache-Control: no-cache' "$base$route/reader.css?ftr-factory-proof=$GITHUB_RUN_ID-$attempt" -o "$RUNNER_TEMP/ftr-reader.css" || true
+            curl -fsSL -H 'Cache-Control: no-cache' "$base$route/reader.js?ftr-factory-proof=$GITHUB_RUN_ID-$attempt" -o "$RUNNER_TEMP/ftr-reader.js" || true
+
+            ih="$(sha256sum "$RUNNER_TEMP/ftr-index.html" 2>/dev/null | awk '{print $1}' || true)"
+            ch="$(sha256sum "$RUNNER_TEMP/ftr-reader.css" 2>/dev/null | awk '{print $1}' || true)"
+            jh="$(sha256sum "$RUNNER_TEMP/ftr-reader.js" 2>/dev/null | awk '{print $1}' || true)"
+            ib="$(wc -c < "$RUNNER_TEMP/ftr-index.html" 2>/dev/null | tr -d ' ' || true)"
+            cb="$(wc -c < "$RUNNER_TEMP/ftr-reader.css" 2>/dev/null | tr -d ' ' || true)"
+            jb="$(wc -c < "$RUNNER_TEMP/ftr-reader.js" 2>/dev/null | tr -d ' ' || true)"
+
+            if [ "$ih" = 'd62085ec9a6f3a81292bf8b8f3cd5d74dd764b131e81a6029483c9655ff1659c' ] \
+              && [ "$ch" = '27a53b46b0c3e262b23f592ce6e076782d1c314093afbe466310b9b40d979477' ] \
+              && [ "$jh" = 'f77b6c4467e6ce0b9ebaba7ac1a10a16ec1fee5c79b819c17b1ec42a148a835f' ] \
+              && [ "$ib" = '4761' ] && [ "$cb" = '12028' ] && [ "$jb" = '9977' ] \
+              && grep -Fq 'BACKGROUND<br>NOISE' "$RUNNER_TEMP/ftr-index.html" \
+              && grep -Fq '22 / 22' "$RUNNER_TEMP/ftr-index.html" \
+              && grep -Fq 'Reader ≠ source authority.' "$RUNNER_TEMP/ftr-index.html" \
+              && grep -Fq 'DON’T CROWN IT' "$RUNNER_TEMP/ftr-reader.js" \
+              && grep -Fq 'FTR WILL RETURN' "$RUNNER_TEMP/ftr-reader.js"; then
+              echo "FTR FACTORY CLOUDFLARE EXACT LIVE PASS"
+              passed=1
+              break
+            fi
+            echo "FTR WAIT index=$ib/$ih css=$cb/$ch js=$jb/$jh"
+            sleep 3
+          done
+          test "$passed" = '1'
+
+      - name: Prove executable JM AGI Lab runtime carrier on canonical Estate
+        shell: bash
+        run: |
+          set -euo pipefail
+          base='https://jmisjustme-estate.pages.dev'
+          route='/apps/jm-agi-lab-runtime-console-v1'
+          check_file(){
+            name="$1"; expected_sha="$2"; expected_bytes="$3"
+            out="$RUNNER_TEMP/runtime-$name"
+            curl -fsSL -H 'Cache-Control: no-cache' "$base$route/$name?runtime-proof=$GITHUB_RUN_ID-$4" -o "$out"
+            actual_sha="$(sha256sum "$out" | awk '{print $1}')"
+            actual_bytes="$(wc -c < "$out" | tr -d ' ')"
+            [ "$actual_sha" = "$expected_sha" ] && [ "$actual_bytes" = "$expected_bytes" ]
+          }
+          passed=0
+          for attempt in $(seq 1 60); do
+            if check_file index.html 634b43d2a6e4117e7a35f4a2706fd2bced3951b2b8446647a4f4d0aec08c4147 4962 "$attempt" \
+              && check_file styles.css dde8332ef7aa497495542af81356dd1023c181ca10da91f9bc59ff6535c2fa15 6144 "$attempt" \
+              && check_file runtime-core.mjs fefb51860eb4520ea4fcd2b1ad09c6b149be6500da40ba9aba1e029d213e8d26 7130 "$attempt" \
+              && check_file app.mjs c0fbc303c5385b40ae27ce299f3d4e4e7b15e50c5a4305374884090df3ab69f6 7842 "$attempt" \
+              && grep -Fq 'Contact.<br>Change.<br>Return.' "$RUNNER_TEMP/runtime-index.html" \
+              && grep -Fq 'verifyReloadChallenge' "$RUNNER_TEMP/runtime-runtime-core.mjs" \
+              && grep -Fq '__JM_RUNTIME_DEBUG__' "$RUNNER_TEMP/runtime-app.mjs"; then
+              echo 'AGI RUNTIME CLOUDFLARE EXACT BYTES PASS'
+              passed=1
+              break
+            fi
+            sleep 3
+          done
+          test "$passed" = '1'
+
+      - name: Install Chromium for public runtime contact
+        shell: bash
+        run: |
+          npm install --no-save playwright@1.54.1
+          npx playwright install --with-deps chromium
+
+      - name: Execute runtime from canonical Cloudflare Estate
+        env:
+          BASE_URL: https://jmisjustme-estate.pages.dev
+        run: node tests/jm-agi-lab-runtime-console-v1.spec.mjs
+
+      - name: Write canonical runtime public proof
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json,os,pathlib
+          browser=json.load(open('qa/jm-agi-lab-runtime-console-v1/browser-proof.json'))
+          assert browser['state']=='PASS'
+          assert browser['process_reentry']['state']=='PASS'
+          receipt={
+            'schema':'JM.AGILab.RuntimePublicProof/1',
+            'state':'PASS_PUBLIC_EXECUTABLE_RUNTIME',
+            'host':'https://jmisjustme-estate.pages.dev',
+            'source_commit':os.environ.get('GITHUB_SHA'),
+            'workflow_run':os.environ.get('GITHUB_RUN_ID'),
+            'exact_bytes':'PASS',
+            'browser_runtime_execution':'PASS',
+            'real_12_second_settle':'PASS',
+            'persistent_profile_process_reentry':'PASS',
+            'browser_receipt':browser,
+            'files':{
+              'index.html':{'bytes':4962,'sha256':'634b43d2a6e4117e7a35f4a2706fd2bced3951b2b8446647a4f4d0aec08c4147'},
+              'styles.css':{'bytes':6144,'sha256':'dde8332ef7aa497495542af81356dd1023c181ca10da91f9bc59ff6535c2fa15'},
+              'runtime-core.mjs':{'bytes':7130,'sha256':'fefb51860eb4520ea4fcd2b1ad09c6b149be6500da40ba9aba1e029d213e8d26'},
+              'app.mjs':{'bytes':7842,'sha256':'c0fbc303c5385b40ae27ce299f3d4e4e7b15e50c5a4305374884090df3ab69f6'}
+            },
+            'boundary':'Canonical public executable runtime proof only. No owner Windows/Edge proof transfer, OS reboot, cross-device persistence, external-model contact, unrestricted actuation or AGI/general-intelligence claim.'
+          }
+          pathlib.Path('JM_AGI_LAB_RUNTIME_CLOUDFLARE_PUBLIC_PROOF.json').write_text(json.dumps(receipt,indent=2)+'\n')
+          print(json.dumps(receipt,indent=2))
+          PY
+

@@ -1,5 +1,5 @@
 // CP03 narrow machine-only D1 participation. No generic SQL endpoint.
-const SLOTS=new Set(['jm-cloud-contact-v05','jm-service-mesh-v02']);
+const SLOTS=new Set(['jm-cloud-contact-v05','jm-service-mesh-v02','jm-game-live-v03']);
 const MAX=900000, LIMIT=MAX+8192;
 const HEADERS={'content-type':'application/json; charset=utf-8','cache-control':'no-store, max-age=0','x-content-type-options':'nosniff','referrer-policy':'no-referrer','x-robots-tag':'noindex, nofollow'};
 const emit=(status,value)=>new Response(JSON.stringify(value),{status,headers:HEADERS});

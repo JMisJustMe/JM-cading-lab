@@ -1,0 +1,286 @@
+{
+  "schema": "jm.ailatheo.creation-execution/0.3",
+  "intent": "build a touch visual game with drag aim, browser and android delivery",
+  "executedBodies": [
+    "GameForge",
+    "PLAYFORM",
+    "Seedform Choice Interface",
+    "Pattern-Tapping",
+    "JMVisualGraft",
+    "JM Visual Interaction Runtime"
+  ],
+  "receipts": [
+    "65927cbfe0cabdfa",
+    "bcb516af1107c619",
+    "78cb36042fe000d4",
+    "f4f0a83557df8ffc",
+    "d2228642aca09b8f",
+    "f54acc0ce816c677",
+    "02b43df12ea963e9",
+    "e20662bd05dd1d6a",
+    "c80468357be4caa9"
+  ],
+  "buildGates": {
+    "build": "AILatheoBuild",
+    "source": "AILatheoCreation",
+    "passed": [
+      "source",
+      "signal",
+      "route",
+      "state",
+      "trace",
+      "body",
+      "receipt",
+      "rebuild"
+    ],
+    "receipt": "AILatheoBuildReceipt",
+    "status": "PASS"
+  },
+  "delivery": {
+    "name": "AILatheoCreationPack",
+    "source": "AILatheoCreation.onebody.json",
+    "build": "AILatheoBuild",
+    "receipt": "BUILD_RECEIPT.json",
+    "package": "AILatheoCreationPack",
+    "openFirst": "00_OPEN_FIRST.html",
+    "files": [
+      "00_OPEN_FIRST.html",
+      "AILatheoCreation.onebody.json",
+      "BUILD_RECEIPT.json"
+    ],
+    "sha256": "a49e45007c1559b9",
+    "recoverable": true
+  },
+  "carrier": {
+    "sourceDirectory": "AILatheoCreationPack",
+    "projectName": "AILatheo Creation",
+    "packageName": "com.jmisjustme.ailatheocreation",
+    "versionName": "3.0.1-alpha",
+    "versionCode": 301
+  },
+  "route": [
+    {
+      "order": 1,
+      "id": "glyphplay",
+      "name": "GlyphPlay",
+      "category": "game-engine",
+      "family": "game",
+      "score": 44,
+      "reasons": [
+        "capability:touch",
+        "capability:visual",
+        "capability:game",
+        "intent:game",
+        "intent:touch",
+        "intent:visual"
+      ],
+      "role": "Executes creator-first glyph interaction with source-route contact."
+    },
+    {
+      "order": 2,
+      "id": "jmvisualgraft",
+      "name": "JMVisualGraft",
+      "category": "visual-runtime",
+      "family": "visual",
+      "score": 43,
+      "reasons": [
+        "capability:touch",
+        "name:visual",
+        "capability:game",
+        "intent:game",
+        "intent:touch",
+        "intent:visual"
+      ],
+      "role": "Ties visual expression directly to mechanic state and contact."
+    },
+    {
+      "order": 3,
+      "id": "glyphforge",
+      "name": "GlyphForge",
+      "category": "game-engine",
+      "family": "game",
+      "score": 31,
+      "reasons": [
+        "capability:visual",
+        "capability:game",
+        "intent:game",
+        "intent:visual"
+      ],
+      "role": "Creates shared shell adapters while preserving control grammar."
+    },
+    {
+      "order": 4,
+      "id": "jm-visual-interaction-runtime",
+      "name": "JM Visual Interaction Runtime",
+      "category": "visual-runtime",
+      "family": "visual",
+      "score": 30,
+      "reasons": [
+        "capability:touch",
+        "name:visual",
+        "intent:touch",
+        "intent:visual"
+      ],
+      "role": "Turns touch-field input into readable state and feedback."
+    },
+    {
+      "order": 5,
+      "id": "formula-born-code",
+      "name": "Formula-Born Code",
+      "category": "native-language",
+      "family": "language",
+      "score": 26,
+      "reasons": [
+        "capability:touch",
+        "capability:visual",
+        "intent:touch",
+        "intent:visual"
+      ],
+      "role": "Turns word, image, state and contact formulas into command glyphs."
+    },
+    {
+      "order": 6,
+      "id": "tbs-theory-to-body-system",
+      "name": "TBS / Theory-to-Body System",
+      "category": "governance-delivery",
+      "family": "governance",
+      "score": 26,
+      "reasons": [
+        "capability:touch",
+        "capability:delivery",
+        "intent:touch",
+        "intent:delivery"
+      ],
+      "role": "Turns theory into a contact-tested, routed and recoverable body."
+    },
+    {
+      "order": 7,
+      "id": "gameforge",
+      "name": "GameForge",
+      "category": "game-engine",
+      "family": "game",
+      "score": 24,
+      "reasons": [
+        "role:build",
+        "name:game",
+        "intent:game"
+      ],
+      "role": "Builds distinct games through adapters without making the forge the game."
+    },
+    {
+      "order": 8,
+      "id": "game-coding",
+      "name": "Game-CODING",
+      "category": "game-language",
+      "family": "game",
+      "score": 0,
+      "reasons": [
+        "support:game"
+      ],
+      "role": "Expresses game mechanics as native rules rather than host-first scripting."
+    },
+    {
+      "order": 9,
+      "id": "jm-gamecore",
+      "name": "JM GameCore",
+      "category": "game-engine",
+      "family": "game",
+      "score": 0,
+      "reasons": [
+        "support:game"
+      ],
+      "role": "Dispatches game mechanics while preserving each game's identity."
+    },
+    {
+      "order": 10,
+      "id": "seedform-choice-interface",
+      "name": "Seedform Choice Interface",
+      "category": "embodied-input",
+      "family": "contact",
+      "score": 0,
+      "reasons": [
+        "support:touch"
+      ],
+      "role": "Governs hand input, choices, combos and permissions on one surface."
+    },
+    {
+      "order": 11,
+      "id": "pattern-tapping",
+      "name": "Pattern-Tapping",
+      "category": "embodied-input",
+      "family": "contact",
+      "score": 0,
+      "reasons": [
+        "support:touch"
+      ],
+      "role": "Recognises temporal tap patterns as first-class input."
+    },
+    {
+      "order": 12,
+      "id": "onebody-delivery",
+      "name": "OneBody Delivery",
+      "category": "governance-delivery",
+      "family": "governance",
+      "score": 0,
+      "reasons": [
+        "support:delivery"
+      ],
+      "role": "Packages source, build, proof and OPEN_FIRST as one recoverable body."
+    },
+    {
+      "order": 13,
+      "id": "zionfolder",
+      "name": "Zionfolder",
+      "category": "governance-delivery",
+      "family": "governance",
+      "score": 0,
+      "reasons": [
+        "support:delivery"
+      ],
+      "role": "Preserves a recoverable package with OPEN_FIRST and integrity receipts."
+    },
+    {
+      "order": 14,
+      "id": "tracebox",
+      "name": "TraceBox",
+      "category": "proof-trace",
+      "family": "proof",
+      "score": 0,
+      "reasons": [
+        "mandatory:trace"
+      ],
+      "role": "Stores, queries and replays ordered execution traces."
+    },
+    {
+      "order": 15,
+      "id": "dings",
+      "name": "Dings",
+      "category": "proof-trace",
+      "family": "proof",
+      "score": 0,
+      "reasons": [
+        "mandatory:proof"
+      ],
+      "role": "Creates verifiable proof receipts and rejects altered proof bodies."
+    },
+    {
+      "order": 16,
+      "id": "source-ledger",
+      "name": "Source Ledger",
+      "category": "governance-delivery",
+      "family": "governance",
+      "score": 0,
+      "reasons": [
+        "mandatory:source-authority"
+      ],
+      "role": "Tracks authoritative source, descendants, recovery state and provenance."
+    }
+  ],
+  "lawsApplied": [
+    "identity-preserved",
+    "source-authority-required",
+    "trace-required",
+    "ding-required",
+    "no-supreme-body"
+  ]
+}

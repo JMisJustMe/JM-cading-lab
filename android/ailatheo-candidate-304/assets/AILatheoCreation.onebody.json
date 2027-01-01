@@ -1,0 +1,33 @@
+{
+  "schema": "jm.cading.ir/1.0",
+  "nodes": [
+    {
+      "id": "source",
+      "kind": "intent",
+      "value": "AILatheoCreation"
+    },
+    {
+      "id": "runtime",
+      "kind": "game",
+      "value": "native-game-route"
+    },
+    {
+      "id": "delivery",
+      "kind": "package",
+      "value": "forge-ready"
+    }
+  ],
+  "links": [
+    {
+      "from": "source",
+      "to": "runtime",
+      "kind": "lower"
+    },
+    {
+      "from": "runtime",
+      "to": "delivery",
+      "kind": "deliver"
+    }
+  ],
+  "hash": "3f75b2819b1be1ed"
+}

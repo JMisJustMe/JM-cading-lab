@@ -38,11 +38,18 @@ jobs:
           if(!$classes.Count){throw 'CLASSES_HOLD'}
           & "$($bt.FullName)/d8.bat" --lib $jar --min-api 24 --output "$o/dex" @classes
           if($LASTEXITCODE -or !(Test-Path "$o/dex/classes.dex")){throw 'DEX_HOLD'}
-          & "$($bt.FullName)/aapt2.exe" link -o "$o/unsigned.apk" -I $jar --manifest "$p/AndroidManifest.xml" --min-sdk-version 24 --target-sdk-version 37 --version-code 303 --version-name 3.0.3-alpha -A "$p/assets"
+          & "$($bt.FullName)/aapt2.exe" link -o "$o/unsigned.apk" -I $jar --manifest "$p/AndroidManifest.xml" --min-sdk-version 24 --target-sdk-version 37 --version-code 303 --version-name 3.0.3-alpha
           if($LASTEXITCODE){throw 'AAPT_HOLD'}
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $z=[IO.Compression.ZipFile]::Open("$o/unsigned.apk",[IO.Compression.ZipArchiveMode]::Update)
-          try{[IO.Compression.ZipFileExtensions]::CreateEntryFromFile($z,"$o/dex/classes.dex",'classes.dex',[IO.Compression.CompressionLevel]::Optimal)|Out-Null}finally{$z.Dispose()}
+          try{
+            [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($z,"$o/dex/classes.dex",'classes.dex',[IO.Compression.CompressionLevel]::Optimal)|Out-Null
+            foreach($a in $m.source_hashes.PSObject.Properties){
+              $name="assets/$($a.Name)"
+              [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($z,(Join-Path "$p/assets" $a.Name),$name,[IO.Compression.CompressionLevel]::Optimal)|Out-Null
+            }
+            if(@($z.Entries|Where-Object {$_.FullName.StartsWith('assets/')}).Count -ne 27){throw 'PACKAGE_ASSET_COUNT_HOLD'}
+          }finally{$z.Dispose()}
           & "$($bt.FullName)/zipalign.exe" -f 4 "$o/unsigned.apk" "$o/aligned.apk"
           if($LASTEXITCODE){throw 'ALIGN_HOLD'}
           & "$($bt.FullName)/zipalign.exe" -c 4 "$o/aligned.apk"

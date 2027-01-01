@@ -71,8 +71,14 @@ jobs:
             & "$env:JM_BT/apksigner.bat" sign --ks $key --ks-key-alias $env:JM_ANDROID_RELEASE_KEY_ALIAS --ks-pass env:JM_ANDROID_RELEASE_STOREPASS --key-pass env:JM_ANDROID_RELEASE_KEYPASS --out $apk "$o/aligned.apk"
             if($LASTEXITCODE){throw 'SIGNING_HOLD'}
           }finally{if(Test-Path $key){Remove-Item -LiteralPath $key -Force}}
-          $cert=(& "$env:JM_BT/apksigner.bat" verify --verbose --print-certs $apk|Out-String)
-          if($LASTEXITCODE -or $cert -notmatch "Signer #1 certificate SHA-256 digest: $expected"){throw 'CERTIFICATE_HOLD'}
+          $certLines=@(& "$env:JM_BT/apksigner.bat" verify --verbose --print-certs $apk 2>&1)
+          if($LASTEXITCODE -ne 0){throw 'APK_SIGNATURE_VERIFICATION_HOLD'}
+          $certText=($certLines|ForEach-Object {[string]$_}) -join [Environment]::NewLine
+          $hit=[regex]::Match($certText,'(?im)certificate[^\r\n]*SHA[- ]?256[^\r\n]*?:\s*([0-9a-fA-F:]{64,95})')
+          if(!$hit.Success){Write-Host $certText;throw 'CERTIFICATE_FORMAT_HOLD'}
+          $actual=($hit.Groups[1].Value -replace ':','').ToLowerInvariant()
+          if($actual -ne $expected){Write-Host "Public certificate fingerprint: $actual";throw 'CERTIFICATE_IDENTITY_HOLD'}
+          Write-Host "PINNED_CERTIFICATE_PASS $actual"
           $badging=(& "$env:JM_BT/aapt2.exe" dump badging $apk|Out-String)
           if($LASTEXITCODE -or $badging -notmatch "package: name='com.jmisjustme.ailatheocreation' versionCode='303'"){throw 'BADGING_HOLD'}
           $m=Get-Content 'android/ailatheo-candidate-303/SOURCE_MANIFEST.json' -Raw|ConvertFrom-Json
